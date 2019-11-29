@@ -37,5 +37,5 @@ EXTRA_DIST = gylwrap.conf
 mimeview_LDADD = \
  ${MU_APP_LIBRARIES}\
  ${MU_LIB_MAILUTILS}\
- @LTLIBINTL@
+ $(MU_COMMON_LIBRARIES)
  

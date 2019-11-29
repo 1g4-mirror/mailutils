@@ -76,7 +76,7 @@ linetrack_LDADD = libmu_tesh.la $(LDADD)
 
 listop_LDADD = libmu_tesh.la $(LDADD)
 
-LDADD = ${MU_LIB_MAILUTILS}
+LDADD = ${MU_LIB_MAILUTILS} $(MU_COMMON_LIBRARIES)
 
 EXTRA_DIST += Encode Decode Wicketfile
 

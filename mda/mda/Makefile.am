@@ -35,14 +35,14 @@ LDADD = \
  ${MU_LIB_MAILER}\
  @MU_AUTHLIBS@\
  ${MU_LIB_MAILUTILS} \
- @MU_COMMON_LIBRARIES@\
  @LIBMU_SCM@\
  @LIBMU_SCM_DEPS@\
  @MU_LIB_PY@\
  $(LIBMU_DBM)\
  @GUILE_LIBS@\
  @PYTHON_LIBS@\
- @DBMLIBS@
+ @DBMLIBS@\
+ @MU_COMMON_LIBRARIES@
 
 install-exec-hook:
 	-chown root:mail $(DESTDIR)$(sbindir)/mda &&\

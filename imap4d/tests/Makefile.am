@@ -22,7 +22,7 @@ include $(top_srcdir)/testsuite/testsuite.am
 
 AM_CPPFLAGS = @MU_LIB_COMMON_INCLUDES@ 
 noinst_PROGRAMS = ckiconv
-LDADD = ${MU_LIB_MAILUTILS}
+LDADD = ${MU_LIB_MAILUTILS} $(MU_COMMON_LIBRARIES)
 
 TESTSUITE_AT += \
  anystate.at\

@@ -18,7 +18,7 @@ AM_CPPFLAGS = @MU_LIB_COMMON_INCLUDES@
 
 lib_LTLIBRARIES = libmu_dotmail.la
 libmu_dotmail_la_LDFLAGS=-version-info @VI_CURRENT@:@VI_REVISION@:@VI_AGE@
-libmu_dotmail_la_LIBADD = ${MU_LIB_MAILUTILS}
+libmu_dotmail_la_LIBADD = ${MU_LIB_MAILUTILS} 
 libmu_dotmail_la_SOURCES = \
  dotmail.c\
  message.c\

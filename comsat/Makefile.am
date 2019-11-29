@@ -30,8 +30,9 @@ biff.rc.h: $(top_srcdir)/comsat/biff.rc
 	  $(top_srcdir)/comsat/biff.rc > biff.rc.h
 
 comsatd_LDADD = \
- ${MU_APP_LIBRARIES}\
  ${MU_LIB_MAILBOX}\
  ${MU_LIB_MAILUTILS}\
+ ${MU_APP_LIBRARIES}\
+ ${MU_LIB_AUTH}\
  @MU_COMMON_LIBRARIES@
 
