@@ -249,7 +249,7 @@ if test "$status_gssapi" != "no"; then
   if test "$GSSAPI_IMPL" = "none"; then
     AC_CACHE_SAVE
     AC_MSG_RESULT([GSSAPI libraries not found])
-    if test "$status_gsapi" = probe; then
+    if test "$status_gssapi" = probe; then
       status_gssapi=no
     else
       AC_MSG_FAILURE([The requested GSSAPI library not found or is unusable])
