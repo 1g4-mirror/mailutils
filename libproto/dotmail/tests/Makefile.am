@@ -28,7 +28,7 @@ noinst_PROGRAMS = \
 dm_mesg_LDADD = -L$(top_builddir)/libmailutils/tests -lmu_tesh $(LDADD)
 dm_mesg_CPPFLAGS = $(AM_CPPFLAGS) -I$(top_srcdir)/libmailutils/tests
 
-LDADD = $(MU_LIB_DOTMAIL) $(MU_LIB_MAILUTILS) $(MU_COMMON_LIBRARIES)
+LDADD = $(MU_LIB_DOTMAIL) $(MU_LIB_MAILUTILS)
 
 ## ------------ ##
 ## Test suite.  ##

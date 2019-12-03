@@ -74,32 +74,28 @@ msg_send_LDADD =\
  ../lib/libmuaux.la\
  $(MU_LIB_MAILER)\
  $(MU_AUTHLIBS)\
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 mta_CPPFLAGS=$(MU_LIB_COMMON_INCLUDES) -I$(top_srcdir)/lib -I$(top_builddir)/lib
 mta_LDADD =\
  ../lib/libmuaux.la\
  $(MU_LIB_MBOX)\
  $(MU_LIB_MAILER)\
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 sfrom_LDADD =\
  ../lib/libmuaux.la\
  $(MU_LIB_MAILBOX)\
  $(MU_LIB_AUTH)\
  $(MU_AUTHLIBS)\
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 mboxsize_LDADD =\
  ../lib/libmuaux.la\
  $(MU_LIB_MAILBOX)\
  $(MU_LIB_AUTH)\
  $(MU_AUTHLIBS)\
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 nntpclient_LDADD = \
  ../lib/libmuaux.la\
@@ -107,29 +103,25 @@ nntpclient_LDADD = \
  $(MU_LIB_AUTH)\
  $(MU_AUTHLIBS)\
  $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)\
  @READLINE_LIBS@
 
 lsf_LDADD = \
  $(MU_LIB_MAILBOX)\
  $(MU_LIB_AUTH)\
  $(MU_AUTHLIBS) \
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 muauth_CPPFLAGS = $(MU_APP_COMMON_INCLUDES)
 muauth_LDADD = \
  $(MU_APP_LIBRARIES)\
  $(MU_LIB_AUTH)\
  $(MU_AUTHLIBS) \
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 muemail_CPPFLAGS = $(MU_APP_COMMON_INCLUDES)
 muemail_LDADD = \
  $(MU_APP_LIBRARIES) \
- $(MU_LIB_MAILUTILS) \
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)
 
 mboxidx_CPPFLAGS = $(MU_APP_COMMON_INCLUDES)
 mboxidx_LDADD=\
@@ -137,5 +129,4 @@ mboxidx_LDADD=\
  $(MU_LIB_MAILBOX)\
  $(MU_LIB_AUTH)\
  $(MU_AUTHLIBS) \
- $(MU_LIB_MAILUTILS)\
- $(MU_COMMON_LIBRARIES)
+ $(MU_LIB_MAILUTILS)

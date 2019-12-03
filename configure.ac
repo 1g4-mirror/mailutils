@@ -78,11 +78,11 @@ gl_EARLY
 AC_PROG_CXX
 AC_PROG_INSTALL
 AC_PROG_LN_S
-AC_LIBTOOL_DLOPEN
-AC_PROG_LIBTOOL
 MU_PROG_BISON
 MU_PROG_FLEX
-AM_PROG_LIBTOOL
+
+LT_PREREQ([2.4.6])
+LT_INIT
 
 ## Predefine several variables used to display configuration status
 status_pam=no
