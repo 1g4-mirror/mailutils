@@ -1,7 +1,7 @@
 Index: build-aux/ltmain.sh
---- build-aux.orig/ltmain.sh	2019-11-30 19:38:53.588892479 +0200
-+++ build-aux/ltmain.sh	2019-12-03 23:05:41.766760636 +0200
-@@ -6556,6 +6556,7 @@ func_mode_link ()
+--- build-aux.origin.sh	2019-11-30 19:38:53.588892479 +0200
++++ build-aux/ltmain.sh	2019-12-04 10:21:15.159881873 +0200
+@@ -6556,10 +6556,12 @@ func_mode_link ()
      xrpath=
      perm_rpath=
      temp_rpath=
@@ -9,7 +9,35 @@ Index: build-aux/ltmain.sh
      thread_safe=no
      vinfo=
      vinfo_number=no
-@@ -8088,7 +8089,10 @@ func_mode_link ()
+     weak_libs=
++    rpath_arg=
+     single_module=$wl-single_module
+     func_infer_tag $base_compile
+ 
+@@ -7433,8 +7435,20 @@ func_mode_link ()
+ 
+       # Now actually substitute the argument into the commands.
+       if test -n "$arg"; then
+-	func_append compile_command " $arg"
+-	func_append finalize_command " $arg"
++	if test -n "$rpath_arg"; then
++          func_append finalize_rpath " ${arg##*,}"
++	  unset rpath_arg
++	else
++	  case $arg in
++          -Wl,-rpath,*)
++	    func_append finalize_rpath " ${arg##*,}";;
++ 	  -Wl,-rpath)
++	    rpath_arg=1;;
++          *)
++            func_append compile_command " $arg"
++	    func_append finalize_command " $arg"
++	  esac    
++        fi
+       fi
+     done # argument parsing loop
+ 
+@@ -8088,7 +8102,10 @@ func_mode_link ()
  	      # Make sure the rpath contains only unique directories.
  	      case $temp_rpath: in
  	      *"$absdir:"*) ;;
@@ -21,7 +49,7 @@ Index: build-aux/ltmain.sh
  	      esac
  	    fi
  
-@@ -8538,6 +8542,9 @@ func_mode_link ()
+@@ -8538,6 +8555,9 @@ func_mode_link ()
  	  fi # link_all_deplibs != no
  	fi # linkmode = lib
        done # for deplib in $libs

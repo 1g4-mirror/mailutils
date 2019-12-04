@@ -50,8 +50,6 @@ dnl Other variables
 AC_SUBST(mu_aux_dir,'$(top_srcdir)/mu-aux')
 AC_SUBST(MU_SIEVE_MODDIR,'$(libdir)/$(PACKAGE)')
 
-MU_RPATH_FIXUP_VAR([LTLIBINTL])
-MU_RPATH_FIXUP_VAR([LTLIBICONV])
 AC_SUBST(MU_COMMON_LIBRARIES,'$(LTLIBINTL) $(LTLIBICONV)')
 AC_SUBST(MU_APP_LIBRARIES,'${top_builddir}/lib/libmuaux.la')
 
@@ -160,7 +158,7 @@ AC_ARG_ENABLE([experimental],
 
 # Initialize authlibs
 
-MU_RPATH_FIXUP_SUBST(MU_AUTHLIBS)
+AC_SUBST(MU_AUTHLIBS)
 AC_SUBST(MU_AUTHINCS)
 
 dnl Check for arguments
@@ -235,7 +233,7 @@ case "${withval}" in
   *)   AC_MSG_ERROR(bad value ${withval} for --without-readline) ;;
 esac],[status_readline=probe])
 
-MU_RPATH_FIXUP_SUBST(SERV_AUTHLIBS)
+AC_SUBST(SERV_AUTHLIBS)
 AC_SUBST(SERV_AUTHINCS)
 
 AC_ARG_WITH([gssapi],
@@ -334,7 +332,7 @@ AH_BOTTOM(
 ##################################
 # DBM Support
 ##################################
-MU_RPATH_FIXUP_SUBST(DBMLIBS)
+AC_SUBST(DBMLIBS)
 AC_SUBST(DBMINCLUDES)
 
 enable_dbm=
@@ -1201,7 +1199,7 @@ case "${enableval}" in
   *)   AC_MSG_ERROR(bad value ${enableval} for --enable-python) ;;
 esac],[status_python=yes])
 
-MU_RPATH_FIXUP_SUBST(PYTHON_LIBS)
+AC_SUBST(PYTHON_LIBS)
 AC_SUBST(PYTHON_INCLUDES)
 
 AC_SUBST(PYTHON_MAJOR)
@@ -1393,8 +1391,6 @@ if test -z "$PERL"; then
   PERL=false
 fi  
 AC_SUBST([GITINFO],'$(PERL) $(mu_aux_dir)/gitinfo')
-
-MU_RPATH_FIXUP_COMMIT
 
 AC_CONFIG_COMMANDS([status],[
 cat <<EOF
