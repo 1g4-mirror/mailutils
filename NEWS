@@ -1,9 +1,9 @@
-GNU mailutils NEWS -- history of user-visible changes. 2021-12-17
+GNU mailutils NEWS -- history of user-visible changes. 2022-01-02
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
-Version 3.13.91 (git)
+Version 3.14, 2022-01-02
 
 * TLS support rewritten from scratch
 
