@@ -1,5 +1,5 @@
 /* cli.c -- Command line interface for GNU Mailutils
-   Copyright (C) 2016-2021 Free Software Foundation, Inc.
+   Copyright (C) 2016-2022 Free Software Foundation, Inc.
 
    GNU Mailutils is free software; you can redistribute it and/or
    modify it under the terms of the GNU General Public License as
@@ -54,7 +54,7 @@ const char mu_version_copyright[] =
      symbol suitable for this locale, and %d is the copyright
      year.  */
   "Copyright %s 2007-%d Free Software Foundation, inc.";
-int mu_copyright_year = 2021;
+int mu_copyright_year = 2022;
 
 void
 mu_version_print (mu_stream_t stream)

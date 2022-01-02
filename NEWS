@@ -1,4 +1,4 @@
-GNU mailutils NEWS -- history of user-visible changes. 2021-12-05
+GNU mailutils NEWS -- history of user-visible changes. 2021-12-17
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
@@ -16,7 +16,7 @@ daemons.  Default timeout it 10 seconds.
 
 * New function mu_mailbox_append_message_ext
 
-This function appends the message to the mailbox optionally rewriting
+This function appends the message to the mailbox, optionally rewriting
 its envelope and/or attribute flags.
 
 * mail utility
@@ -27,6 +27,30 @@ its envelope and/or attribute flags.
 
 The mbox and copy commands append the messages to the destination
 mailbox preserving their state (read, unread, etc.)
+
+* Build requires GNU bison and flex
+
+* All parsers and scanners are rewritten in reentrant form
+
+* Support for mimetypes incorporated to the libmailutils library
+
+* Maildir and MH mailboxes
+
+** Change the way of storing the envelope information
+
+Envelope info is stored in Return-Path and Received headers.  The use
+of non-standard X-Envelope-Sender and X-Envelope-Date headers has been
+discontinued.
+
+** Message scanner completely rewritten
+
+* Bugfixes
+
+** Fix timezone calculation (see https://savannah.gnu.org/bugs/?61239)
+
+** Fixed some memory and fd leaks
+
+** Fixed corner case in mu_make_file_name_suf function
 
 
 Version 3.13, 2021-08-05
@@ -2751,7 +2775,7 @@ The first release.
 ----------------------------------------------------------------------
 Copyright information:
 
-Copyright (C) 2002-2020, Free Software Foundation, Inc.
+Copyright (C) 2002-2022, Free Software Foundation, Inc.
 
    Permission is granted to anyone to make or distribute verbatim copies
    of this document as received, in any medium, provided that the
