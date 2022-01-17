@@ -259,7 +259,12 @@ lex_next_rule (MIMETYPES_YYLTYPE *llocp, yyscan_t yyscanner)
       YY_LOCATION_PRINT (stderr, *llocp);
       fprintf (stderr, ": started error recovery\n");
     }
-  while ((c = input (yyscanner)) != EOF)
+  /*
+   * On end of file, input() returns EOF in flex versions
+   * before 2.6.1, and 0 in flex 2.6.1 and later.
+   * See https://github.com/westes/flex/issues/448
+   */
+  while ((c = input (yyscanner)) != EOF && c != 0)
     {
       char ch = c;
       if (!mu_isspace (c) && mu_linetrack_at_bol (trk))
