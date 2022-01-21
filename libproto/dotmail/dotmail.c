@@ -85,14 +85,16 @@ dotmail_mailbox_init_stream (struct mu_dotmail_mailbox *dmp)
 		("%s:%s (%s): %s",
 		 __func__, "mu_mapfile_stream_create", dmp->name,
 		 mu_strerror (rc)));
-
-      /* Fallback to regular file stream */
-      rc = mu_file_stream_create (&mailbox->stream, dmp->name, mailbox->flags);
-      mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
-		("%s:%s (%s): %s",
-		 __func__, "mu_file_stream_create", dmp->name,
-		 mu_strerror (rc)));
-
+      if (rc != ENOENT || (dmp->stream_flags & MU_STREAM_CREAT))
+	{
+	  /* Fallback to regular file stream */
+	  rc = mu_file_stream_create (&mailbox->stream, dmp->name,
+				      dmp->stream_flags);
+	  mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
+		    ("%s:%s (%s): %s",
+		     __func__, "mu_file_stream_create", dmp->name,
+		     mu_strerror (rc)));
+	}
       if (rc)
 	return rc;
     }
@@ -116,8 +118,8 @@ dotmail_open (mu_mailbox_t mailbox, int flags)
   mailbox->flags = flags;
 
   rc = dotmail_mailbox_init_stream (dmp);
-
-  if (mailbox->locker == NULL
+  if (rc == 0
+      && mailbox->locker == NULL
       && (flags & (MU_STREAM_WRITE | MU_STREAM_APPEND | MU_STREAM_CREAT)))
     {
       rc = mu_locker_create_ext (&mailbox->locker, dmp->name, NULL);
@@ -1239,6 +1241,9 @@ dotmail_tracker_sync (struct mu_dotmail_flush_tracker *trk)
 	mu_dotmail_message_free (dmp->mesg[i]);
       dmp->size = 0;
       dmp->uidvalidity_scanned = 0;
+      dmp->uidvalidity_changed = 0;
+      dmp->x_imapbase_off = 0;
+      dmp->x_imapbase_len = 0;      
     }
   else
     {
