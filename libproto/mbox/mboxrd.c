@@ -1111,10 +1111,9 @@ mailbox_append_message (mu_mailbox_t mailbox, mu_message_t msg,
     {
       size = 0;
       rc = mu_stream_seek (mailbox->stream, size, MU_SEEK_SET, NULL);
+      if (rc)
+	return rc;
     }
-  
-  if (rc)
-    return rc;
 
   rc = mu_message_get_streamref (msg, &istr);
   if (rc)
@@ -1414,6 +1413,9 @@ mboxrd_tracker_sync (struct mu_mboxrd_flush_tracker *trk)
 	mu_mboxrd_message_free (dmp->mesg[i]);      
       dmp->size = 0;
       dmp->uidvalidity_scanned = 0;
+      dmp->uidvalidity_changed = 0;
+      dmp->x_imapbase_off = 0;
+      dmp->x_imapbase_len = 0;
     }
   else
     {
