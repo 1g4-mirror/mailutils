@@ -23,6 +23,7 @@ libstream_la_SOURCES = \
  hdrcpy.c\
  iostream.c\
  logstream.c\
+ mailbox_stream.c\
  mapfile_stream.c\
  memory_stream.c\
  message_stream.c\

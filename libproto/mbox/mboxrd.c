@@ -72,37 +72,17 @@ mboxrd_mailbox_init_stream (struct mu_mboxrd_mailbox *dmp)
   int rc;
   mu_mailbox_t mailbox = dmp->mailbox;
 
-  /*
-   * Initialize stream flags.  If append mode is requested, convert it to
-   * read-write, so that mboxrd_flush_unlocked be able to update the
-   * X-IMAPbase header in the first message, if necessary.
-   */
-  dmp->stream_flags = mailbox->flags;
-  if (dmp->stream_flags & MU_STREAM_APPEND)
-    dmp->stream_flags = (dmp->stream_flags & ~MU_STREAM_APPEND) | MU_STREAM_RDWR;
-  else if (dmp->stream_flags & MU_STREAM_WRITE)
-    dmp->stream_flags |= MU_STREAM_READ;
-  
-  rc = mu_mapfile_stream_create (&mailbox->stream, dmp->name, dmp->stream_flags);
+  rc = mu_mailbox_stream_create (&mailbox->stream, dmp->name, mailbox->flags);
   if (rc)
     {
       mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
 		("%s:%s (%s): %s",
-		 __func__, "mu_mapfile_stream_create", dmp->name,
+		 __func__, "mu_mailbox_file_open", dmp->name,
 		 mu_strerror (rc)));
-
-      /* Fallback to regular file stream */
-      rc = mu_file_stream_create (&mailbox->stream, dmp->name, dmp->stream_flags);
-      mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
-		("%s:%s (%s): %s",
-		 __func__, "mu_file_stream_create", dmp->name,
-		 mu_strerror (rc)));
-
-      if (rc)
-	return rc;
+      return rc;
     }
-
   mu_stream_set_buffer (mailbox->stream, mu_buffer_full, 0);
+  mu_stream_get_flags (mailbox->stream, &dmp->stream_flags);
   return 0;
 }
 

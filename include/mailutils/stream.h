@@ -469,6 +469,8 @@ int mu_tcp_stream_create_with_source_host (mu_stream_t *stream,
 int mu_tcp_stream_create (mu_stream_t *stream, const char *host, unsigned port,
 			  int flags);
 
+int mu_mailbox_stream_create (mu_stream_t *pstream, const char *filename, int flags);
+
 /* Transcript log levels */
 #define MU_XSCRIPT_NORMAL  0  /* Normal transcript */
 #define MU_XSCRIPT_SECURE  1  /* Security-related data filtered out */
