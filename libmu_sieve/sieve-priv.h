@@ -113,6 +113,9 @@ struct mu_sieve_machine
   mu_message_t msg;          /* Current message */
   int action_count;          /* Number of actions executed over this message */
 
+  /* Fileinto */
+  mu_assoc_t mailboxes;
+  
   /* Stream state info */
   int state_flags;
   int err_mode;

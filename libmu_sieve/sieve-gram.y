@@ -1421,6 +1421,7 @@ mu_sieve_machine_destroy (mu_sieve_machine_t *pmach)
   mu_list_destroy (&mach->memory_pool);
   mu_assoc_destroy (&mach->vartab);
   mu_list_destroy (&mach->init_var);
+  mu_assoc_destroy (&mach->mailboxes);
 
   free (mach);
   *pmach = NULL;

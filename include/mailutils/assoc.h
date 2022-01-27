@@ -24,9 +24,10 @@ extern "C" {
 
 #include <mailutils/types.h>
 
-#define MU_ASSOC_COPY_KEY 0x01
-#define MU_ASSOC_ICASE    0x02
-  
+#define MU_ASSOC_COPY_KEY 0x01 /* Copy key instead of allocating it */
+#define MU_ASSOC_ICASE    0x02 /* Ignore case */
+#define MU_ASSOC_LRU      0x04 /* Maintain LRU ordering of elements */
+
 int mu_assoc_create (mu_assoc_t *passoc, int flags);
 void mu_assoc_destroy (mu_assoc_t *passoc);
 void mu_assoc_clear (mu_assoc_t assoc);
@@ -59,8 +60,8 @@ int mu_assoc_mark (mu_assoc_t asc, int (*cond) (char const *, void *, void *),
 int mu_assoc_set_mark (mu_assoc_t asc, char const *name, int mark);
 int mu_assoc_head_set_mark (mu_assoc_t asc, int mark);
 int mu_assoc_tail_set_mark (mu_assoc_t asc, int mark);
-int mu_assoc_pop (mu_assoc_t asc, char const *name, void *ret_val);
-int mu_assoc_shift (mu_assoc_t asc, char const *name, void *ret_val);
+int mu_assoc_pop (mu_assoc_t asc, char **ret_name, void *ret_val);
+int mu_assoc_shift (mu_assoc_t asc, char **ret_name, void *ret_val);
   
 int mu_assoc_sweep (mu_assoc_t asc);
 int mu_assoc_sweep_unset (mu_assoc_t asc);
