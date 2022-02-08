@@ -201,7 +201,8 @@ _fromrd_encoder (void *xd,
 	  else
 	    {
 	      optr[j++] = c;
-	      xcode->state = S_INIT;
+	      if (c != '\n')
+		xcode->state = S_INIT;
 	    }
 	  break;
 	  
