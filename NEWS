@@ -4,6 +4,18 @@ See the end of file for copying conditions.
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
 Version 3.14.90 (git)
+
+* mbox format: don't count terminating empty line as part of the message
+
+* Improve performance of the Sieve fileinto action
+
+* Improve efficiency of operations on flat mailboxes in append mode
+
+* Bugfixes in quoted-printable and fromrd filters
+
+* Variois fixes in mbox and dotmail format libraries
+
+* Fix compilation with flex version 2.6.1
 
 Version 3.14, 2022-01-02
 
