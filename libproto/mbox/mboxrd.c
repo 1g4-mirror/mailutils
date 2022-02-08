@@ -455,7 +455,7 @@ scan_message_finalize (struct mu_mboxrd_mailbox *dmp,
 		 mu_strerror (rc)));
       return -1;
     }
-  dmsg->message_end -= n + 1;
+  dmsg->message_end -= n;
   if (dmsg->uid == 0)
     *force_init_uids = 1;
   if (*force_init_uids)
@@ -563,17 +563,14 @@ scan_message_begin (struct mu_mboxrd_mailbox *dmp, mu_stream_t stream,
  *     different mailbox formats (mboxo, mboxrd and mboxcl (mboxcl2) are
  *     all handled properly.
  *
- *  3. The From_ lines and the blank lines bracket messages, fore and aft.
- *     They do not comprise a message divider.  This means, in particular,
- *     that both bracketing lines should be included in the message octet
- *     and line counts.  However, counting the From_ line goes against
- *     the mailutils approach of logically dividing envelope and the rest
- *     of the message and would create useless differences compared to
- *     another mailbox formats.  For this reason, the From_ line is not
- *     reflected in returns from the mu_message_size and mu_message_lines
- *     functions.  The terminating blank line, on the contrary, is assumed
- *     to be part of the message body and is counted in body and message
- *     size and line count computations.
+ *  3. The From_ line and the last blank line bracket a message, fore and aft.
+ *     For the purpose of internal addressing, both lines are regarded as
+ *     parts of the message, together with message headers and body.  The
+ *     message_start member keeps the offset of the 'F' character in the
+ *     From_ line, and the message_end member keeps the offset of the newline
+ *     character in the terminating empty line.  Neither line is counted when
+ *     computing line and octet counts of the message itself, its headers or
+ *     its body.
  *
  *  4. A mailbox that contains zero messages contains no lines.
  *
@@ -740,7 +737,7 @@ mboxrd_rescan_unlocked (mu_mailbox_t mailbox, mu_off_t offset)
 	case mboxrd_scan_empty_line:
 	  if ((ti = parse_from_line (buf, &zn)) != 0)
 	    {
-	      if (scan_message_finalize (dmp, dmsg, stream, n, &force_init_uids))
+	      if (scan_message_finalize (dmp, dmsg, stream, n + 1, &force_init_uids))
 		goto err;
 	      if ((dmsg = scan_message_begin (dmp, stream, buf, n, ti, zn)) == NULL)
 		goto err;
@@ -757,7 +754,9 @@ mboxrd_rescan_unlocked (mu_mailbox_t mailbox, mu_off_t offset)
 
   if (dmsg)
     {
-      if (scan_message_finalize (dmp, dmsg, stream, 0, &force_init_uids))
+      if (scan_message_finalize (dmp, dmsg, stream,
+				 state == mboxrd_scan_empty_line ? 1 : 0,
+				 &force_init_uids))
 	goto err;
     }
   
@@ -1065,27 +1064,41 @@ mailbox_append_message (mu_mailbox_t mailbox, mu_message_t msg,
       char nl[2];
       static char pad[] = { '\n', '\n' };
       int n;
+      size_t nread;
       
       size = dmp->mesg[dmp->mesg_count-1]->message_end - 1;
       rc = mu_stream_seek (mailbox->stream, size, MU_SEEK_SET, NULL);
       if (rc)
 	return rc;
-      rc = mu_stream_read (mailbox->stream, nl, 2, NULL);
+      rc = mu_stream_read (mailbox->stream, nl, 2, &nread);
       if (rc)
 	return rc;
 
-      if (nl[1] != '\n')
-	n = 2;
-      else if (nl[0] != '\n')
-	n = 1;
+      if (nread == 2)
+	{
+	  if (nl[1] != '\n')
+	    n = 2;
+	  else if (nl[0] != '\n')
+	    n = 1;
+	  else
+	    n = 0;
+	}
+      else if (nread == 1)
+	{
+	  if (nl[0] != '\n')
+	    n = 2;
+	  else
+	    n = 1;
+	}
       else
-	n = 0;
-
+	n = 2;
+      
       if (n)
 	{
 	  mu_stream_write (mailbox->stream, pad, n, NULL);
+	  dmp->mesg[dmp->mesg_count-1]->message_end += n - 1;
 	}
-      size += n + 2;
+      size += n + nread;
     }
   else
     {

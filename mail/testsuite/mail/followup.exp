@@ -61,8 +61,7 @@ if ![mu_check_capability ENABLE_SENDMAIL] {
 	"" \
 	{>To: Alice  <alice@wonder.land>} \
 	{>} \
-	{>Have some wine} \
-	{>}
+	{>Have some wine}
 
     mu_test_file "$MU_SPOOL_DIR/folder/hare" \
 	-re {^From[^\r\n]*} \
@@ -74,8 +73,7 @@ if ![mu_check_capability ENABLE_SENDMAIL] {
 	{} \
 	{>To: Alice  <alice@wonder.land>} \
 	{>} \
-	{>Have some wine} \
-	{>}
+	{>Have some wine}
 
     #
     #
@@ -114,8 +112,7 @@ if ![mu_check_capability ENABLE_SENDMAIL] {
 	{} \
 	{>To: Alice  <alice@wonder.land>} \
 	{>} \
-	{>Have some wine} \
-	{>}
+	{>Have some wine}
 
 }
 

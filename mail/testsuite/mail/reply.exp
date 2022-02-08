@@ -58,8 +58,7 @@ if ![mu_check_capability ENABLE_SENDMAIL] {
 	""\
 	{>To: Alice  <alice@wonder.land>}\
 	{>}\
-	{>Have some wine}\
-	{>}
+	{>Have some wine}
 
     mail_stop
 }

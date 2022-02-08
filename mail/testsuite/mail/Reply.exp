@@ -62,8 +62,7 @@ if ![mu_check_capability ENABLE_SENDMAIL] {
 	{}\
 	{To: March Hare  <hare@wonder.land>} \
 	{>} \
-	{>I don't see any wine} \
-	{>}
+	{>I don't see any wine}
 
     mu_test_file "$MU_SPOOL_DIR/record" \
 	-re {^From[^\r\n]*} \
@@ -79,8 +78,7 @@ if ![mu_check_capability ENABLE_SENDMAIL] {
 	""\
 	{>To: March Hare  <hare@wonder.land>} \
 	{>} \
-	{>I don't see any wine} \
-	{>}
+	{>I don't see any wine}
 
     mail_stop
 }

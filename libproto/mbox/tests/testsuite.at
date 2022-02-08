@@ -23,6 +23,7 @@ m4_include([env.at])
 m4_include([attr.at])
 m4_include([header.at])
 m4_include([body.at])
+m4_include([lastmsg.at])
 m4_include([qget.at])
 
 m4_include([delete.at])

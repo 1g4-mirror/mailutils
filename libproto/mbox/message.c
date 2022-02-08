@@ -50,7 +50,7 @@ _msg_stream_setup (mu_message_t msg, struct mu_mboxrd_message *dmsg)
   rc = mu_streamref_create_abridged (&stream,
 				     dmsg->mbox->mailbox->stream,
 				     dmsg->message_start + dmsg->from_length,
-				     dmsg->message_end);
+				     dmsg->message_end - 1);
   if (rc == 0)
     rc = mu_message_set_stream (msg, stream, dmsg);
   return rc;
@@ -106,7 +106,7 @@ mboxrd_message_body_scan (struct mu_mboxrd_message *dmsg)
   rc = mu_streamref_create_abridged (&stream,
 				     dmsg->mbox->mailbox->stream,
 				     dmsg->body_start,
-				     dmsg->message_end);
+				     dmsg->message_end - 1);
   if (rc)
     return rc;
 
@@ -129,7 +129,7 @@ mboxrd_message_body_scan (struct mu_mboxrd_message *dmsg)
     return rc;
 
   dmsg->body_lines = body_lines;
-  dmsg->body_size = dmsg->message_end - dmsg->body_start - esc_count + 1;
+  dmsg->body_size = dmsg->message_end - dmsg->body_start - esc_count;
   dmsg->body_from_escaped = esc_count != 0;
   
   dmsg->body_lines_scanned = 1;
@@ -241,7 +241,7 @@ _msg_body_setup (mu_message_t msg, struct mu_mboxrd_message *dmsg)
   rc = mu_streamref_create_abridged (&stream,
 				     dmsg->mbox->mailbox->stream,
 				     dmsg->body_start,
-				     dmsg->message_end);
+				     dmsg->message_end - 1);
   if (rc)
     return rc;
   
@@ -624,7 +624,7 @@ mu_mboxrd_message_reconstruct (mu_stream_t dest,
     }
   
   if (same_ref)
-    *(struct mu_mboxrd_message *)dmsg = tmp;
+    *dmsg = tmp;
   
   return rc;
 }

@@ -41,6 +41,7 @@ TESTSUITE_AT += \
   count.at\
   delete.at\
   env.at\
+  lastmsg.at\
   notify.at\
   header.at\
   qget.at\

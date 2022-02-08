@@ -41,16 +41,16 @@ MUT_MAIL_CMD --exec='set headline=">%+20d<"' --headers -f ./mbox],
 AT_CHECK([MUT_MBCOPY($abs_top_srcdir/testsuite/spool/mbox)
 MUT_MAIL_CMD --exec='set headline=">%20o<"' --headers -f ./mbox],
 [0],
-[>                 391<
+[>                 390<
 ])
 AT_CHECK([MUT_MBCOPY($abs_top_srcdir/testsuite/spool/mbox)
 MUT_MAIL_CMD --exec='set headline=">%-20o<"' --headers -f ./mbox],
 [0],
-[>391                 <
+[>390                 <
 ])
 AT_CHECK([MUT_MBCOPY($abs_top_srcdir/testsuite/spool/mbox)
 MUT_MAIL_CMD --exec='set headline=">%+20o<"' --headers -f ./mbox],
 [0],
-[>                 391<
+[>                 390<
 ])
 AT_CLEANUP
