@@ -151,7 +151,7 @@ stream_verify (mu_stream_t str, mu_off_t isize, mu_off_t a, mu_off_t b)
     }
 	
   stream_verify_part (str, 0, 0, a < b ? a : b);
-  stream_verify_part (str, b % sizeof (pattern), a, size);
+  stream_verify_part (str, b % sizeof (pattern), a, size - a);
 }
 
 static void

@@ -774,6 +774,8 @@ mu_stream_read (mu_stream_t stream, void *buf, size_t size, size_t *pread)
       
       if (pread)
 	*pread = nbytes;
+      else if (size)
+	return MU_ERR_READ;
     }
   return 0;
 }
