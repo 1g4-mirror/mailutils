@@ -26,6 +26,7 @@ AT_KEYWORDS([mda mda0])
 
 AT_CHECK([
 cat $INPUT_MSG > expout
+echo "" >> expout
 mkdir spool
 TESTMDA_CONF
 testmda --from gulliver@example.net root < $INPUT_MSG || exit $?
@@ -46,6 +47,7 @@ envelope="From gulliver $date"
 echo "$envelope" > msg
 cat $INPUT_MSG >> msg
 cat $INPUT_MSG > expout
+echo "" >> expout
 mkdir spool
 TESTMDA_CONF
 testmda  --from gulliver@example.net root < msg || exit $?

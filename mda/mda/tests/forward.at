@@ -51,14 +51,16 @@ testmda: notice: skipping forward file $forward: already processed
 EOT
 
 cat $INPUT_MSG > expout.0
+echo "" >> expout.0
 
-AT_DATA([expout.1],
-[[MSGID: 0001
+LENGTH=$(wc -c $INPUT_MSG | sed -e 's/ .*//')
+cat > expout.1 <<EOF
+MSGID: 0001
 SENDER: gulliver@example.net
 NRCPT: 1
-RCPT[0]: foo@bar.baz
-LENGTH: 2691
-]])
+RCPT[[0]]: foo@bar.baz
+LENGTH: $LENGTH
+EOF
 
 cat $INPUT_MSG >> expout.1
 echo "" >> expout.1

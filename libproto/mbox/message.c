@@ -475,9 +475,9 @@ mboxrd_message_copy_with_uid (mu_stream_t dst,
   if (rc)
     return rc;
 
-  rc = mu_stream_copy_nl (dst, src,
-			  dmsg->message_end - dmsg->body_start + 1,
-			  NULL);
+  rc = mu_stream_copy (dst, src,
+		       dmsg->message_end - dmsg->body_start + 1,
+		       NULL);
   if (rc)
     return rc;
 
