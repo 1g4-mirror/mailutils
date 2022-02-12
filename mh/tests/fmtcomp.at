@@ -322,13 +322,23 @@ fmtcheck: %<%{reply-to}%|%{from}%>
 fmtcheck: ^^
 ])
 
-FMTCOMP([unclosed control],
+AT_SETUP([unclosed control])
+AT_KEYWORDS([format fmtcomp])
+AT_DATA([input.fmt],
 [%<{reply-to}%|%{from}>
+])
+AT_CHECK([MH=/dev/null fmtcheck -form input.fmt 2>err
+ex=$?
+sed -e 's/end of file/$end/' err>&2
+exit $ex
 ],
+[1],
+[],
 [fmtcheck: input.fmt:1.22: syntax error, unexpected $end, expecting %>
 fmtcheck: %<{reply-to}%|%{from}
 fmtcheck:                      ^
 ])
+AT_CLEANUP
 
 FMTCOMP([extra ELSE],
 [%<{reply-to}%|test%|test%>
