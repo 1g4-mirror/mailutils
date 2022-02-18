@@ -119,6 +119,11 @@ auth_gsasl (struct imap4d_auth *ap)
 	  ap->response = RESP_NO;
 	  return imap4d_auth_resp;
 	}
+      if (!stream[1])
+	{
+	  mu_stream_ref(stream[1] = stream[0]);
+	}
+      
       rc = gsasl_encoder_stream (&newstream[0], stream[0], sess_ctx,
 				 MU_STREAM_READ);
       if (rc)
@@ -156,7 +161,7 @@ auth_gsasl (struct imap4d_auth *ap)
 
       mu_stream_unref (stream[0]);
       mu_stream_unref (stream[1]);
-      
+
       rc = mu_stream_ioctl (iostream, MU_IOCTL_SUBSTREAM, 
                             MU_IOCTL_OP_SET, newstream);
       if (rc)
