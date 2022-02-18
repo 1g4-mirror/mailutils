@@ -47,7 +47,14 @@ int ident_port;
 char *ident_keyfile;
 int ident_encrypt_only;
 
-int test_mode;
+enum testmode
+  {
+    TEST_MODE_UNDEF = -1,
+    TEST_MODE_OFF   = 0,
+    TEST_MODE_ON    = 1,
+  };
+
+int test_mode = TEST_MODE_UNDEF;
 
 const char *program_version = "imap4d (" PACKAGE_STRING ")";
 
@@ -726,9 +733,6 @@ imap4d_mainloop (int ifd, int ofd, struct imap4d_srv_config *cfg)
   int signo;
   struct imap4d_session session;
 
-  if (!test_mode)
-    test_mode = isatty (ifd);
-
   if ((signo = setjmp (child_jmp)))
     {
       mu_diag_output (MU_DIAG_CRIT, _("got signal `%s'"), strsignal (signo));
@@ -785,7 +789,7 @@ imap4d_mainloop (int ifd, int ofd, struct imap4d_srv_config *cfg)
 
   if (imap4d_preauth_setup (ifd) == 0)
     {
-      if (test_mode)
+      if (test_mode == TEST_MODE_ON)
 	{
 	  mu_diag_output (MU_DIAG_INFO, _("started in test mode"));
 	  text = "IMAP4rev1 Test mode";
@@ -932,9 +936,21 @@ main (int argc, char **argv)
     }
 
   namespace_init ();
-  
-  if (test_mode)
+
+  if (test_mode == TEST_MODE_ON)
     mu_m_server_set_mode (server, MODE_INTERACTIVE);
+  else if (test_mode == TEST_MODE_UNDEF)
+    {
+      switch (mu_m_server_mode (server))
+	{
+	case MODE_INTERACTIVE:
+	  test_mode = isatty (MU_STDIN_FD);
+	  break;
+
+	default:
+	  test_mode = TEST_MODE_OFF;
+	}
+    }
   
   if (login_disabled)
     imap4d_capability_add (IMAP_CAPA_LOGINDISABLED);
