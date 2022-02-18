@@ -57,7 +57,11 @@ set_signal (int sig, mu_sig_handler_t handler)
     act.sa_handler = handler;
     sigemptyset (&act.sa_mask);
     act.sa_flags = 0;
-    sigaction (sig, &act, &oldact);
+    if (sigaction (sig, &act, &oldact))
+      {
+	mu_error ("sigaction %d: %s", sig, mu_strerror (errno));
+	return SIG_DFL;
+      }
     return oldact.sa_handler;
   }
 #else
@@ -96,7 +100,8 @@ struct _mu_m_server
   
   sigset_t sigmask;              /* A set of signals to handle by the
 				    m-server.  */
-  mu_sig_handler_t sigtab[NSIG]; /* Keeps old signal handlers. */
+  mu_sig_handler_t sigtab[NSIG+1];/* Keeps old signal handlers. sigtab[0] is
+				     not used. */
   const char *(*strexit) (int);  /* Convert integer exit code to textual
 				    description. */
 };
@@ -545,7 +550,7 @@ mu_m_server_begin (mu_m_server_t msrv)
 		  mu_strerror (rc));
       }
 
-  for (i = 0; i < NSIG; i++)
+  for (i = 1; i < NSIG; i++)
     if (sigismember (&msrv->sigmask, i))
       msrv->sigtab[i] = set_signal (i, m_srv_signal);
 }
@@ -554,8 +559,8 @@ void
 mu_m_server_restore_signals (mu_m_server_t msrv)
 {
   int i;
-  
-  for (i = 0; i < NSIG; i++)
+
+  for (i = 1; i < NSIG; i++)
     if (sigismember (&msrv->sigmask, i))
       set_signal (i, msrv->sigtab[i]);
 }
