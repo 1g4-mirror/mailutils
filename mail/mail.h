@@ -593,6 +593,7 @@ char *readline (char *prompt);
 #define MSG_NODELETED 0x0001
 #define MSG_SILENT    0x0002
 #define MSG_COUNT     0x0004
+#define MSG_ALLOWPART 0x0008
 
 /* Message attributes */
 #define MAIL_ATTRIBUTE_MBOXED   0x0001

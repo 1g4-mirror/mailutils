@@ -61,6 +61,7 @@ show_struct (msgset_t *msgset, mu_message_t msg, void *data)
 int
 mail_struct (int argc, char **argv)
 {
-  return util_foreach_msg (argc, argv, MSG_NODELETED|MSG_SILENT,
+  return util_foreach_msg (argc, argv,
+			   MSG_NODELETED|MSG_SILENT,
 			   show_struct, NULL);
 }

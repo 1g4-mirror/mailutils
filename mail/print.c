@@ -119,7 +119,8 @@ int
 mail_print (int argc, char **argv)
 {
   int lower = mu_islower (argv[0][0]);
-  int rc = util_foreach_msg (argc, argv, MSG_NODELETED|MSG_SILENT,
+  int rc = util_foreach_msg (argc, argv,
+			     MSG_NODELETED|MSG_SILENT,
 			     mail_print_msg, &lower);
   return rc;
 }
