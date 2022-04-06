@@ -465,13 +465,32 @@ Selects all messages with body matching the @var{string}.  The matching
 rules are the same as described above.
 @end table
 
-A @dfn{message specifier} can be followed by @dfn{message part
-specifier}, enclosed in a pair of brackets.  A @dfn{message part
-specifier} controls which part of a message should be operated upon.
-It is meaningful only for multipart messages.  A @dfn{message part
-specifier} is a comma or whitespace-separated list of part numbers
-or ranges.  Each part number can in turn be @dfn{message part specifier},
-thus allowing for operating upon multiply-encoded messages.
+@anchor{message part specification}
+Some @command{mail} commands can operate on parts of multipart
+messages.  In arguments to such commands, a message part is indicated by
+suffixing the message specifier by a dot and the number of that part
+in the message (message parts, as well as messages, are indexed from
+1).  For example, the command
+
+@example
+write 4.1
+@end example
+
+@noindent
+will operate on part 1 of the message 4.  Message parts can in turn be
+multipart messages.  Such nested subparts are indicated in a similar
+manner, for example:
+
+@example
+write 4.1.2
+@end example
+
+@noindent
+which means subpart 2 of the part 1 of message 4.@footnote{For
+compatibility with earlier versions of @command{mailutils}, a message
+part can also be specified as a list of numbers enclosed in a pair of
+brackets, such as @samp{4[2]}, instead of @samp{4.2}.  This syntax is
+deprecated and will be withdrawn from future releases.}
 
 The following are the examples of valid message lists:
 
@@ -494,7 +513,7 @@ All messages with the word @samp{watch} in the subject or body.
 @item /watch :/watch $
 Same as above plus the last message in the mailbox.
 
-@item 10[2]
+@item 10.2
 Part 2 of the multipart message 10.
 @end table
 
@@ -754,13 +773,15 @@ Like print but also prints out ignored header fields.
 @deffn {Mail command} decode [@var{msglist}]
 @deffnx {Mail command} dec [@var{msglist}]
 Print a multipart message.  The @code{decode} command decodes and prints
-out specified message parts.  E.g.
+out specified messages.  The @var{msglist} can contain message parts
+(@pxref{message part specification}), in which case only specified
+message parts will be output.
 
 @example
 @cartouche
-? decode 15[2]
+? decode 15.2
 +---------------------------------------
-| Message=15[2]
+| Message=15.2
 | Type=message/delivery-status
 | encoding=7bit
 +---------------------------------------
@@ -794,9 +815,9 @@ Example:
 @cartouche
 ? struct 2
 2      multipart/mixed            14k
-2[1]   text/plain                 296
-2[2]   application/octet-stream    5k
-2[3]   text/x-diff                31k
+2.1    text/plain                 296
+2.2    application/octet-stream    5k
+2.3    text/x-diff                31k
 @end cartouche
 @end example
 @end deffn
@@ -899,13 +920,17 @@ If the file does not exist, it is created.
 @deffn {Mail command} write [[@var{msglist}] @var{file}]
 @deffnx {Mail command} w [[@var{msglist}] @var{file}]
 Similar to @code{save}, except that only message body (without the
-header) is saved.
+header) is saved.  The @var{msglist} can contain message parts
+(@pxref{message part specification}), in which case only specified
+message parts will be saved.
 @end deffn
 
 @deffn {Mail command} Write [@var{msglist}]
 @deffnx {Mail command} W [@var{msglist}]
 Similar to @code{Save}, except that only message body (without the
-header) is saved.
+header) is saved.  The @var{msglist} can contain message parts
+(@pxref{message part specification}), in which case only specified
+message parts will be saved.
 @end deffn
 
 @deffn {Mail command} mbox [@var{msglist}]
