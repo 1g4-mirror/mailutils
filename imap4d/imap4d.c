@@ -467,13 +467,16 @@ namespace_section_parser (enum mu_cfg_section_stage stage,
       struct namespace *ns;
       
       if (node->label == NULL || node->label->type != MU_CFG_STRING)
-	return 1;
+	{
+	  mu_error ("%s", _("namespace label is missing or not valid"));
+	  return 1;
+	}
 
       ns = namespace_lookup (node->label->v.string);
       if (!ns)
 	{
 	  mu_error (_("unknown namespace"));
-	  return 0;
+	  return 1;
 	}
 	
       *section_data = ns;
