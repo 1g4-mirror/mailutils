@@ -184,7 +184,7 @@ X-UID:10
 # message should become properly terminated after the append.
 #
 
-AT_CHECK([bs=$(wc -c orig.mbox | sed -e 's/ .*//')
+AT_CHECK([bs=$(wc -c orig.mbox | sed -e 's/^ *//' -e 's/ .*//')
 dd if=orig.mbox of=nl1.mbox bs=$((bs - 1)) count=1
 ],
 [0],
@@ -233,7 +233,7 @@ AT_CHECK([mbop -m nl1.mbox 3\; body_lines\; body_size\; body_text],
 # message should become properly padded and terminated after the append.
 #
 
-AT_CHECK([bs=$(wc -c orig.mbox | sed -e 's/ .*//')
+AT_CHECK([bs=$(wc -c orig.mbox | sed -e 's/^ *//' -e 's/ .*//')
 dd if=orig.mbox of=nl2.mbox bs=$((bs - 2)) count=1
 ],
 [0],

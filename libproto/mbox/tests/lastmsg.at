@@ -60,7 +60,7 @@ AT_CHECK([mbop -r -m nl.mbox 1\; body_lines\; body_size\; body_text],
 #
 # 3. Last message not terminated with newline.
 #
-AT_CHECK([bs=$(wc -c nl.mbox | sed -e 's/ .*//')
+AT_CHECK([bs=$(wc -c nl.mbox | sed -e 's/^ *//' -e 's/ .*//')
 dd if=nl.mbox of=nonl.mbox bs=$((bs - 1)) count=1
 ],
 [0],

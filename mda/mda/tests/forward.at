@@ -53,7 +53,7 @@ EOT
 cat $INPUT_MSG > expout.0
 echo "" >> expout.0
 
-LENGTH=$(wc -c $INPUT_MSG | sed -e 's/ .*//')
+LENGTH=$(wc -c $INPUT_MSG | sed -e 's/^ *//' -e 's/ .*//')
 cat > expout.1 <<EOF
 MSGID: 0001
 SENDER: gulliver@example.net
