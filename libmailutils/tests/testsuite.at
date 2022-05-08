@@ -183,6 +183,7 @@ AT_BANNER([Stream implementations])
 MU_CHECK([temp_stream],[stream],[temp_stream])
 m4_include([logstr.at])
 m4_include([xscript.at])
+MU_CHECK([rdcache],[stream],[t-rdcache])
 
 m4_include([list.at])
 m4_include([address.at])

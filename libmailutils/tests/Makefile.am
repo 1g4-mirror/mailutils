@@ -66,6 +66,7 @@ noinst_PROGRAMS = \
  strin\
  strout\
  strtoc\
+ t-rdcache\
  t0-stream\
  t1-stream\
  t-streamshift\
