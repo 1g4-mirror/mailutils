@@ -132,6 +132,7 @@ mu_stream_seterr (struct _mu_stream *stream, int code, int perm)
     case EINTR:
     case ENOSYS:
     case EINPROGRESS:
+    case MU_ERR_INFO_UNAVAILABLE:
       break;
 
     default:

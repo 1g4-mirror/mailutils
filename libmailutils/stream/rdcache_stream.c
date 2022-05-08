@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <mailutils/types.h>
+#include <mailutils/errno.h>
 #include <mailutils/sys/rdcache_stream.h>
 
 static int
@@ -87,7 +88,17 @@ rdcache_size (struct _mu_stream *str, mu_off_t *psize)
       rc = 0;
     }
   else
-    rc = mu_stream_size (sp->transport, psize);
+    {
+      rc = mu_stream_size (sp->transport, psize);
+      switch (rc)
+	{
+	case EAGAIN:
+	case EINTR:
+	case ENOSYS:
+	case EINPROGRESS:
+	  rc = MU_ERR_INFO_UNAVAILABLE;
+	}
+    }
   return rc;
 }
 
