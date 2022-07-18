@@ -101,7 +101,7 @@ mutil_parse_field_map (const char *map, mu_assoc_t *passoc_tab, int *perr)
       rc = mu_assoc_install (assoc_tab, tok, pptr);
       if (rc)
 	{
-	  free (p);
+	  free (pptr);
 	  break;
 	}
     }
