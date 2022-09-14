@@ -1,3 +1,20 @@
+/* GNU Mailutils -- a suite of utilities for electronic mail
+   Copyright (C) 2005-2022 Free Software Foundation, Inc.
+
+   This library is free software; you can redistribute it and/or
+   modify it under the terms of the GNU Lesser General Public
+   License as published by the Free Software Foundation; either
+   version 3 of the License, or (at your option) any later version.
+
+   This library is distributed in the hope that it will be useful,
+   but WITHOUT ANY WARRANTY; without even the implied warranty of
+   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+   Lesser General Public License for more details.
+
+   You should have received a copy of the GNU Lesser General
+   Public License along with this library.  If not, see
+   <http://www.gnu.org/licenses/>. */
+
 #if HAVE_CONFIG_H
 # include <config.h>
 #endif
@@ -283,10 +300,13 @@ _tlsfd_done (struct _mu_stream *stream)
 
   free_conf (&sp->conf);
 
-  if (sp->fd[MU_TRANSPORT_INPUT] >= 0)
-    close (sp->fd[MU_TRANSPORT_INPUT]);
-  if (sp->fd[MU_TRANSPORT_OUTPUT] >= 0)
-    close (sp->fd[MU_TRANSPORT_OUTPUT]);
+  if (!sp->fd_borrowed)
+    {
+      if (sp->fd[MU_TRANSPORT_INPUT] >= 0)
+	close (sp->fd[MU_TRANSPORT_INPUT]);
+      if (sp->fd[MU_TRANSPORT_OUTPUT] >= 0)
+	close (sp->fd[MU_TRANSPORT_OUTPUT]);
+    }
 }
 
 
@@ -666,6 +686,11 @@ mu_tlsfd_stream_create (mu_stream_t *pstream, int ifd, int ofd,
       return rc;
     }
 
+  /*
+   * Until the stream is opened, assume both fds are borrowed.  This
+   * will prevent them from being closed on error.
+   */
+  sp->fd_borrowed = 1;
   sp->fd[MU_TRANSPORT_INPUT] = ifd;
   sp->fd[MU_TRANSPORT_OUTPUT] = ofd;
   
@@ -686,7 +711,11 @@ mu_tlsfd_stream_create (mu_stream_t *pstream, int ifd, int ofd,
   if (rc)
     mu_stream_destroy (&stream);
   else
-    *pstream = stream;
+    {
+      /* Clear the borrowed flag (see above) */
+      sp->fd_borrowed = 0;
+      *pstream = stream;
+    }
   return rc;
 }
 
