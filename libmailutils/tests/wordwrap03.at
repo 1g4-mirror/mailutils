@@ -22,4 +22,17 @@ AT_CHECK([echo abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz|\
 [abcdefghijklmnopqrstuvwxyz
 abcdefghijklmnopqrstuvwxyz
 ])
+
+AT_CHECK(
+[AT_DATA([input],
+[/usr/local/etc/mailfromd.mfl:/usr/local/etc/mailfromd.mf
+end
+])
+wordwrap -l 32 input
+],
+[0],
+[                                /usr/local/etc/mailfromd.mfl:/usr/local/etc/mailfromd.mf
+                                end
+])
+
 AT_CLEANUP
