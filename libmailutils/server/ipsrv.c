@@ -581,6 +581,7 @@ mu_ip_server_accept (mu_ip_server_t srv, void *call_data)
 
     case MU_IP_TCP:
       rc = mu_ip_tcp_accept (srv, call_data);
+      break;
     }
   
   if (rc)

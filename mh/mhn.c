@@ -2411,7 +2411,7 @@ mhn_edit (struct compose_env *env, int level)
   mu_stream_t output = NULL;
   mu_message_t msg = NULL;
   size_t line_count = 0;
-  int ascii_buf;
+  int ascii_buf = 0;
   
   while (status == 0
 	 && mu_stream_getline (env->input, &buf, &bufsize, &n) == 0 && n > 0)

@@ -1,7 +1,15 @@
-GNU mailutils NEWS -- history of user-visible changes. 2022-04-17
+GNU mailutils NEWS -- history of user-visible changes. 2022-09-16
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
+
+Version 3.15.90 (git)
+
+* Bugfixes
+** rdcache streams: fix stream size computation
+** tlsfdstr streams: fix error handling
+** wordwrap streams: fix handling of overflowing lines
+
 
 Version 3.15, 2022-04-17
 

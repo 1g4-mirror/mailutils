@@ -127,7 +127,7 @@ escape_command (int argc, char **argv, compose_env_t *env)
 int
 escape_help (int argc, char **argv, compose_env_t *env MU_ARG_UNUSED)
 {
-  int status;
+  int status = 0;
   if (argc < 2)
     status = mail_escape_help (NULL);
   else

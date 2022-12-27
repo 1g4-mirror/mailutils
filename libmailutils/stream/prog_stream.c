@@ -168,9 +168,15 @@ start_program_filter (int *p, struct _mu_prog_stream *fs, int flags)
   int rc = 0;
   
   if (REDIRECT_STDIN_P (flags))
-    pipe (leftp);
+    {
+      if (pipe (leftp))
+	return errno;
+    }
   if (REDIRECT_STDOUT_P (flags))
-    pipe (rightp);
+    {
+      if (pipe (rightp))
+	return errno;
+    }
   
   switch (fs->pid = fork ())
     {

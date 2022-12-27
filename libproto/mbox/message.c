@@ -540,7 +540,8 @@ env_to_stream (struct mu_mboxrd_message const *dmsg,
       mu_stream_seek (dst, 0, MU_SEEK_CUR, &off);
       ref->from_length = off - ref->message_start;
       ref->env_sender_len = strlen (sender);
-      strncpy (ref->date, date, sizeof (ref->date));
+      ref->date[sizeof (ref->date) - 1] = 0;
+      strncpy (ref->date, date, sizeof (ref->date) - 1);
     }
   
   return rc;

@@ -921,6 +921,9 @@ _fill_response (void *item, void *data)
     case env_message_id:
       rc = elt_to_string (elt, &imapenvelope->message_id);
       break;
+
+    default:
+      rc = EINVAL;
     }
   return rc;
 }

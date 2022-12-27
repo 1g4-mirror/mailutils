@@ -260,7 +260,13 @@ mda_filter_message (mu_message_t msg, struct mu_auth_data *auth)
       if (mda_switch_user_id (auth, 1))
 	return MDA_FILTER_FAILURE;
 
-      chdir (auth->dir);
+      if (chdir (auth->dir))
+	{
+	  mda_error (_("can't change to directory %s: %s"),
+		     auth->dir, mu_strerror (errno));
+	  mda_switch_user_id (auth, 0);
+	  return MDA_FILTER_FAILURE;
+	}
       rc = mu_list_foreach (script_list, apply_script, &clos);
       chdir ("/");
 

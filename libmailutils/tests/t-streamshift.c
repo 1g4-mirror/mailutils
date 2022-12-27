@@ -128,7 +128,7 @@ stream_verify_part (mu_stream_t str, int patstart, mu_off_t off, mu_off_t size)
 	{
 	  mu_off_t pos;
 	  MU_ASSERT (mu_stream_seek (str, 0, MU_SEEK_CUR, &pos));
-	  fprintf (stderr, "%lu: chunk differs\n", pos - n);
+	  fprintf (stderr, "%lu: chunk differs\n", (unsigned long) (pos - n));
 	  exit (1);
 	}
       size -= n;
@@ -174,7 +174,7 @@ file_verify_part (mu_stream_t str, mu_stream_t orig, mu_off_t str_off,
 	{
 	  mu_off_t pos;
 	  MU_ASSERT (mu_stream_seek (str, 0, MU_SEEK_CUR, &pos));
-	  fprintf (stderr, "%lu: chunk differs\n", pos - n);
+	  fprintf (stderr, "%lu: chunk differs\n", (unsigned long) (pos - n));
 	  exit (1);
 	}
       size -= n;

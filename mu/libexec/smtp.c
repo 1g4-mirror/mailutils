@@ -544,7 +544,7 @@ com_send (int argc, char **argv)
     {
       if (msgfile)
 	{
-	  switch (mu_getans ("rReEdD",
+	  switch (mu_getans ("rReEuUdD",
 			     _("Previous message exists. "
 			       "What now: [r]euse, [e]dit, "
 			       "[u]se as a template or\n"

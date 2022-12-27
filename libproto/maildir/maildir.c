@@ -424,7 +424,7 @@ maildir_message_name_parse (char const *name, char **attrnames,
   int state = 0, oldstate;
   char const *endp = p;
   char const *startval;
-  char const *endval;
+  char const *endval = NULL;
   struct attrib *athead = NULL;
   size_t len;
   int f = 0;

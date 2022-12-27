@@ -53,6 +53,7 @@ mu_pop3_top (mu_pop3_t pop3, unsigned msgno, unsigned int lines,
       pop3->state = MU_POP3_TOP_RX;
 
     case MU_POP3_TOP_RX:
+      status = 0;
       break;
 
       /* They must deal with the error first by reopening.  */

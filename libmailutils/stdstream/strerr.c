@@ -129,7 +129,7 @@ mu_stdstream_strerr_setup (int type)
 	mu_stream_ioctl (str, MU_IOCTL_LOGSTREAM,
                          MU_IOCTL_LOGSTREAM_SUPPRESS_SEVERITY,
 			 &mu_log_severity_threshold);
-      mu_stream_destroy (&mu_strerr);
+      mu_stream_unref (mu_strerr);
       mu_strerr = str;
     }
   return 0;

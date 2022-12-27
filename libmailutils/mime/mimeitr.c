@@ -210,7 +210,7 @@ itrdup (void **ptr, void *owner)
   if (!itr)
     return ENOMEM;
 
-  itr->parent = malloc (sizeof (*itr->parent));
+  itr->parent = calloc (1, sizeof (*itr->parent));
   if (!itr->parent)
     {
       free (itr);

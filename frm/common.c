@@ -252,7 +252,7 @@ format_field_simple (const char *fmt, ...)
 void
 format_field_align (const char *fmt, ...)
 {
-  size_t n, width;
+  size_t n, width = 0;
   va_list ap;
 
   va_start (ap, fmt);

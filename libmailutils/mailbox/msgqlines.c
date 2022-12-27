@@ -32,10 +32,12 @@
 int
 mu_message_quick_lines (mu_message_t msg, size_t *plines)
 {
-  size_t hlines, blines;
+  mu_header_t hdr = NULL;
+  mu_body_t body = NULL;
+  size_t hlines = 0, blines = 0;
   int rc;
   
-  if (msg == NULL)
+  if (msg == NULL || plines == NULL)
     return EINVAL;
   /* Overload.  */
   if (msg->_lines)
@@ -44,18 +46,13 @@ mu_message_quick_lines (mu_message_t msg, size_t *plines)
       if (rc != ENOSYS)
 	return rc;
     }
-  if (plines)
-    {
-      mu_header_t hdr = NULL;
-      mu_body_t body = NULL;
 
-      hlines = blines = 0;
-      mu_message_get_header (msg, &hdr);
-      mu_message_get_body (msg, &body);
-      if ((rc = mu_header_lines (hdr, &hlines)) == 0)
-	rc = mu_body_lines (body, &blines);
-      if (rc == 0)
-	*plines = hlines + blines;
-    }
+  mu_message_get_header (msg, &hdr);
+  mu_message_get_body (msg, &body);
+  if ((rc = mu_header_lines (hdr, &hlines)) == 0)
+    rc = mu_body_lines (body, &blines);
+  if (rc == 0)
+    *plines = hlines + blines;
+
   return rc;
 }

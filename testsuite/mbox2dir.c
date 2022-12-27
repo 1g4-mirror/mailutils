@@ -307,9 +307,9 @@ next_name_from_file (NAME_INPUT *input)
     {
       if (off + 1 >= input->bufsize)
 	{
-	  size_t size;
+	  size_t size = input->bufsize;
 	  char *buf;
-	  if (input->bufsize == 0)
+	  if (size == 0)
 	    {
 	      size = 64;
 	    }

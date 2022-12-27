@@ -51,60 +51,55 @@ util_do_command (const char *fmt, ...)
   if (status)
     return status;
 
-  if (cmd)
+  /*  Ignore comments */
+  if (cmd[0] == '#')
     {
-      /*  Ignore comments */
-      if (cmd[0] == '#')
-	{
-	  free (cmd);
-	  return 0;
-	}
+      free (cmd);
+      return 0;
+    }
 
-      if (cmd[0] == '\0')
-	{
-	  free (cmd);
+  if (cmd[0] == '\0')
+    {
+      free (cmd);
 
-	  /* Hitting return i.e. no command, is equivalent to next
-	     according to the POSIX spec. Note, that this applies
-	     to interactive state only. */
-	  if (interactive)
-	    cmd = mu_strdup ("next");
-	  else
-	    return 0;
-	}
-
-      ws.ws_offs = 1; /* Keep one extra slot in case we need it
-			 for expansion (see below) */
-      if (mu_wordsplit (cmd, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_DOOFFS))
-	{
-	  mu_error ("\"%s\": %s", cmd, mu_wordsplit_strerror (&ws));
-	  free (cmd);
-	  return MU_ERR_PARSE;
-	}
+      /* Hitting return i.e. no command, is equivalent to next
+	 according to the POSIX spec. Note, that this applies
+	 to interactive state only. */
+      if (interactive)
+	cmd = mu_strdup ("next");
       else
-	{
-	  char *p;
+	return 0;
+    }
 
-	  argc = ws.ws_wordc;
-	  argv = ws.ws_wordv + 1;
-
-	  /* Special case: a number alone implies "print" */
-	  if (argc == 1
-	      && ((strtoul (argv[0], &p, 10) > 0 && *p == 0)
-		  || (argv[0][1] == 0 && strchr ("^$", argv[0][0]))))
-	    {
-	      /* Use the extra slot for "print" command */
-	      argc++;
-	      argv--;
-	      argv[0] = "print";
-	    }
-
-	  entry = mail_find_command (argv[0]);
-	  free (cmd);
-	}
+  ws.ws_offs = 1; /* Keep one extra slot in case we need it
+		     for expansion (see below) */
+  if (mu_wordsplit (cmd, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_DOOFFS))
+    {
+      mu_error ("\"%s\": %s", cmd, mu_wordsplit_strerror (&ws));
+      free (cmd);
+      return MU_ERR_PARSE;
     }
   else
-    entry = mail_find_command (mailvar_name_quit);
+    {
+      char *p;
+
+      argc = ws.ws_wordc;
+      argv = ws.ws_wordv + 1;
+
+      /* Special case: a number alone implies "print" */
+      if (argc == 1
+	  && ((strtoul (argv[0], &p, 10) > 0 && *p == 0)
+	      || (argv[0][1] == 0 && strchr ("^$", argv[0][0]))))
+	{
+	  /* Use the extra slot for "print" command */
+	  argc++;
+	  argv--;
+	  argv[0] = "print";
+	}
+
+      entry = mail_find_command (argv[0]);
+      free (cmd);
+    }
 
   if (!entry)
     {

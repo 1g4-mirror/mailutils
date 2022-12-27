@@ -110,8 +110,7 @@ mu_pop3_get_response (mu_pop3_t pop3, char *buf, size_t len, size_t *plen)
   if (!MU_POP3_FISSET (pop3, MU_POP3_ACK))
     return MU_ERR_NOENT;
   
-  if (buf)
-    size = mu_cpystr (buf, pop3->ackbuf, len);
+  size = mu_cpystr (buf, pop3->ackbuf, len);
   if (plen)
     *plen = size;
   return 0;

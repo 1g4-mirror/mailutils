@@ -58,7 +58,8 @@ mu_url_set_service (mu_url_t url, const char *str)
 	}
       else if (n > USHRT_MAX)
 	return ERANGE;
-
+      else
+	port = n;
       copy = strdup (str);
       if (!copy)
 	return ENOMEM;
