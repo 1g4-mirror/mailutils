@@ -1218,12 +1218,12 @@ util_get_charset (void)
     {
       struct mu_lc_all lc_all = { .flags = 0 };
       char *tmp = getenv ("LC_ALL");
-      if (!tmp)
+      if (!tmp || !*tmp)
 	tmp = getenv ("LANG");
 
       if (tmp && mu_parse_lc_all (tmp, &lc_all, MU_LC_CSET) == 0)
 	{
-	  charset = mu_strdup (lc_all.charset);
+	  charset = lc_all.charset ? mu_strdup (lc_all.charset) : NULL;
 	  mu_lc_all_free (&lc_all);
 	}
       else
