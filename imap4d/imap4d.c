@@ -721,7 +721,7 @@ imap4d_session_setup (char *username)
 }
 
 void
-imap4d_child_signal_setup (RETSIGTYPE (*handler) (int signo))
+imap4d_child_signal_setup (void (*handler) (int signo))
 {
   static int sigtab[] = { SIGPIPE, SIGABRT, SIGINT, SIGQUIT,
 			  SIGTERM, SIGHUP, SIGALRM };
@@ -875,7 +875,7 @@ imap4d_check_home_dir (const char *dir, uid_t uid, gid_t gid)
 
 jmp_buf master_jmp;
 
-RETSIGTYPE
+void
 imap4d_master_signal (int signo)
 {
   longjmp (master_jmp, signo);

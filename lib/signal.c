@@ -21,7 +21,7 @@
 #include <signal.h>
 
 void
-mu_set_signals (RETSIGTYPE (*handler) (int signo), int *sigv, int sigc)
+mu_set_signals (void (*handler) (int signo), int *sigv, int sigc)
 {
   int i;
   struct sigaction act;

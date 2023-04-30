@@ -24,7 +24,7 @@ imap4d_bye (int reason)
 
 static jmp_buf pipejmp;
 
-static RETSIGTYPE
+static void
 sigpipe (int sig)
 {
   longjmp (pipejmp, 1);

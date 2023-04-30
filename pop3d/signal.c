@@ -18,7 +18,7 @@
 
 /* Default signal handler to call the pop3d_abquit() function */
 
-RETSIGTYPE
+void
 pop3d_master_signal (int signo)
 {
   int code;
@@ -41,7 +41,7 @@ pop3d_master_signal (int signo)
   exit (code); 
 }
 
-RETSIGTYPE
+void
 pop3d_child_signal (int signo)
 {
   int code;

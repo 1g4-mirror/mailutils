@@ -45,7 +45,7 @@ struct _mu_progmailer
 {
   int fd;
   pid_t pid;
-  RETSIGTYPE (*sighandler)();
+  void (*sighandler)();
   char *command;
 };
 

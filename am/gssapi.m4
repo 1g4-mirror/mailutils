@@ -25,12 +25,12 @@ AC_DEFUN([MU_CHECK_GSSAPI],
     AC_CHECK_LIB(gss, gss_check_version, [GSSAPI_LIBS=-lgss], [wantgss=no])
     if test $wantgss != no; then
       LIBS="$LIBS $GSSAPI_LIBS"
-      AC_TRY_RUN([
-#include <gss.h>
-int main() { return gss_check_version ("0.0.9") == (char*) 0; }],
-                 [:],
-                 [wantgss=no],
-                 [wantgss=no])
+      AC_RUN_IFELSE(
+            [AC_LANG_SOURCE([[#include <gss.h>
+int main() { return gss_check_version ("0.0.9") == (char*) 0; }]])],
+            [],
+            [wantgss=no],
+            [wantgss=no])
     fi
     LIBS=$save_LIBS
   fi

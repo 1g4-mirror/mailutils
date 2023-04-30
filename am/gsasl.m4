@@ -22,7 +22,7 @@ AC_DEFUN([MU_CHECK_GSASL],
    mu_cv_lib_gsasl=no
 
    AC_ARG_WITH(gsasl,
-     AC_HELP_STRING([--without-gsasl], [do not use libgsasl]),
+     AS_HELP_STRING([--without-gsasl], [do not use libgsasl]),
      [case $withval in
       yes|no) wantgsasl=$withval;;
       *) AC_MSG_ERROR([bad value for --with-gsasl: $withval]);;
@@ -41,17 +41,17 @@ AC_DEFUN([MU_CHECK_GSASL],
                     [mu_cv_lib_gsasl=no])
        if test $mu_cv_lib_gsasl != no; then
          LIBS="$LIBS $mu_cv_lib_gsasl"
-         AC_TRY_RUN([
-#include <gsasl.h>
+	 AC_RUN_IFELSE(
+            [AC_LANG_SOURCE([[#include <gsasl.h>
 
 int
 main()
 {
   return gsasl_check_version ("$1") == (char*) 0;
-}],
-                    [:],
-                    [mu_cv_lib_gsasl=no],
-                    [mu_cv_lib_gsasl=no])
+}]])],
+            [],
+            [mu_cv_lib_gsasl=no],
+            [mu_cv_lib_gsasl=no])
        fi
        LIBS=$save_LIBS
      fi       

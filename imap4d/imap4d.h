@@ -388,8 +388,8 @@ extern size_t uid_to_msgno (size_t);
 extern void imap4d_set_observer (mu_mailbox_t mbox);
   
 /* Signal handling.  */
-extern RETSIGTYPE imap4d_master_signal (int);
-extern RETSIGTYPE imap4d_child_signal (int);
+extern void imap4d_master_signal (int);
+extern void imap4d_child_signal (int);
 extern int imap4d_bye (int);
 extern int imap4d_bye_command (int, struct imap4d_command *);
 void imap4d_enter_critical (void);
@@ -429,7 +429,7 @@ void translate_delim (char *dst, char const *src, int dst_delim, int src_delim);
 
 int imap4d_session_setup (char *username);
 int imap4d_session_setup0 (void);
-void imap4d_child_signal_setup (RETSIGTYPE (*handler) (int signo));
+void imap4d_child_signal_setup (void (*handler) (int signo));
   
 /* Capability functions */
 extern void imap4d_capability_add (const char *str);

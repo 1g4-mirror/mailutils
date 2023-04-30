@@ -100,7 +100,7 @@ decode_key (const char *keyseq)
   return keyseq[0];
 }
 
-static RETSIGTYPE
+static void
 sighan (int signo)
 {
   prompter_done ();

@@ -145,7 +145,7 @@ union mailvar_value
 {
   char *string;
   int number;
-  int bool;
+  int boolean;
 };
 
 struct mailvar_variable

@@ -36,7 +36,7 @@ imap4d_leave_critical ()
   __critical_section = 0;
 }
 
-RETSIGTYPE
+void
 imap4d_child_signal (int signo)
 {
   imap4d_child_signal_setup (SIG_IGN);

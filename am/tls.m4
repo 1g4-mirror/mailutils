@@ -22,7 +22,7 @@ AC_DEFUN([MU_CHECK_GNUTLS],
  if test "x$mu_cv_lib_gnutls" = x; then
    cached=""
    AC_ARG_WITH([gnutls],
-               AC_HELP_STRING([--without-gnutls],
+               AS_HELP_STRING([--without-gnutls],
                               [do not use GNU TLS library]),
                [case "$withval" in
 	        yes|no) mu_cv_lib_gnutls=$withval;;
@@ -54,17 +54,17 @@ AC_DEFUN([MU_CHECK_GNUTLS],
        LIBS=$saved_LIBS
        m4_if([$1],,,[if test $mu_cv_lib_gnutls != no; then
          LIBS="$LIBS $TLS_LIBS"
-         AC_TRY_RUN([
-#include <gnutls/gnutls.h>
+         AC_RUN_IFELSE(
+            [AC_LANG_SOURCE([[#include <gnutls/gnutls.h>
 
 int
 main()
 {
   return gnutls_check_version ("$1") == (char*) 0;
-}],
-                    [:],
-                    [mu_cv_lib_gnutls=no],
-                    [mu_cv_lib_gnutls=no])
+}]])],
+            [],
+            [mu_cv_lib_gnutls=no],
+            [mu_cv_lib_gnutls=no])
          LIBS=$saved_LIBS
        fi])
      fi

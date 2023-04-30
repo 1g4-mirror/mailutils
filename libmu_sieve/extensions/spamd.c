@@ -207,7 +207,7 @@ decode_boolean (char *str)
 
 /* Signal handling */
 
-typedef RETSIGTYPE (*signal_handler)(int);
+typedef void (*signal_handler)(int);
 
 static signal_handler
 set_signal_handler (int sig, signal_handler h)
@@ -235,7 +235,7 @@ spamd_abort (mu_sieve_machine_t mach, mu_stream_t *stream, signal_handler handle
 static int got_sigpipe;
 static signal_handler handler;
 
-static RETSIGTYPE
+static void
 sigpipe_handler (int sig MU_ARG_UNUSED)
 {
   got_sigpipe = 1;

@@ -1327,7 +1327,7 @@ mhn_run_command (mu_message_t msg, msg_part_t part,
   return rc;
 }
 
-static RETSIGTYPE
+static void
 sigint (int sig)
 {
   /* nothing */
@@ -1338,7 +1338,7 @@ mhn_pause (void)
 {
   char c;
   int rc = 0;
-  RETSIGTYPE (*saved_sig) (int) = signal (SIGINT, sigint);
+  void (*saved_sig) (int) = signal (SIGINT, sigint);
 
   printf (_("Press <return> to show content..."));
   fflush (stdout);

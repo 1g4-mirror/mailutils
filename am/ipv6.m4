@@ -16,7 +16,7 @@ dnl along with GNU Mailutils.  If not, see <http://www.gnu.org/licenses/>.
 
 AC_DEFUN([MU_ENABLE_IPV6],
    [AC_ARG_ENABLE(ipv6,                     
-     [AC_HELP_STRING([--enable-ipv6], [enable IPv6 support])],
+     [AS_HELP_STRING([--enable-ipv6], [enable IPv6 support])],
      [status_ipv6=$enableval],
      [status_ipv6=maybe])
      

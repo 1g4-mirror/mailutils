@@ -479,7 +479,7 @@ transpose(size_t i, size_t n)
   
 static int got_signal;
 
-RETSIGTYPE
+void
 sighandler (int sig)
 {
   got_signal = 1;

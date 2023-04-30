@@ -29,7 +29,7 @@ static void ml_sig_handler (int);
 
 static volatile int _interrupted;
 
-static RETSIGTYPE
+static void
 sig_handler (int signo)
 {
   switch (signo)

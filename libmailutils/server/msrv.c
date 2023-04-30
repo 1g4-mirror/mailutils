@@ -46,7 +46,7 @@
 #include <mailutils/url.h>
 #include <mailutils/util.h>
 
-typedef RETSIGTYPE (*mu_sig_handler_t) (int);
+typedef void (*mu_sig_handler_t) (int);
 
 static mu_sig_handler_t
 set_signal (int sig, mu_sig_handler_t handler)
@@ -241,7 +241,7 @@ mu_m_server_idle (void *server_data MU_ARG_UNUSED)
   return stop;
 }
 
-static RETSIGTYPE
+static void
 m_srv_signal (int signo)
 {
   switch (signo)

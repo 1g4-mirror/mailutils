@@ -287,8 +287,8 @@ extern void process_cleanup     (void);
 
 extern void pop3d_parse_command (char *cmd, char **pcmd, char **parg);
 
-extern RETSIGTYPE pop3d_master_signal  (int);
-extern RETSIGTYPE pop3d_child_signal  (int);
+extern void pop3d_master_signal  (int);
+extern void pop3d_child_signal  (int);
 
 extern int pop3d_stls           (char *, struct pop3d_session *);
 int stls_preflight (mu_m_server_t msrv);

@@ -163,7 +163,7 @@ create_server (char *arg)
 
 static int cleanup_needed;
 
-RETSIGTYPE
+void
 sig_child (int sig)
 {
   cleanup_needed = 1;

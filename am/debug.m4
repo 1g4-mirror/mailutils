@@ -15,27 +15,35 @@ dnl
 
 AC_DEFUN([MU_DEBUG_MODE],
   [AC_ARG_ENABLE(debug,                     
-    AC_HELP_STRING([--enable-debug], [enable debugging mode]),
+    AS_HELP_STRING([--enable-debug], [enable debugging mode]),
     [mu_debug_mode=$enableval],
     [mu_debug_mode=maybe])
     
    save_CC=$CC
    CC="$CC -Wall"
-   AC_TRY_COMPILE([],[void main(){}],
-                  [CFLAGS="$CFLAGS -Wall"])
+   AC_COMPILE_IFELSE(
+            [AC_LANG_PROGRAM([],
+               [[void main(){}]])],
+            [],
+            [CFLAGS="$CFLAGS -Wall"])
 		  
    CC="$CC -Wdeclaration-after-statement"
-   AC_TRY_COMPILE([],[void main(){}],
-                  [CFLAGS="$CFLAGS -Wdeclaration-after-statement"])
+   AC_COMPILE_IFELSE(
+            [AC_LANG_PROGRAM([],
+               [[void main(){}]])],
+            [],
+            [CFLAGS="$CFLAGS -Wdeclaration-after-statement"])
    
    if test "$mu_debug_mode" != no; then
      CFLAGS=`echo $CFLAGS | sed 's/-O[[0-9]]//g'`
      AC_MSG_CHECKING([whether cc accepts -ggdb])
      CC="$CC -ggdb"
-     AC_TRY_COMPILE([],[void main(){}],
-                    [AC_MSG_RESULT(yes)
-		     CFLAGS="$CFLAGS -ggdb"],
-		    [AC_MSG_RESULT(no)
-		     CFLAGS="$CFLAGS -g"])
+     AC_COMPILE_IFELSE(
+              [AC_LANG_PROGRAM([],
+                 [[void main(){}]])],
+              [AC_MSG_RESULT(yes)
+  	       CFLAGS="$CFLAGS -ggdb"],
+	      [AC_MSG_RESULT(no)
+	       CFLAGS="$CFLAGS -g"])
    fi
    CC=$save_CC])

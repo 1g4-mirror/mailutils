@@ -24,7 +24,7 @@ AC_DEFUN([MU_ENABLE_SUPPORT], [
 
        	m4_if([$4],,,[if test $4; then])
 	  AC_ARG_ENABLE($1, 
-	                AC_HELP_STRING([--disable-]$1,
+	                AS_HELP_STRING([--disable-]$1,
 		                       [disable ]$1[ support]),
 	                [
 	  case "${enableval}" in
@@ -59,7 +59,7 @@ AC_DEFUN([MU_ENABLE_BUILD], [
 	m4_pushdef([mu_cond],[MU_COND_]mu_upcase)
 
 	AC_ARG_ENABLE(build-$1, 
-	              AC_HELP_STRING([--disable-build-]$1,
+	              AS_HELP_STRING([--disable-build-]$1,
 	                             [do not build ]$1),
 	                [
   	  case "${enableval}" in

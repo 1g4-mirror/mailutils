@@ -292,8 +292,7 @@ _bdb_firstkey (mu_dbm_file_t db, struct mu_dbm_datum *ret)
 
   if (!bdb_file->dbc)
     {
-      rc = bdb_file->db->cursor (bdb_file->db, NULL, &bdb_file->dbc
-				 BDB2_CURSOR_LASTARG);
+      rc = bdb_file->db->cursor (bdb_file->db, NULL, &bdb_file->dbc, 0);
       if (rc)
 	{
 	  db->db_errno.n = rc;

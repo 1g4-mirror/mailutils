@@ -229,7 +229,7 @@ static char *capa[] = {
   NULL
 };
 
-static RETSIGTYPE
+static void
 sig_hup (int sig)
 {
   mu_m_server_stop (1);
