@@ -3,7 +3,7 @@ See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
-Version 3.15.90 (git)
+Version 3.16, 2023-05-01
 
 * Support for Berkeley DB version 2 withdrawn
 
