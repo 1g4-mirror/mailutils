@@ -1414,6 +1414,14 @@ if test -z "$PERL"; then
 fi  
 AC_SUBST([GITINFO],'$(PERL) $(mu_aux_dir)/gitinfo')
 
+# Maintainer variables
+AC_ARG_VAR([GNUPLOAD], [pathname of the gnupload script or compatible program])
+AC_ARG_WITH([gnupload],
+ [AS_HELP_STRING([--with-gnupload=PROGNAME],
+                 [pathname of the gnupload script or compatible program])],
+ [GNUPLOAD=$withval],
+ [GNUPLOAD=gnupload])
+
 AC_CONFIG_COMMANDS([status],[
 cat <<EOF
 

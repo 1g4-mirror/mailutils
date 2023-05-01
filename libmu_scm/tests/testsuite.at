@@ -31,7 +31,7 @@ m4_popdef([MU_TEST_MAILBOX])])
 
 AT_INIT
 
-AT_TESTED
+AT_TESTED([guile])
 m4_include([const.at])
 
 AT_BANNER([mu-address functions])

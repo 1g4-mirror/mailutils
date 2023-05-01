@@ -6,11 +6,20 @@
 #   analyzing gitinfo.pl output.  The destination upload server is
 #   determined depending on the version number.  Two-part version
 #   number is considered to be a stable release.  A three (or more)-part
-#   version number is an alpha version
+#   version number is an alpha version.
+#
+#   By default, the standard gnupload script is used for upload.  To use
+#   another program, supply its name with the --with-gnupload=PROG option
+#   to ./configure.  A fully compatible replacement tool can be downloaded
+#   from https://puszcza.gnu.org.ua/projects/grayupload.
 #
 # PREREQUISITES
 #   Main Makefile from the Mailutils top-level source directory must be
 #   included atop of this one.
+
+ifeq ($(GNUPLOAD),)
+  GNUPLOAD = gnupload
+endif
 
 release:
 	@set -- `$(GITINFO) -H'$$refversion{?$$refdist>0??-$$refdist?} $$upload_dest'`;\
@@ -28,7 +37,7 @@ release_archives: $(DIST_ARCHIVES)
            exit 1; \
 	esac; \
 	echo "Releasing $(DIST_ARCHIVES) to $(UPLOAD_TO)"; \
-	gnupload $(GNUPLOAD_OPT) $(DIST_ARCHIVES)
+	$(GNUPLOAD) $(GNUPLOAD_OPT) $(DIST_ARCHIVES)
 
 %.tar.gz:
 	test -f $@ || $(MAKE) distcheck distdir=$*

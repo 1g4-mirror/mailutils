@@ -15,6 +15,7 @@
 ## along with GNU Mailutils.  If not, see <http://www.gnu.org/licenses/>.
 
 ACLOCAL_AMFLAGS = -I m4 -I am -I gint -I doc/imprimatur
+GNUPLOAD = @GNUPLOAD@
 
 if MU_COND_LIBMU_SCM
   GINT_DIR = gint
