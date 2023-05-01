@@ -251,7 +251,7 @@ int mu_getmaxfd (void);
 void mu_close_fds (int minfd);
 int mu_daemon (void);
   
-/* Get the host name, doing a gethostbyname() if possible. */
+/* Get the host name, doing a getaddrinfo() if possible. */
 int mu_get_host_name (char **host);
 int mu_spawnvp (const char *prog, char *av[], int *stat);
 int mu_set_user_privileges (uid_t uid, gid_t *gidv, size_t gidc);

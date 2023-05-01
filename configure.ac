@@ -1075,9 +1075,6 @@ if test x"$usepthread" = x"yes"; then
 fi
 
 dnl Do we need extra libs for networking?
-AC_CHECK_FUNC(gethostbyname, [true],
-	AC_CHECK_LIB(nsl, gethostbyaddr, LIBS="-lnsl $LIBS"))
-
 AC_CHECK_FUNC(socket, [true],
 	AC_CHECK_LIB(socket, socket, LIBS="-lsocket $LIBS"))
 

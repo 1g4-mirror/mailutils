@@ -24,6 +24,7 @@
 #include <errno.h>
 #include <string.h>
 #include <netdb.h>
+#include <mailutils/alloc.h>
 
 #ifndef MAXHOSTNAMELEN
 # define MAXHOSTNAMELEN 64
@@ -78,21 +79,18 @@ mu_get_host_name (char **host)
   /* Try to return fully qualified host name */
   if (!strchr (hostname, '.'))
     {
-      struct hostent *hp = gethostbyname (hostname);
-      if (hp)
+      struct addrinfo hints, *res;
+
+      hints.ai_family = AF_INET;
+      hints.ai_flags = AI_CANONNAME;
+      if (getaddrinfo (hostname, NULL, &hints, &res) == 0)
 	{
-	  size_t len = strlen (hp->h_name);
-	  if (size < len + 1)
+	  if (res->ai_canonname)
 	    {
-	      p = realloc (hostname, len + 1);
-	      if (!p)
-		{
-		  free (hostname);
-		  return ENOMEM;
-		}
-	      hostname = p;
+	      free (hostname);
+	      hostname = mu_strdup (res->ai_canonname);
 	    }
-	  strcpy (hostname, hp->h_name);
+	  freeaddrinfo (res);
 	}
     }
   
