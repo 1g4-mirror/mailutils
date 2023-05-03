@@ -456,8 +456,8 @@ shell_history (int argc, char **argv)
 char *
 readline (char *prompt)
 {
-  static size_t size = 0;
-  static char *buf = NULL;
+  size_t size = 0;
+  char *buf = NULL;
   size_t n;
 
   if (prompt)
