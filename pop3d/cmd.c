@@ -15,6 +15,7 @@
    along with GNU Mailutils.  If not, see <http://www.gnu.org/licenses/>. */
 
 #include "pop3d.h"
+#include <mailutils/sockaddr.h>
 
 struct mu_tls_config global_tls_conf = { .handshake_timeout = 10 };
 int global_tls_mode;
@@ -50,6 +51,29 @@ pop3d_find_command (const char *name)
   return p->handler;
 }
 
+static int
+default_tls_mode (void)
+{
+  if (global_conf_status == -1)
+    {
+      if (global_tls_conf.cert_file)
+	global_conf_status = mu_tls_config_check (&global_tls_conf, 1);
+      else
+	global_conf_status = MU_TLS_CONFIG_NULL;
+      if (global_conf_status == MU_TLS_CONFIG_OK)
+	{
+	  if (global_tls_mode == tls_unspecified)
+	    global_tls_mode = tls_ondemand;
+	}
+      else
+	{
+	  mu_error ("%s", _("global tls: no certificate set"));
+	  global_tls_mode = tls_no;
+	}
+    }
+  return global_tls_mode;
+}
+
 int
 stls_server_check (struct pop3d_srv_config *cfg, char const *srvid)
 {
@@ -58,17 +82,24 @@ stls_server_check (struct pop3d_srv_config *cfg, char const *srvid)
   switch (cfg->tls_mode)
     {
     case tls_unspecified:
-      if (global_tls_mode != tls_unspecified)
-	cfg->tls_mode = global_tls_mode;
-      else if (cfg->tls_conf.cert_file)
-	cfg->tls_mode = tls_ondemand;
-      else
-	{
-	  cfg->tls_mode = tls_no;
-	  return MU_TLS_CONFIG_NULL;
-	}
-      break;
+      {
+	if (cfg->tls_conf.cert_file || default_tls_mode () != tls_no)
+	  {
+	    struct mu_sockaddr *sa;
+	    int port = -1;
 
+	    mu_ip_server_get_sockaddr (cfg->m_cfg.tcpsrv, &sa);
+	    mu_sockaddr_get_port (sa, &port);
+	    mu_sockaddr_free (sa);
+
+	    if (port == PORT_POP3S)
+	      cfg->tls_mode = tls_connection;
+	    else
+	      cfg->tls_mode = default_tls_mode ();
+	    break;
+	  }
+      }
+      /* fall through */
     case tls_no:
       return MU_TLS_CONFIG_NULL;
 
@@ -88,15 +119,7 @@ stls_server_check (struct pop3d_srv_config *cfg, char const *srvid)
       break;
 
     case MU_TLS_CONFIG_NULL:
-      if (global_conf_status == -1)
-	{
-	  if (global_tls_conf.cert_file)
-	    global_conf_status = mu_tls_config_check (&global_tls_conf, 1);
-	  else
-	    global_conf_status = MU_TLS_CONFIG_NULL;
-	}
-
-      if (global_conf_status != MU_TLS_CONFIG_NULL)
+      if (default_tls_mode () != tls_no)
 	{
 	  cfg->tls_conf = global_tls_conf;
 	  result = MU_TLS_CONFIG_OK;

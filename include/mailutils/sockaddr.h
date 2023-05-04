@@ -82,6 +82,8 @@ int mu_str_is_ipv4 (const char *addr);
 int mu_str_is_ipv6 (const char *addr);
 int mu_str_is_ipaddr (const char *addr);
 
+int mu_sockaddr_get_port (struct mu_sockaddr *sa, int *port);
+
 #ifdef __cplusplus
 }
 #endif

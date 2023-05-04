@@ -23,7 +23,7 @@ pop3d_stls (char *arg, struct pop3d_session *session)
 {
   if (session->tls_mode == tls_no)
     return ERR_BAD_CMD;
-      
+
   if (strlen (arg) != 0)
     return ERR_BAD_ARGS;
 
@@ -38,7 +38,7 @@ pop3d_stls (char *arg, struct pop3d_session *session)
     default:
       return ERR_WRONG_STATE;
     }
-  
+
   pop3d_outf ("+OK Begin TLS negotiation\n");
   pop3d_flush_output ();
 
@@ -55,4 +55,3 @@ pop3d_stls (char *arg, struct pop3d_session *session)
 
   return OK;
 }
-

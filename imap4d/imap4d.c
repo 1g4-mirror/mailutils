@@ -922,7 +922,7 @@ main (int argc, char **argv)
   mu_m_server_set_mode (server, MODE_INTERACTIVE);
   mu_m_server_set_max_children (server, 20);
   /* FIXME mu_m_server_set_pidfile (); */
-  mu_m_server_set_default_port (server, 143);
+  mu_m_server_set_default_port (server, PORT_IMAP4);
   mu_m_server_set_timeout (server, 1800);  /* RFC2060: 30 minutes. */
   mu_m_server_set_strexit (server, mu_strexit);
   mu_m_server_cfg_init (server, imap4d_srv_param);

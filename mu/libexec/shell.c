@@ -469,8 +469,6 @@ readline (char *prompt)
     {
       free (buf);
       buf = NULL;
-      size = 0;
-      return NULL;
     }
   return buf;
 }

@@ -25,6 +25,7 @@ libsockaddr_la_SOURCES = \
  fromsock.c\
  insert.c\
  ipaddr.c\
+ port.c\
  str.c\
  unlink.c\
  url.c

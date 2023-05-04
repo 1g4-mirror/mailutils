@@ -30,6 +30,9 @@
 /* The implementation */
 #define	IMPL		"GNU POP3 Daemon"
 
+#define PORT_POP3  110
+#define PORT_POP3S 995
+
 /* APOP password file, without .db or .passwd, which are added based on file
    type automatically */
 #define APOP_PASSFILE_NAME "apop"
