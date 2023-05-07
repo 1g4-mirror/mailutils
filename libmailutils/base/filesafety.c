@@ -35,16 +35,16 @@
 
 struct file_check_buffer
 {
-  struct stat filst;
-  struct stat dirst;
-  int cdir;
+  struct stat filst;   /* Actual file stat. */
+  int islink;          /* True if file is a symlink. */
+  struct stat dirst;   /* Directory stat. */
+  int cdir;            /* True if dirst is initialized. */
 };
 
 static int
 _check_linkwrdir (struct file_check_buffer *fb)
 {
-  return ((((fb->filst.st_mode & S_IFMT) == S_IFLNK) ||
-	   fb->filst.st_nlink > 1) &&
+  return ((fb->islink || fb->filst.st_nlink > 1) &&
 	  (fb->dirst.st_mode & (S_IWGRP | S_IWOTH)));
 }
 
@@ -179,67 +179,72 @@ mu_file_safety_name_to_error (const char *name, int *pcode)
 }
 
 int
-mu_file_safety_check (const char *filename, int mode,
-		      uid_t uid,
+mu_file_safety_check (const char *filename, int mode, uid_t uid,
 		      mu_list_t idlist)
 {
   struct file_check_buffer buf;
+  struct safety_checker *pck;
 
   if (!filename)
     return EFAULT;
   memset (&buf, 0, sizeof (buf));
-  if (lstat (filename, &buf.filst) == 0)
+  if (lstat (filename, &buf.filst) != 0)
+    return errno;
+  if ((buf.islink = S_ISLNK (buf.filst.st_mode)) != 0)
     {
-      struct safety_checker *pck;
-
-      if (idlist)
-	{
-	  mu_list_set_destroy_item (idlist, mu_list_free_item);
-	  mu_list_set_comparator (idlist, file_id_cmp);
-	  if (file_id_lookup (idlist, buf.filst.st_dev, buf.filst.st_ino) == 0)
-	    return MU_ERR_EXISTS;
-	}
-
-      if ((mode & MU_FILE_SAFETY_OWNER_MISMATCH) && uid != buf.filst.st_uid)
-	return MU_ERR_PERM_OWNER_MISMATCH;
-
-      for (pck = file_safety_check_tab; pck->flag; pck++)
-	if (mode & pck->flag)
-	  {
-	    if (pck->cdir && !buf.cdir)
-	      {
-		char *dirname, *p;
-
-		p = strrchr (filename, '/');
-		if (!p)
-		  dirname = strdup (".");
-		else if (p == filename)
-		  dirname = strdup ("/");
-		else
-		  {
-		    size_t len = p - filename;
-		    dirname = malloc (len + 1);
-		    if (dirname)
-		      {
-			memcpy (dirname, filename, len);
-			dirname[len] = 0;
-		      }
-		  }
-		if (!dirname)
-		  return ENOMEM;
-		if (stat (dirname, &buf.dirst))
-		  return errno;
-		buf.cdir = 1;
-	      }
-	    if ((pck->fun && pck->fun (&buf)) ||
-		(buf.filst.st_mode & pck->mode))
-	      return pck->err;
-	  }
-      if (idlist)
-	file_id_remember (idlist, buf.filst.st_dev, buf.filst.st_ino);
-      return 0;
+      if (stat (filename, &buf.filst) != 0)
+	return errno;
     }
-  return errno;
+
+  if (idlist)
+    {
+      mu_list_set_destroy_item (idlist, mu_list_free_item);
+      mu_list_set_comparator (idlist, file_id_cmp);
+      if (file_id_lookup (idlist, buf.filst.st_dev, buf.filst.st_ino) == 0)
+	return MU_ERR_EXISTS;
+    }
+
+  if ((mode & MU_FILE_SAFETY_OWNER_MISMATCH) && uid != buf.filst.st_uid)
+    return MU_ERR_PERM_OWNER_MISMATCH;
+
+  for (pck = file_safety_check_tab; pck->flag; pck++)
+    if (mode & pck->flag)
+      {
+	if (pck->cdir && !buf.cdir)
+	  {
+	    char *dirname, *p;
+	    int rc;
+
+	    p = strrchr (filename, '/');
+	    if (!p)
+	      dirname = strdup (".");
+	    else if (p == filename)
+	      dirname = strdup ("/");
+	    else
+	      {
+		size_t len = p - filename;
+		dirname = malloc (len + 1);
+		if (dirname)
+		  {
+		    memcpy (dirname, filename, len);
+		    dirname[len] = 0;
+		  }
+	      }
+	    if (!dirname)
+	      return ENOMEM;
+	    rc = stat (dirname, &buf.dirst);
+	    free (dirname);
+	    if (rc)
+	      return errno;
+	    buf.cdir = 1;
+	  }
+	if ((pck->fun && pck->fun (&buf)) ||
+	    (buf.filst.st_mode & pck->mode))
+	  return pck->err;
+      }
+  if (idlist)
+    file_id_remember (idlist, buf.filst.st_dev, buf.filst.st_ino);
+  return 0;
 }
 
 int
