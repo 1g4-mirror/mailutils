@@ -71,7 +71,7 @@ tls_encryption_on (struct imap4d_session *session)
 }
 
 static int
-default_tls_mode (void)
+global_tls_status (void)
 {
   if (global_conf_status == -1)
     {
@@ -79,18 +79,11 @@ default_tls_mode (void)
 	global_conf_status = mu_tls_config_check (&global_tls_conf, 1);
       else
 	global_conf_status = MU_TLS_CONFIG_NULL;
-      if (global_conf_status == MU_TLS_CONFIG_OK)
-	{
-	  if (global_tls_mode == tls_unspecified)
-	    global_tls_mode = tls_ondemand;
-	}
-      else
-	{
-	  mu_error ("%s", _("global tls: no certificate set"));
-	  global_tls_mode = tls_no;
-	}
+
+      if (global_conf_status != MU_TLS_CONFIG_OK)
+	global_tls_mode = tls_no;
     }
-  return global_tls_mode;
+  return global_conf_status;
 }
 
 int
@@ -102,7 +95,7 @@ starttls_server_check (struct imap4d_srv_config *cfg, char const *srvid)
     {
     case tls_unspecified:
       {
-	if (cfg->tls_conf.cert_file || default_tls_mode () != tls_no)
+	if (cfg->tls_conf.cert_file || global_tls_status () == MU_TLS_CONFIG_OK)
 	  {
 	    struct mu_sockaddr *sa;
 	    int port = -1;
@@ -113,8 +106,10 @@ starttls_server_check (struct imap4d_srv_config *cfg, char const *srvid)
 
 	    if (port == PORT_IMAP4S)
 	      cfg->tls_mode = tls_connection;
+	    else if (global_tls_mode != tls_unspecified)
+	      cfg->tls_mode = global_tls_mode;
 	    else
-	      cfg->tls_mode = default_tls_mode ();
+	      cfg->tls_mode = tls_ondemand;
 	    break;
 	  }
       }
@@ -138,7 +133,7 @@ starttls_server_check (struct imap4d_srv_config *cfg, char const *srvid)
       break;
 
     case MU_TLS_CONFIG_NULL:
-      if (default_tls_mode () != tls_no)
+      if (global_tls_status () == MU_TLS_CONFIG_OK)
 	{
 	  cfg->tls_conf = global_tls_conf;
 	  result = MU_TLS_CONFIG_OK;
@@ -188,9 +183,6 @@ starttls_init (mu_m_server_t msrv)
       tls_requested = 1;
     }
   mu_iterator_destroy (&itr);
-
-  if (global_tls_mode == tls_unspecified)
-    global_tls_mode = tls_no;
 
   if (tls_requested && !tls_ok)
     {
