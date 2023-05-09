@@ -84,6 +84,8 @@ struct _mu_m_server
   mu_m_server_preflight_fp preflight; /* Pre-flight check function */
   mu_m_server_handler_fp conn;   /* Connection handler function. */
   mu_m_server_handler_fp prefork;/* Pre-fork function. */
+  mu_m_server_config_default_fp config_default;
+
   void *data;                    /* User-supplied data for conn and prefork. */
   size_t app_data_size;
   
@@ -336,6 +338,12 @@ mu_m_server_set_prefork (mu_m_server_t srv, mu_m_server_handler_fp fun)
 }
 
 void
+mu_m_server_set_config_default (mu_m_server_t srv, mu_m_server_config_default_fp fun)
+{
+  srv->config_default = fun;
+}
+
+void
 mu_m_server_set_data (mu_m_server_t srv, void *data)
 {
   srv->data = data;
@@ -480,10 +488,12 @@ mu_m_server_listen (mu_m_server_t msrv, struct mu_sockaddr *s, int type)
       mu_error ("%s", mu_strerror (ENOMEM));
       exit (1);
     }
+  pconf->timeout = msrv->timeout;
+  pconf->single_process = 0;
+  if (msrv->config_default)
+    msrv->config_default (pconf, msrv->data);
   pconf->msrv = msrv;
   pconf->tcpsrv = tcpsrv;
-  pconf->single_process = 0;
-  pconf->timeout = msrv->timeout;
   MU_ASSERT (mu_ip_server_set_data (tcpsrv, pconf, mu_srv_config_free));
   if (!msrv->srvlist)
     MU_ASSERT (mu_list_create (&msrv->srvlist));

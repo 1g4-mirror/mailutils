@@ -17,6 +17,58 @@
 #include "pop3d.h"
 
 /*
+ * Check availability of the APOP user database.  Return 1 on success.
+ * If the database does not exist, return 0.  If an error occurs, or
+ * the database exists, but fails permission check, issue diagnostic
+ * message and return 0.
+ */
+int
+apop_ok (void)
+{
+  int rc;
+
+#ifdef ENABLE_DBM
+  {
+    size_t len;
+    mu_dbm_file_t db;
+    struct mu_dbm_datum key, data;
+
+    rc = mu_dbm_create (apop_database_name, &db, apop_database_safety);
+    if (rc)
+      {
+	mu_diag_output (MU_DIAG_ERROR, _("unable to create APOP db"));
+	return 0;
+      }
+    if (apop_database_owner_set)
+      mu_dbm_safety_set_owner (db, apop_database_owner);
+
+    rc = mu_dbm_safety_check (db);
+    mu_dbm_destroy (&db);
+  }
+#else
+  rc = mu_file_safety_check (apop_database_name, apop_database_safety,
+			     apop_database_owner, NULL);
+#endif
+
+  switch (rc)
+    {
+    case 0:
+      /* OK. */
+    case ENOENT:
+      /* File not present. Disable APOP silently. */
+      break;
+
+    default:
+      /* File fails safety check. Disable APOP. */
+      mu_diag_output (MU_DIAG_ERROR,
+		      _("APOP file %s fails safety check: %s"),
+		      apop_database_name, mu_strerror (rc));
+    }
+
+  return rc == 0;
+}
+
+/*
   APOP name digest
 
   Arguments:
@@ -195,7 +247,7 @@ pop3d_apop (char *arg, struct pop3d_session *sess)
   mu_md5_finish_ctx (&md5context, md5digest);
 
   for (i = 0, p = buf; i < 16; i++, p += 2)
-      sprintf (p, "%02x", md5digest[i]);
+    sprintf (p, "%02x", md5digest[i]);
   *p = 0;
 
   if (strcmp (user_digest, buf))

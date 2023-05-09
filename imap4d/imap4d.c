@@ -832,13 +832,7 @@ int
 imap4d_connection (int fd, struct sockaddr *sa, int salen,
 		   struct mu_srv_config *pconf, void *data)
 {
-  struct imap4d_srv_config *cfg = (struct imap4d_srv_config *) pconf;
-  
-  idle_timeout = cfg->m_cfg.timeout;
-  imap4d_transcript = cfg->m_cfg.transcript;
-
-  imap4d_mainloop (fd, fd, cfg);
-
+  imap4d_mainloop (fd, fd, (struct imap4d_srv_config *) pconf);
   return 0;
 }
 
@@ -887,6 +881,13 @@ imap4d_alloc_die ()
   imap4d_bye (ERR_NO_MEM);
 }
 
+static void
+imap4d_config_default (struct mu_srv_config *mcfg, void *data)
+{
+  mcfg->timeout = idle_timeout;
+  mcfg->transcript = imap4d_transcript;
+}
+
 
 int
 main (int argc, char **argv)
@@ -919,6 +920,7 @@ main (int argc, char **argv)
   mu_m_server_set_config_size (server, sizeof (struct imap4d_srv_config));
   mu_m_server_set_conn (server, imap4d_connection);
   mu_m_server_set_prefork (server, mu_tcp_wrapper_prefork);
+  mu_m_server_set_config_default (server, imap4d_config_default);
   mu_m_server_set_mode (server, MODE_INTERACTIVE);
   mu_m_server_set_max_children (server, 20);
   /* FIXME mu_m_server_set_pidfile (); */

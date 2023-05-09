@@ -336,25 +336,27 @@ pop3d_mainloop (int ifd, int ofd, struct pop3d_srv_config *cfg)
   /* FIXME: state should also be in the session? */
   
   /* Prepare the shared secret for APOP.  */
-  {
-    char *local_hostname;
+  if (apop_ok ())
+    {
+      char *local_hostname;
     
-    status = mu_get_host_name (&local_hostname);
-    if (status)
-      {
-        mu_diag_funcall (MU_DIAG_ERROR, "mu_get_host_name", NULL, status);
-        exit (EXIT_FAILURE);
-      }
+      status = mu_get_host_name (&local_hostname);
+      if (status)
+	{
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_get_host_name", NULL, status);
+	  exit (EXIT_FAILURE);
+	}
 
-    md5shared = mu_alloc (strlen (local_hostname) + 51);
+      md5shared = mu_alloc (strlen (local_hostname) + 51);
 
-    snprintf (md5shared, strlen (local_hostname) + 50, "<%u.%u@%s>", getpid (),
-	      (unsigned)time (NULL), local_hostname);
-    free (local_hostname);
-  }
-
-  /* Lets boogie.  */
-  pop3d_outf ("+OK POP3 Ready %s\n", md5shared);
+      snprintf (md5shared, strlen (local_hostname) + 50, "<%u.%u@%s>",
+		getpid (),
+		(unsigned)time (NULL), local_hostname);
+      free (local_hostname);
+      pop3d_outf ("+OK POP3 Ready %s\n", md5shared);
+    }
+  else
+    pop3d_outf ("+OK POP3 Ready\n");
 
   while (state != UPDATE && state != ABORT)
     {
@@ -403,12 +405,7 @@ pop3d_connection (int fd, struct sockaddr *sa, int salen,
 		  struct mu_srv_config *pconf,
 		  void *data)
 {
-  struct pop3d_srv_config *cfg = (struct pop3d_srv_config *) pconf;
-  
-  idle_timeout = cfg->m_cfg.timeout;
-  pop3d_transcript = cfg->m_cfg.transcript;
-
-  pop3d_mainloop (fd, fd, cfg);
+  pop3d_mainloop (fd, fd, (struct pop3d_srv_config *) pconf);
   return 0;
 }
 
@@ -427,6 +424,13 @@ set_dbm_safety ()
   mu_url_add_param (hints, 1, param);
 }
 #endif
+
+static void
+pop3d_config_default (struct mu_srv_config *mcfg, void *data)
+{
+  mcfg->timeout = idle_timeout;
+  mcfg->transcript = pop3d_transcript;
+}
 
 int
 main (int argc, char **argv)
@@ -451,6 +455,7 @@ main (int argc, char **argv)
   mu_m_server_set_config_size (server, sizeof (struct pop3d_srv_config));
   mu_m_server_set_conn (server, pop3d_connection);
   mu_m_server_set_prefork (server, mu_tcp_wrapper_prefork);
+  mu_m_server_set_config_default (server, pop3d_config_default);
   mu_m_server_set_mode (server, MODE_INTERACTIVE);
   mu_m_server_set_max_children (server, 20);
   /* FIXME mu_m_server_set_pidfile (); */
