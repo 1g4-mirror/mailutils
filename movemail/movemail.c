@@ -285,7 +285,7 @@ static struct mu_option movemail_options[] = {
   
   { "owner",    'P', N_("MODELIST"), MU_OPTION_DEFAULT,
     N_("control mailbox ownership"),
-    mu_c_string, cli_mailbox_ownership },
+    mu_c_string, NULL, cli_mailbox_ownership },
   
   { "ignore-errors", 0, NULL, MU_OPTION_DEFAULT,
     N_("try to continue after errors"),
