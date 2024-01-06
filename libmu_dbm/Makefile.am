@@ -19,6 +19,7 @@ AM_CPPFLAGS = $(MU_LIB_COMMON_INCLUDES) @DBMINCLUDES@
 lib_LTLIBRARIES = libmu_dbm.la
 
 libmu_dbm_la_SOURCES = \
+ break.c\
  close.c\
  create.c\
  datumfree.c\

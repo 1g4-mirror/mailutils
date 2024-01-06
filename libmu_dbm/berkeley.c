@@ -153,9 +153,14 @@ _bdb_close (mu_dbm_file_t db)
   if (db->db_descr)
     {
       struct bdb_file *bdb_file = db->db_descr;
+
+      if (bdb_file->dbc)
+	bdb_file->dbc->c_close (bdb_file->dbc);
+
       if (bdb_file->db)
 	bdb_file->db->close (bdb_file->db, 0);
       if (bdb_file->locker)
+
 	{
 	  mu_locker_unlock (bdb_file->locker);
 	  mu_locker_destroy (&bdb_file->locker);
@@ -367,6 +372,18 @@ _bdb_nextkey (mu_dbm_file_t db, struct mu_dbm_datum *ret)
   return rc;
 }
 
+static int
+_bdb_break (mu_dbm_file_t mdb)
+{
+  struct bdb_file *bdb_file = mdb->db_descr;
+  if (bdb_file->dbc)
+    {
+      bdb_file->dbc->c_close (bdb_file->dbc);
+      bdb_file->dbc = NULL;
+    }
+  return 0;
+}
+
 static void
 _bdb_datum_free (struct mu_dbm_datum *datum)
 {
@@ -391,6 +408,7 @@ struct mu_dbm_impl _mu_dbm_bdb = {
   _bdb_firstkey,
   _bdb_nextkey,
   _bdb_datum_free,
-  _bdb_strerror
+  _bdb_strerror,
+  _bdb_break
 };
 #endif
