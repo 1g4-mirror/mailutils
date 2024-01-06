@@ -1,9 +1,9 @@
-GNU mailutils NEWS -- history of user-visible changes. 2023-05-07
+GNU mailutils NEWS -- history of user-visible changes. 2024-01-06
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
-Version 3.16.90 (git)
+Version 3.17, 2024-01-06
 
 * Use of TLS in pop3d and imap4d
 
@@ -15,6 +15,15 @@ The global tls-mode setting is used only when the mode cannot be
 detemined otherwise, i.e. neither per-server tls-mode is given nor
 the port gives any clues as to the TLS mode to use.
 
+* Bugfixes
+
+** movemail: fix handling of -P option.
+** pop3d, imap4d: fix global timeout and transcript configuration statements
+** pop3d, imap4d: global tls-mode is used only when the mode to use cannot
+   be determined otherwise.
+** pop3d, imap4d: if not set explicitly, derive tls mode from the port used.
+** Improve file safety checking routine.
+** Fix compilation with new gcc versions.
 
 Version 3.16, 2023-05-01
 
