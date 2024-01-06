@@ -64,7 +64,13 @@
              Increase output verbosity.  This displays the selected
 	     cipher at the beginning and total run time at the end
 	     of the rum.
-   
+	     
+   LICENSE
+     Copyright (C) 2020-2024 Free Software Foundation, inc.
+     License GPLv3+: GNU GPL version 3 or later
+     <http://gnu.org/licenses/gpl.html>
+     This is free software: you are free to change and redistribute it.
+     There is NO WARRANTY, to the extent permitted by law.
  */
 #include <stdio.h>
 #include <stdlib.h>
