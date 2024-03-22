@@ -493,6 +493,11 @@ rmmproc:
 @end example
 @end enumerate
 
+@item scan
+
+The @option{-file} option is not supported. This option is present in
+the @command{nmh} implementation of @command{scan}.
+
 @item sortm
 
 New option @option{-numfield} specifies numeric comparison for the
