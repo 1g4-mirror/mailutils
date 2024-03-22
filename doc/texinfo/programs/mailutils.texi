@@ -786,7 +786,7 @@ in a format suitable for backup or sending over the network (a
 version 1.0 format). 
 
 @example
-mailutils dbm dump file.db < file.dump
+mailutils dbm dump file.db > file.dump
 @end example
 
 The produced file is suitable for input to the @option{create} (@option{load}) command.  Among other uses, it provides an easy way to convert databases between various formats supported by Mailutils.  For example this is how to convert the database file @file{file.db} to the GDBM database @file{new.db}:
