@@ -32,13 +32,13 @@ mu_smtp_capa_test (mu_smtp_t smtp, const char *name, const char **pret)
     return EINVAL;
   if (MU_SMTP_FISSET (smtp, _MU_SMTP_ERR))
     return MU_ERR_FAILURE;
-  if (!smtp->capa)
+  if (smtp->state <= MU_SMTP_EHLO)
     {
       int rc = mu_smtp_ehlo (smtp);
       if (rc)
 	return rc;
     }
-  if (!MU_SMTP_FISSET (smtp, _MU_SMTP_ESMTP))
-    return MU_ERR_FAILURE;
+  if (!MU_SMTP_FISSET (smtp, _MU_SMTP_ESMTP) || smtp->capa == NULL)
+    return MU_ERR_NOENT;
   return mu_list_locate (smtp->capa, (void*) name, (void**)pret);
 }

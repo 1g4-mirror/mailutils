@@ -33,13 +33,27 @@ mu_smtp_capa_iterator (mu_smtp_t smtp, mu_iterator_t *itr)
     return EINVAL;
   if (MU_SMTP_FISSET (smtp, _MU_SMTP_ERR))
     return MU_ERR_FAILURE;
-  if (!smtp->capa)
+  if (smtp->state <= MU_SMTP_EHLO)
     {
       int rc = mu_smtp_ehlo (smtp);
       if (rc)
 	return rc;
     }
-  if (!MU_SMTP_FISSET (smtp, _MU_SMTP_ESMTP))
-    return MU_ERR_FAILURE;
+  if (!MU_SMTP_FISSET (smtp, _MU_SMTP_ESMTP) || smtp->capa == NULL)
+    {
+      /*
+       * Create an empty list so that iterator can be returned.
+       * FIXME: Perhaps a null iterator type should be provided for
+       * cases like this.
+       */
+      if (!smtp->capa)
+	{
+	  int rc = mu_list_create (&smtp->capa);
+	  if (rc)
+	    return rc;
+	}
+      else
+	mu_list_clear (smtp->capa);
+    }
   return mu_list_get_iterator (smtp->capa, itr);
 }

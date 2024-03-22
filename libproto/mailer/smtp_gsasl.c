@@ -319,6 +319,7 @@ _mu_smtp_gsasl_auth (mu_smtp_t smtp)
     {
       /* Invalidate the capability list */
       mu_list_destroy (&smtp->capa);
+      smtp->state = MU_SMTP_EHLO;
     }
   
   return rc;

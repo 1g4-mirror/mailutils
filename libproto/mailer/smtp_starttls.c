@@ -104,6 +104,7 @@ mu_smtp_starttls (mu_smtp_t smtp)
   MU_SMTP_CHECK_ERROR (smtp, status);
   /* Invalidate the capability list */
   mu_list_destroy (&smtp->capa);
+  smtp->state = MU_SMTP_EHLO;
   return 0;
 #else
   return ENOSYS;

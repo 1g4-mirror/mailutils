@@ -54,6 +54,8 @@ mu_smtp_ehlo (mu_smtp_t smtp)
     return EINVAL;
   if (MU_SMTP_FISSET (smtp, _MU_SMTP_ERR))
     return MU_ERR_FAILURE;
+  if (smtp->state != MU_SMTP_EHLO)
+    return MU_ERR_SEQ;
 
   if (!smtp->param[MU_SMTP_PARAM_DOMAIN])
     {
@@ -125,7 +127,6 @@ mu_smtp_ehlo (mu_smtp_t smtp)
       if (smtp->replcode[0] != '2')
 	return MU_ERR_REPLY;
     }
-  if (smtp->state == MU_SMTP_EHLO)
-    smtp->state = MU_SMTP_MAIL;
+  smtp->state = MU_SMTP_MAIL;
   return 0;
 }
