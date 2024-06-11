@@ -1,0 +1,7 @@
+This directory contains patches for ltmain.sh from the libtool package.
+See https://gray.gnu.org.ua/public/ltbug for a detailed description.
+
+The patch corresponding to the installed libtool version is selected and
+applied by the bootstrap process (see the end of the bootstrap.conf file
+in the top-level directory).  The patched version of ltmain.sh is then
+distributed with the release tarball.
