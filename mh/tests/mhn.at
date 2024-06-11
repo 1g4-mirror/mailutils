@@ -334,7 +334,8 @@ dnl ! unbalanced parentheses.
 mhn +inbox -store -part 1 4 | sed ["s|$abs_top_srcdir/mh/tests/||g;s|(cd \(.*\)\;|(cd home\;|;s|  *$||"] || exit $?
 ],
 [0],
-[-- Editor invocation: -
+[storing msg 4 part 1 using command (cd home; mhed -)
+-- Editor invocation: -
 -- Input file:
 `You are old, Father William,' the young man said,
 `And your hair has become very white;
@@ -347,7 +348,7 @@ But, now that I'm perfectly sure I have none,
 Why, I do it again and again.'
 
 -- Input file end
-storing msg 4 part 1 using command (cd home; mhed -)
+Seen by mhed
 ])
 
 dnl -------------------------------------------------------------------

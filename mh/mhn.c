@@ -1632,6 +1632,7 @@ store_handler (mu_message_t msg, msg_part_t part, char *type, char *encoding,
 	
 	printf (_("storing msg %s part %s using command (cd %s; %s)\n"),
 		prefix, partstr, hints.mu_prog_workdir, name);
+	fflush (stdout);
 	rc = mu_prog_stream_create (&out,
 				    ws.ws_wordv[0],
 				    ws.ws_wordc, ws.ws_wordv,
@@ -1646,6 +1647,7 @@ store_handler (mu_message_t msg, msg_part_t part, char *type, char *encoding,
     case store_to_stdout:
       printf (_("storing msg %s part %s to stdout\n"),
 	      prefix, partstr);
+      fflush (stdout);
       rc = 0;
       out = mu_strout;
       mu_stream_ref (out);
