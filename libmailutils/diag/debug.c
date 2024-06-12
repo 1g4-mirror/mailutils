@@ -34,6 +34,7 @@
 #include <mailutils/iterator.h>
 #include <mailutils/cstr.h>
 #include <mailutils/io.h>
+#include <mailutils/debug.h>
 
 int mu_debug_line_info;          /* Debug messages include source locations */
 
@@ -105,18 +106,9 @@ mu_debug_next_handle ()
 }
 
 int
-mu_debug_level_p (mu_debug_handle_t catn, mu_debug_level_t level)
-{
-  return catn < catcnt
-    && ((cattab[catn].isset ? cattab[catn].level : cattab[0].level) &
-	MU_DEBUG_LEVEL_MASK (level));
-}
-
-int
 mu_debug_category_match (mu_debug_handle_t catn, mu_debug_level_t mask)
 {
-  return catn < catcnt
-    && ((cattab[catn].isset ? cattab[catn].level : cattab[0].level) & mask);
+  return catn < catcnt && cattab[catn].level & mask;
 }
 
 static mu_debug_handle_t
@@ -133,30 +125,70 @@ find_category (const char *name, size_t len)
   return (mu_debug_handle_t)-1;
 }
 
+int
+mu_debug_category_from_string (const char *str, mu_debug_handle_t *cat,
+			       char **endp)
+{
+  size_t len = strcspn (str, ".;");
+  mu_debug_handle_t dh = find_category (str, len);
+  if (cat)
+    *cat = dh;
+  if (endp)
+    *endp = (char*) (str + len);
+  if (dh == (mu_debug_handle_t)-1)
+    return MU_ERR_NOENT;
+  return 0;
+}
+
 void
 mu_debug_enable_category (const char *catname, size_t catlen,
 			  mu_debug_level_t level)
 {
   mu_debug_handle_t catn = find_category (catname, catlen);
-  if (catn == (mu_debug_handle_t)-1)
+  switch (catn)
     {
+    case (mu_debug_handle_t)-1:
       mu_error (_("unknown category: %.*s"), (int) catlen, catname);
       return;
+
+    case 0:
+      for (catn = 1; catn < catcnt; catn++)
+	if (!cattab[catn].isset)
+	  {
+	    cattab[catn].level = level;
+	    cattab[catn].isset = 1;
+	  }
+      break;
+
+    default:
+      cattab[catn].level = level;
+      cattab[catn].isset = 1;
     }
-  cattab[catn].level = level;
-  cattab[catn].isset = 1;
 }
 
 void
 mu_debug_disable_category (const char *catname, size_t catlen)
 {
-  size_t catn = find_category (catname, catlen);
-  if (catn == (mu_debug_handle_t)-1)
+  mu_debug_handle_t catn = find_category (catname, catlen);
+  switch (catn)
     {
+    case (mu_debug_handle_t)-1:
       mu_error (_("unknown category: %.*s"), (int) catlen, catname);
       return;
+
+    case 0:
+      for (catn = 1; catn < catcnt; catn++)
+	if (!cattab[catn].isset)
+	  {
+	    cattab[catn].level = 0;
+	    cattab[catn].isset = 1;
+	  }
+      break;
+
+    default:
+      cattab[catn].level = 0;
+      cattab[catn].isset = 1;
     }
-  cattab[catn].isset = 0;
 }
 
 int
@@ -172,7 +204,7 @@ mu_debug_category_level (const char *catname, size_t catlen,
 	return MU_ERR_NOENT;
     }
   else
-    catn = 0;
+    catn = 0; // FIXME
   *plev = cattab[catn].level;
   return 0;
 }
@@ -194,10 +226,7 @@ mu_debug_get_category_level (mu_debug_handle_t catn, mu_debug_level_t *plev)
 {
   if (catn < catcnt)
     {
-      if (!cattab[catn].isset)
-	*plev = 0;
-      else
-	*plev = cattab[catn].level;
+      *plev = cattab[catn].level;
       return 0;
     }
   return MU_ERR_NOENT;
@@ -218,7 +247,7 @@ static char *mu_debug_level_str[] = {
   "prot"   
 };
 
-static int
+int
 mu_debug_level_from_string (const char *str, mu_debug_level_t *lev,
 			    char **endp)
 {
@@ -389,7 +418,10 @@ mu_debug_clear_all ()
   int i;
 
   for (i = 0; i < catcnt; i++)
-    cattab[i].isset = 0;
+    {
+      cattab[i].level = 0;
+      cattab[i].isset = 0;
+    }
 }
 
 #define _LEVEL_ALL MU_DEBUG_LEVEL_UPTO(MU_DEBUG_PROT)
@@ -405,13 +437,22 @@ name_matches (char **names, char *str)
   return 0;
 }
 
-int
-mu_debug_format_spec (mu_stream_t str, const char *names, int showunset)
+static int
+catnamecmp (const void *a, const void *b)
 {
-  int i;
-  size_t cnt = 0;
+  size_t i = *(size_t*) a;
+  size_t j = *(size_t*) b;
+  return strcmp (cattab[i].name, cattab[j].name);
+}
+
+int
+mu_debug_format_spec (mu_stream_t str, const char *names, int flags)
+{
+  size_t i;
   int rc = 0;
   struct mu_wordsplit ws;
+  char const *delim = NULL;
+  size_t *trans = NULL;
 
   if (names)
     {
@@ -420,47 +461,88 @@ mu_debug_format_spec (mu_stream_t str, const char *names, int showunset)
 			MU_WRDSF_DELIM|MU_WRDSF_WS|
 			MU_WRDSF_NOVAR|MU_WRDSF_NOCMD))
 	return errno;
+      flags &= ~MU_DEBUG_FORMAT_COMPRESS;
+    }
+
+  if (flags & MU_DEBUG_FORMAT_SORT)
+    {
+      trans = calloc (catcnt, sizeof(trans[0]));
+      if (!trans)
+	{
+	  if (names)
+	    mu_wordsplit_free (&ws);
+	  return ENOMEM;
+	}
+      for (i = 0; i < catcnt; i++)
+	trans[i] = i;
+      qsort (trans + 1, catcnt - 1, sizeof (trans[0]), catnamecmp);
     }
   
+  cattab[0].isset = 0;
+  if (flags & MU_DEBUG_FORMAT_COMPRESS)
+    {
+      int nset = 0;
+
+      /* Deduce the "all" setting. */
+      cattab[0].level = 0;
+      for (i = 1; i < catcnt; i++)
+	{
+	  if (names && !name_matches (ws.ws_wordv, cattab[i].name))
+	    continue;
+	  cattab[0].level |= cattab[i].level;
+	  if (cattab[i].level)
+	    nset++;
+	}
+      if (nset > catcnt / 2 + 1 && cattab[0].level > 0)
+	{
+	  cattab[0].isset = 1;
+	  flags |= MU_DEBUG_FORMAT_SHOWUNSET;
+	}
+    }
+
   for (i = 0; i < catcnt; i++)
     {
-      if (names && !name_matches (ws.ws_wordv, cattab[i].name))
+      int j = trans ? trans[i] : i;
+      if (names && !name_matches (ws.ws_wordv, cattab[j].name))
 	continue;
-      
-      if (cattab[i].isset && cattab[i].level)
+      if (j > 0 && cattab[0].isset && cattab[j].level == cattab[0].level)
+	/* Skip the entry */;
+      else if (cattab[j].isset && cattab[j].level > 0)
 	{
-	  if (cnt)
+	  if (delim)
 	    {
-	      rc = mu_stream_printf(str, ";");
+	      rc = mu_stream_printf (str, delim);
 	      if (rc)
 		break;
 	    }
-	  rc = mu_stream_printf (str, "%s", cattab[i].name);
+	  else
+	    delim = ";";
+	  rc = mu_stream_printf (str, "%s", cattab[j].name);
 	  if (rc)
 	    break;
-	  if (cattab[i].level != _LEVEL_ALL)
+	  if (cattab[j].level != _LEVEL_ALL)
 	    {
-	      mu_debug_level_t j = MU_DEBUG_ERROR, minl, maxl;
+	      mu_debug_level_t l = MU_DEBUG_ERROR, minl, maxl;
 	      int delim = '.';
 
 	      while (1)
 		{
 		  /* Find the least bit set */
-		  for (; j <= MU_DEBUG_PROT; j++)
-		    if (cattab[i].level & MU_DEBUG_LEVEL_MASK (j))
+		  for (; l <= MU_DEBUG_PROT; l++)
+		    if (cattab[j].level & MU_DEBUG_LEVEL_MASK (l))
 		      break;
 
-		  if (j > MU_DEBUG_PROT)
+		  if (l > MU_DEBUG_PROT)
 		    break;
 		  
-		  minl = j;
+		  minl = l;
 
-		  for (; j + 1 <= MU_DEBUG_PROT &&
-			 cattab[i].level & MU_DEBUG_LEVEL_MASK (j + 1);
-		       j++)
+		  for (; l + 1 <= MU_DEBUG_PROT &&
+			 cattab[j].level & MU_DEBUG_LEVEL_MASK (l + 1);
+		       l++)
 		    ;
 		  
-		  maxl = j++;
+		  maxl = l++;
 
 		  if (minl == maxl)
 		    rc = mu_stream_printf (str, "%c=%s", delim,
@@ -477,22 +559,23 @@ mu_debug_format_spec (mu_stream_t str, const char *names, int showunset)
 		  delim = ',';
 		}
 	    }
-	  cnt++;
 	}
-      else if (showunset)
+      else if (j > 0 && (flags & MU_DEBUG_FORMAT_SHOWUNSET))
 	{
-	  if (cnt)
+	  if (delim)
 	    {
-	      rc = mu_stream_printf(str, ";");
+	      rc = mu_stream_printf (str, delim);
 	      if (rc)
 		break;
 	    }
-	  rc = mu_stream_printf(str, "!%s", cattab[i].name);
+	  else
+	    delim = ";";
+	  rc = mu_stream_printf(str, "!%s", cattab[j].name);
 	  if (rc)
 	    break;
-	  cnt++;
 	}
     }
+  free (trans);
   if (names)
     mu_wordsplit_free (&ws);
   return rc;

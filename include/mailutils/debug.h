@@ -54,14 +54,25 @@ extern int mu_debug_line_info;
 
 size_t mu_debug_register_category (char *name);
 size_t mu_debug_next_handle (void);
-int mu_debug_level_p (mu_debug_handle_t catn, mu_debug_level_t level);
+int mu_debug_category_match (mu_debug_handle_t catn, mu_debug_level_t mask);
+static inline int
+mu_debug_level_p (mu_debug_handle_t catn, mu_debug_level_t level)
+{
+  return mu_debug_category_match (catn, MU_DEBUG_LEVEL_MASK (level));
+}
 void mu_debug_enable_category (const char *catname, size_t catlen,
 			       mu_debug_level_t level);
 void mu_debug_disable_category (const char *catname, size_t catlen);
 int mu_debug_category_level (const char *catname, size_t catlen,
 			     mu_debug_level_t *plev);
-void mu_debug_parse_spec (const char *spec);  
-int mu_debug_format_spec(mu_stream_t str, const char *names, int showunset);
+void mu_debug_parse_spec (const char *spec);
+
+#define MU_DEBUG_FORMAT_DEFAULT   0
+#define MU_DEBUG_FORMAT_SHOWUNSET 0x1
+#define MU_DEBUG_FORMAT_COMPRESS  0x2
+#define MU_DEBUG_FORMAT_SORT      0x4
+
+int mu_debug_format_spec(mu_stream_t str, const char *names, int flags);
 
 int mu_debug_get_category_level (mu_debug_handle_t catn,
 				 mu_debug_level_t *plev);
@@ -78,6 +89,10 @@ void mu_debug_log_nl (void);
 
 int mu_debug_get_iterator (mu_iterator_t *piterator, int skipunset);
 
+int mu_debug_category_from_string (const char *str, mu_debug_handle_t *cat,
+				   char **endp);
+int mu_debug_level_from_string (const char *str, mu_debug_level_t *lev,
+				char **endp);
   
 #define MU_ASSERT(expr)						\
  do								\

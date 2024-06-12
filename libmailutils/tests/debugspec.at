@@ -79,6 +79,71 @@ TESTDBG([debugspec11],
 [!filter;mailbox.=error,=trace3,=trace7,=trace9;mailer.trace3-trace7
 ])
 
+TESTDBG([debugspec12],
+[-sort all],
+[acl;address;app;assoc;attribute;auth;body;config;envelope;filter;folder;header;iterator;list;locker;mailbox;mailcap;mailer;message;mime;mimetypes;property;remote;server;stream;ticket;tls;url;wicket
+])
+
+TESTDBG([debugspec13],
+[-sort -names 'url;address;server;mailbox' all],
+[address;mailbox;server;url
+])
+
+TESTDBG([debugspec14],
+[-sort -showunset 'all;!mailer;!config;auth.prot,!=trace4'],
+[acl;address;app;assoc;attribute;auth.trace3,trace5-prot;body;!config;envelope;filter;folder;header;iterator;list;locker;mailbox;mailcap;!mailer;message;mime;mimetypes;property;remote;server;stream;ticket;tls;url;wicket
+])
+
+TESTDBG([debugspec15],
+[-sort -compress 'all;!mailer;!config;auth.prot,!=trace4'],
+[all;auth.trace3,trace5-prot;!config;!mailer
+])
+
+TESTDBG([debugspec16],
+[-quiet 'mailer' mailer.error mailer.trace0 mailer.prot auth.error auth.prot ],
+[mailer.error: true
+mailer.trace0: true
+mailer.prot: true
+auth.error: false
+auth.prot: false
+])
+
+TESTDBG([debugspec17],
+[-quiet 'mailer.trace3' mailer.error mailer.trace0 mailer.trace1 mailer.trace2 dnl
+ mailer.trace3 mailer.trace4 mailer.prot],
+[mailer.error: true
+mailer.trace0: true
+mailer.trace1: true
+mailer.trace2: true
+mailer.trace3: true
+mailer.trace4: false
+mailer.prot: false
+])
+
+TESTDBG([debugspec18],
+[-quiet 'mailer.=trace3' mailer.error mailer.trace0 mailer.trace1 dnl
+ mailer.trace2 mailer.trace3 mailer.trace4 mailer.prot],
+[mailer.error: false
+mailer.trace0: false
+mailer.trace1: false
+mailer.trace2: false
+mailer.trace3: true
+mailer.trace4: false
+mailer.prot: false
+])
+
+TESTDBG([debugspec19],
+[-quiet 'all;!mailer;auth.!=prot' mailer.error mailer.prot dnl
+ auth.error auth.prot dnl
+ app.error app.prot],
+[mailer.error: false
+mailer.prot: false
+auth.error: true
+auth.prot: false
+app.error: true
+app.prot: true
+])
+
 dnl ------------------------------------------------------------
 
 m4_popdef([TESTDBG])

@@ -2743,6 +2743,10 @@ gsasl @{
 
 @node debugging
 @section Debugging
+@cindex category, debugging
+@cindex level, debugging
+@cindex debugging category
+@cindex debugging level
 @command{Mailutils} debugging output is controlled by a set of levels, each of
 which can be set independently of others.  Each debug level consists of
 a @dfn{category name}, which identifies the part of
@@ -2753,13 +2757,13 @@ output be.
 Valid debug levels are:
 
 @table @asis
-@item error
+@item @code{error}
 Displays error conditions which are normally not reported, but passed
 to the caller layers for handling.
-@item trace0 through trace9
+@item @code{trace0} through @code{trace9}
 Ten levels of verbosity, @samp{trace0} producing less output,
 @samp{trace9} producing the maximum amount of output.
-@item prot
+@item @code{prot}
 Displays network protocol interaction, where applicable.
 @end table
 
@@ -2812,6 +2816,7 @@ allowed after the dot.  For example, the following specification:
 acl.prot,!=trace9,!trace2
 @end example
 
+@noindent
 enables in category @samp{acl} all levels, except @samp{trace9},
 @samp{trace0}, @samp{trace1}, and @samp{trace2}.
 
@@ -2839,13 +2844,34 @@ Mailutils debug level:
 
 @node Debugging Categories
 @subsection Debugging Categories
+@cindex category, debugging
+@cindex debugging category
 
-@table @asis
-@item acl
+@defvr Category all
+This is not a category as such, but rather a convenient shortcut for
+setting all categories.  For example:
+
+@table @code
+@item all
+Sets all levels in all debugging categories.
+
+@item all.trace6
+Sets levels up to and including @code{trace6} in all debugging
+categories.
+
+@item all.!=prot;!mailer;auth.prot
+@itemx all.!=prot;!mailer;auth
+Sets all levels except @code{prot} in all categories, excepting
+@code{mailer} and @code{auth}.  The @code{mailer} category is
+disabled.  All levels are set in @code{auth}.
+@end table
+@end defvr
+
+@defvr Category acl
 This category enables debugging of Access Control Lists.  Available
 levels are:
 
-@table @asis
+@table @code
 @item error
 As usual, displays errors, not directly reported otherwise.
 @item trace0
@@ -2853,12 +2879,13 @@ Basic tracing of ACL processing.
 @item trace9
 Traces the process of matching the ACL conditions.
 @end table
+@end defvr
 
-@item config
+@defvr Category config
 This category affects configuration parser and/or lexical
 analyzer.  The following levels are supported:
 
-@table @asis
+@table @code
 @item trace0
 Minimal information about configuration statements.
 @item trace2
@@ -2883,13 +2910,15 @@ line at the very beginning of the configuration file:
 @example
 #debug=config.trace7
 @end example
+@end defvr
 
-@item mailbox
+@defvr Category mailbox
 Operations over mailboxes.  This module supports the following levels:
 @samp{error}, @samp{trace0}, @samp{trace1}, and @samp{prot}.  The
 latter is used by remote mailbox support libraries.
+@end defvr
 
-@item auth
+@defvr Category auth
 Enables debugging information about authentication and authorization.
 This category supports the following levels: @samp{error},
 @samp{trace0}, @samp{trace1}, and @samp{trace2}. 
@@ -2918,11 +2947,12 @@ pop3d: generic yields 4135=Authentication failed
 pop3d: Trying system...
 pop3d: system yields 0=Success
 @end example
+@end defvr
 
-@item mailer
+@defvr Category mailer
 Debugs mailer operations.  The following levels are supported: 
 
-@table @asis
+@table @code
 @item error
 Displays mild error conditions.
 @item trace0
@@ -2949,28 +2979,31 @@ explicit level part), because the resulting output tends to be
 extremely copious and reveals sender private and security-sensitive
 data.  If you wish to trace SMTP session flow, use @samp{mailer.=prot}
 or at least @samp{mailer.prot,!trace6}. 
+@end defvr
 
-@item server
+@defvr Category server
 This category provides debugging information for Mailutils IP
 server objects.  It supports the @samp{error} and @samp{trace0} levels. 
+@end defvr
 
-@item folder
+@defvr Category folder
 This category controls debugging information shown for operations
 related to Mailutils folders. 
+@end defvr
 
-@item remote
+@defvr Category remote
 The remote category is used by @command{imap4d} and @command{pop3d}
 servers to request showing additional information in the session
 transcripts.  This category takes effect only when the @code{transcript}
 configuration variable is set.  Valid levels are:
 
-@table @asis
+@table @code
 @item trace6
 Show security-sensitive information (user passwords, etc.)
 @item trace7
 Show payload information
 @end table
-@end table
+@end defvr
 
 @node frm and from
 @section @command{frm} and @command{from} --- List Headers from a Mailbox
