@@ -315,6 +315,7 @@ static char *mail_capa[] = {
   "debug",
   "mailbox",
   "locking",
+  "mailer",
   NULL
 };
 
@@ -491,13 +492,17 @@ main (int argc, char **argv)
   else
     util_do_command ("set columns=%d", util_getcols ());
 
-  /* Set the default mailer to sendmail. FIXME: Minor memory leak. */
-  mailvar_set (mailvar_name_sendmail,
-	       mu_strdup ("sendmail:" PATH_SENDMAIL), mailvar_type_string,
-	       MOPTF_OVERWRITE);
-
   /* argument parsing */
   mu_cli (argc, argv, &cli, mail_capa, NULL, &argc, &argv);
+
+  /* Set the default mailer to sendmail. */
+  {
+    char const *mailer;
+    if (mu_mailer_get_url_default (&mailer))
+      mailer = "sendmail:";
+    mailvar_set (mailvar_name_sendmail, (void*) mailer, mailvar_type_string,
+		 MOPTF_OVERWRITE);
+  }
 
   if (default_content_type || default_encoding)
     mime_option = 1;
