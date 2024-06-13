@@ -83,6 +83,7 @@ mu_get_host_name (char **host)
     {
       struct addrinfo hints, *res;
 
+      memset (&hints, 0, sizeof (hints));
       hints.ai_family = AF_INET;
       hints.ai_flags = AI_CANONNAME;
       if (getaddrinfo (hostname, NULL, &hints, &res) == 0)
