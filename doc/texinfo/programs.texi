@@ -407,6 +407,7 @@ configuration files.
 * include::             Include Statement
 * program statement::
 * logging statement::
+* address statements::
 * debug statement::
 * mailbox statement::
 * mime statement::
@@ -1001,6 +1002,26 @@ Print session ID with each diagnostic message.  This is useful for
 programs that handle multiple user sessions simultaneously, such as
 @command{pop3d} and @command{imap4d}.
 @end deffn
+
+@node address statements
+@subsection Sender Address Statements
+The following two statements configure the email that
+@command{mailutils} libraries use as sender address:
+
+@deffn {Configuration} email-addr @var{email}
+Sets the current user email address.
+@end deffn
+
+@deffn {Configuration} email-domain @var{domain}
+Configures the domain name that will be appended to unqualified email
+addresses.
+@end deffn
+
+In the absense of both these statements, the sender email address is
+constructed by concatenating the username, @samp{@@} sign, and the
+host name of the machine.  If @code{email-domain} is present, the
+@var{domain} it defines is used instead of the hostname.  Finally, if
+@code{email-addr} is present, its value is used as sender email.
 
 @node debug statement
 @subsection The @code{debug} Statement

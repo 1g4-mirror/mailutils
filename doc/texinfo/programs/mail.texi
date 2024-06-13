@@ -2234,8 +2234,8 @@ terminator of a message you are sending.
 @deftypevr {mail} boolean editheaders
 @*Default: False
 
-When set, @command{mail} will include message headers in the text to
-be the @code{~e} and @code{~v} escapes, thus allowing you to customize
+When set, @command{mail} will include message headers in the text of
+the @code{~e} and @code{~v} escapes, thus allowing you to customize
 the headers.
 @end deftypevr
 
@@ -2993,18 +2993,80 @@ GNU Mailutils.  Since version 3.13 it is an alias for
 @node Mail Configuration Files
 @subsection Personal and System-wide Configuration Files
 
-After processing the usual Mailutils configuration files
-(@pxref{configuration}), @command{mail} reads the contents of the two
-command files: the system-wide command file, and the user's command
+@command{Mail} reads its configuration from several places.  First,
+it reads the usual @command{Mailutils} configuration files, as
+described in @ref{configuration}.
+
+The following configuration file statements affect @command{mail}
+behavior:
+
+@multitable @columnfractions 0.3 0.6
+@headitem Statement @tab Reference
+@item address       @tab @xref{address statements}.
+@item debug         @tab @xref{debug statement}.
+@item mailbox       @tab @xref{mailbox statement}.
+@item locking       @tab @xref{locking statement}.
+@item mailer        @tab @xref{mailer statement}.
+@end multitable
+
+After processing the usual Mailutils configuration files,
+@command{mail} reads two command files prescribed by POSIX:
+the system-wide command file, and the user's command 
 file.  Each line read from these files is processed like a usual
-@command{mail} command.
+@command{mail} command.  As with mailutils configuration files, these
+files are not required to exist.
 
-When run with @option{--norc} (@option{-N}) option, @command{mail} does
-not read the contents of system-wide configuration file.  The user's
-file, if it exists, is always processed.
-
-The user's configuration file is located in the user's home
+Per-user configuration file is located in the user's home
 directory and is named @file{.mailrc}.  The location and name of
 the system-wide configuration file is determined when configuring the
 package via @option{--with-mail-rc} option.  It defaults to
 @file{@var{sysconfdir}/mail.rc}.
+
+Although this setup might seem unnecessarily complicated, it is
+based on sound reasons.  First of all, since @command{mail} is a part
+of @command{GNU mailutils}, it is supposed to use the same settings as
+its remaining parts.  On the other hand, the @command{mail} utility
+is part of POSIX standard, which requires it to read the second pair of
+files.
+
+@command{Mail} command files normally consist of several @code{set} statements
+(@pxref{Setting and Unsetting the Variables}), modifying some
+variables, discussed in @ref{Mail Variables}.  For example:
+
+@example
+@group
+set hold emptystart editheaders
+retain from to subject reply-to in-reply-to date
+alt user@@example.org
+@end group
+@end example
+
+Certain @command{mail} settings duplicate those of Mailutils.  Here is
+a list of these:
+
+@multitable @columnfractions 0.3 0.6
+@headitem Mail variable @tab Mailutils setting
+@item @code{debug} @tab @code{.debug.level}
+@item @code{folder} @tab @code{.mailbox.folder}
+@item @code{sendmail} @tab @code{.mailer.url}
+@end multitable
+
+The rule of thumb that helps to decide which setting to use is simple: if the
+setting is common for all tools running on that server, place it in the
+site-wide Mailutils configuration file.  Otherwise, place it in one of
+@command{mail} command files.
+
+To trace reading and parsing the Mailutils configuration files, use
+@option{--config-lint} and @option{--config-verbose} options.
+To skip the user configuration file, use the
+@option{--no-user-config}.  To skip the system-wide configuration
+file, use the @option{--no-site-config} option.  To skip both, use
+@option{--no-config}.  @xref{Common Options}, for details.
+
+@kwindex MAILRC
+To skip reading the system-wide @command{mail} command file, use the
+@option{--norc} (@option{-N}) option.  The per-user command file is 
+@file{~/.mailrc} by default.  You can instruct @command{mail} to read
+another file, by setting the environment variable @env{MAILRC} to the
+desired file name.  To ignore per-user file altogether, set
+@code{MAILRC=/dev/null}.
