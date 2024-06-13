@@ -479,6 +479,7 @@ int util_getlines (void);
 int util_screen_lines (void);
 int util_screen_columns (void);
 int util_get_crt (void);
+void mailvar_init_variables (void);
 struct mailvar_variable *mailvar_find_variable (const char *var, int create);
 int mailvar_get (void *ptr, const char *variable,
 		 enum mailvar_type type, int warn);

@@ -26,21 +26,34 @@
 #include <mailutils/stream.h>
 #include <mailutils/filter.h>
 #include <mailutils/cstr.h>
+#include <mailutils/kwd.h>
 
 enum mu_iconv_fallback_mode mu_default_fallback_mode = mu_fallback_copy_octal;
+
+static struct mu_kwd mode_tab[] = {
+  { "none", mu_fallback_none },
+  { "copy-pass", mu_fallback_copy_pass },
+  { "copy-octal", mu_fallback_copy_octal },
+  { NULL }
+};
 
 int
 mu_set_default_fallback (const char *str)
 {
-  if (strcmp (str, "none") == 0)
-    mu_default_fallback_mode = mu_fallback_none;
-  else if (strcmp (str, "copy-pass") == 0)
-    mu_default_fallback_mode = mu_fallback_copy_pass;
-  else if (strcmp (str, "copy-octal") == 0)
-    mu_default_fallback_mode = mu_fallback_copy_octal;
-  else
+  int n;
+  if (mu_kwd_xlat_name (mode_tab, str, &n))
     return EINVAL;
+  mu_default_fallback_mode = n;
   return 0;
+}
+
+char const *
+mu_iconv_fallback_name (enum mu_iconv_fallback_mode mode)
+{
+  char const *res;
+  if (mu_kwd_xlat_tok (mode_tab, (int) mode, &res))
+    return NULL;
+  return res;
 }
 
 int

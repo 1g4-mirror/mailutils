@@ -476,33 +476,13 @@ main (int argc, char **argv)
   setenv ("VISUAL", "vi", 0);
 
   /* set defaults for execution */
-  util_do_command ("setq PID=\"%lu\"", (unsigned long) getpid ());
   for (i = 0; i < sizeof (default_setup)/sizeof (default_setup[0]); i++)
     util_do_command ("%s", default_setup[i]);
 
-  p = getenv ("LINES");
-  if (p && p[strspn (p, "0123456789")] == 0)
-    util_do_command ("set screen=%s", p);
-  else
-    util_do_command ("set screen=%d", util_getlines ());
-
-  p = getenv ("COLUMNS");
-  if (p && p[strspn (p, "0123456789")] == 0)
-    util_do_command ("set columns=%s", p);
-  else
-    util_do_command ("set columns=%d", util_getcols ());
-
-  /* argument parsing */
+  /* Parse command line arguments and mailutils-style configuration. */
   mu_cli (argc, argv, &cli, mail_capa, NULL, &argc, &argv);
 
-  /* Set the default mailer to sendmail. */
-  {
-    char const *mailer;
-    if (mu_mailer_get_url_default (&mailer))
-      mailer = "sendmail:";
-    mailvar_set (mailvar_name_sendmail, (void*) mailer, mailvar_type_string,
-		 MOPTF_OVERWRITE);
-  }
+  mailvar_init_variables ();
 
   if (default_content_type || default_encoding)
     mime_option = 1;

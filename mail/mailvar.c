@@ -35,20 +35,27 @@ struct mailvar_symbol
   int flags;
   char *descr;
   int (*handler) (enum mailvar_cmd, struct mailvar_variable *);
+  int (*init) (struct mailvar_variable *);
 };
 
 mu_list_t mailvar_list = NULL;
 
+static int init_decode_fallback (struct mailvar_variable *);
 static int set_decode_fallback (enum mailvar_cmd cmd,
 				struct mailvar_variable *);
 static int set_replyregex (enum mailvar_cmd cmd,
 			   struct mailvar_variable *);
+static int init_screen (struct mailvar_variable *);
 static int set_screen (enum mailvar_cmd cmd,
 		       struct mailvar_variable *);
+static int init_columns (struct mailvar_variable *);
+
 static int set_verbose (enum mailvar_cmd cmd,
 			struct mailvar_variable *);
+static int init_debug (struct mailvar_variable *var);
 static int set_debug (enum mailvar_cmd cmd,
 		      struct mailvar_variable *);
+static int init_folder (struct mailvar_variable *var);
 static int set_folder (enum mailvar_cmd cmd,
 		       struct mailvar_variable *);
 static int set_headline (enum mailvar_cmd,
@@ -57,6 +64,8 @@ static int set_outfilename (enum mailvar_cmd,
 			    struct mailvar_variable *);
 static int set_escape (enum mailvar_cmd,
 		       struct mailvar_variable *);
+static int init_sendmail (struct mailvar_variable *var);
+static int init_pid (struct mailvar_variable *var);
 
 struct mailvar_symbol mailvar_tab[] =
   {
@@ -103,7 +112,8 @@ struct mailvar_symbol mailvar_tab[] =
       N_("default shell command for pipe") },
     { { mailvar_name_columns, },
       MAILVAR_TYPEMASK (mailvar_type_number),
-      N_("number of columns on terminal screen") },
+      N_("number of columns on terminal screen"),
+      NULL, init_columns },
     { { mailvar_name_crt, },
       MAILVAR_TYPEMASK (mailvar_type_number) |
       MAILVAR_TYPEMASK (mailvar_type_boolean),
@@ -117,12 +127,12 @@ struct mailvar_symbol mailvar_tab[] =
       MAILVAR_TYPEMASK (mailvar_type_string) |
 	MAILVAR_TYPEMASK (mailvar_type_boolean),
       N_("set Mailutils debug level"),
-      set_debug },
+      set_debug, init_debug },
     { { mailvar_name_decode_fallback, },
       MAILVAR_TYPEMASK (mailvar_type_string),
       N_("how to represent characters that cannot be rendered using the "
 	 "current character set"),
-      set_decode_fallback },
+      set_decode_fallback, init_decode_fallback },
     { { mailvar_name_dot, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
       N_("input message is terminated with a dot alone on a line") },
@@ -142,7 +152,7 @@ struct mailvar_symbol mailvar_tab[] =
     { { mailvar_name_folder, },
       MAILVAR_TYPEMASK (mailvar_type_string),
       N_("folder directory name"),
-      set_folder },
+      set_folder, init_folder },
     { { mailvar_name_fromfield, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
       N_("get sender address from the `From:' header, instead of "
@@ -252,10 +262,11 @@ struct mailvar_symbol mailvar_tab[] =
     { { mailvar_name_screen, },
       MAILVAR_TYPEMASK (mailvar_type_number),
       N_("number of lines on terminal screen"),
-      set_screen },
+      set_screen, init_screen },
     { { mailvar_name_sendmail, },
       MAILVAR_TYPEMASK (mailvar_type_string),
-      N_("URL of the mail transport agent") },
+      N_("URL of the mail transport agent"),
+      NULL, init_sendmail },
     /* FIXME: Not yet used. */
     { { mailvar_name_sendwait, },
       MAILVAR_TYPEMASK (mailvar_type_boolean) | MAILVAR_HIDDEN, NULL },
@@ -308,7 +319,8 @@ struct mailvar_symbol mailvar_tab[] =
 
     { { mailvar_name_PID },
       MAILVAR_TYPEMASK (mailvar_type_string) | MAILVAR_RDONLY,
-      N_("PID of this process") },
+      N_("PID of this process"),
+      NULL, init_pid },
 
     /* These will be implemented later */
     { { mailvar_name_onehop, }, MAILVAR_HIDDEN, NULL },
@@ -335,6 +347,19 @@ find_mailvar_symbol (const char *var)
 	return ep;
       }
   return NULL;
+}
+
+void
+mailvar_init_variables (void)
+{
+  struct mailvar_symbol *sym;
+  for (sym = mailvar_tab; sym->var.name; sym++)
+    if (!(sym->flags & MAILVAR_ALIAS) && sym->init)
+      {
+	struct mailvar_variable *var;
+	var = mailvar_find_variable (sym->var.name, 1);
+	sym->init (var);
+      }
 }
 
 static void
@@ -440,7 +465,6 @@ mailvar_find_variable (const char *name, int create)
   return var;
 }
 
-
 /* Retrieve the value of a specified variable of given type.
    The value is stored in the location pointed to by PTR variable.
    VARIABLE and TYPE specify the variable name and type. If the
@@ -516,6 +540,43 @@ mailvar_variable_reset (struct mailvar_variable *var)
   var->set = 0;
 }
 
+static int
+mailvar_variable_init (struct mailvar_variable *var, void *value,
+		       enum mailvar_type type)
+{
+  if (value)
+    {
+      switch (type)
+	{
+	case mailvar_type_number:
+	  var->value.number = *(int*)value;
+	  break;
+
+	case mailvar_type_string:
+	  {
+	    char *p = strdup (value);
+	    if (!p)
+	      {
+		mu_error ("%s", _("Not enough memory"));
+		return 1;
+	      }
+	    var->value.string = p;
+	  }
+	  break;
+
+	case mailvar_type_boolean:
+	  var->value.boolean = *(int*)value;
+	  break;
+
+	default:
+	  abort();
+	}
+      var->set = 1;
+    }
+  var->type = type;
+  return 0;
+}
+
 /* Set environment
    The  mailvar_set() function adds to the mailvar_list the VARIABLE
    with the given VALUE, if VARIABLE does not already exist.
@@ -570,36 +631,8 @@ mailvar_set (const char *variable, void *value, enum mailvar_type type,
   switch (cmd)
     {
     case mailvar_cmd_set:
-      if (value)
-	{
-	  switch (type)
-	    {
-	    case mailvar_type_number:
-	      newvar.value.number = *(int*)value;
-	      break;
-
-	    case mailvar_type_string:
-	      {
-		char *p = strdup (value);
-		if (!p)
-		  {
-		    mu_error ("%s", _("Not enough memory"));
-		    return 1;
-		  }
-		newvar.value.string = p;
-	      }
-	      break;
-
-	    case mailvar_type_boolean:
-	      newvar.value.boolean = *(int*)value;
-	      break;
-
-	    default:
-	      abort();
-	    }
-	  newvar.set = 1;
-	}
-      newvar.type = type;
+      if (mailvar_variable_init (&newvar, value, type))
+	return 1;
       if (sym
 	  && sym->handler
 	  && sym->flags & MAILVAR_TYPEMASK (type)
@@ -623,6 +656,13 @@ mailvar_set (const char *variable, void *value, enum mailvar_type type,
   return 0;
 }
 
+static int
+init_folder (struct mailvar_variable *var)
+{
+  return mailvar_variable_init (var, (void*) mu_folder_directory (),
+				mailvar_type_string);
+}
+
 static int
 set_folder (enum mailvar_cmd cmd, struct mailvar_variable *var)
 {
@@ -655,6 +695,14 @@ set_headline (enum mailvar_cmd cmd, struct mailvar_variable *var)
 
   mail_compile_headline (var->value.string);
   return 0;
+}
+
+static int
+init_decode_fallback (struct mailvar_variable *var)
+{
+  return mailvar_variable_init (var,
+		     (void*) mu_iconv_fallback_name (mu_default_fallback_mode),
+		     mailvar_type_string);
 }
 
 static int
@@ -731,6 +779,29 @@ set_verbose (enum mailvar_cmd cmd, struct mailvar_variable *var)
 }
 
 static int
+init_debug (struct mailvar_variable *var)
+{
+  int rc;
+  mu_stream_t str;
+  mu_transport_t trans[2];
+
+  if ((rc = mu_memory_stream_create (&str, MU_STREAM_RDWR)) != 0)
+    {
+      mu_diag_funcall (MU_DIAG_CRIT, "mu_memory_stream_create", NULL, rc);
+      abort ();
+    }
+  mu_debug_format_spec (str, NULL,
+			MU_DEBUG_FORMAT_COMPRESS | MU_DEBUG_FORMAT_SORT);
+  mu_stream_write (str, "", 1, NULL);
+  mu_stream_ioctl (str, MU_IOCTL_TRANSPORT,
+		   MU_IOCTL_OP_GET,
+		   trans);
+  rc = mailvar_variable_init (var, (char*)trans[0], mailvar_type_string);
+  mu_stream_destroy (&str);
+  return rc;
+}
+
+static int
 set_debug (enum mailvar_cmd cmd, struct mailvar_variable *var)
 {
   mu_debug_clear_all ();
@@ -791,6 +862,54 @@ set_escape (enum mailvar_cmd cmd, struct mailvar_variable *var)
 	}
     }
   return 0;
+}
+
+static int
+init_sendmail (struct mailvar_variable *var)
+{
+  char const *mailer;
+  if (mu_mailer_get_url_default (&mailer))
+    mailer = "sendmail:";
+  return mailvar_variable_init (var, (void*) mailer, mailvar_type_string);
+}
+
+static int
+init_pid (struct mailvar_variable *var)
+{
+  int rc;
+  char *buf;
+  if ((rc = mu_asprintf (&buf, "%lu", (unsigned long) getpid ())) != 0)
+    {
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_asprintf", NULL, rc);
+      return 1;
+    }
+  rc = mailvar_variable_init (var, buf, mailvar_type_string);
+  free (buf);
+  return rc;
+}
+
+static int
+init_screen (struct mailvar_variable *var)
+{
+  int n;
+  char const *p = getenv ("LINES");
+  if (p && p[strspn (p, "0123456789")] == 0)
+    n = atoi (p);
+  else
+    n = util_getlines ();
+  return mailvar_variable_init (var, &n, mailvar_type_number);
+}
+
+static int
+init_columns (struct mailvar_variable *var)
+{
+  int n;
+  char const *p = getenv ("COLUMNS");
+  if (p && p[strspn (p, "0123456789")] == 0)
+    n = atoi (p);
+  else
+    n = util_getcols ();
+  return mailvar_variable_init (var, &n, mailvar_type_number);
 }
 
 size_t
@@ -1084,6 +1203,20 @@ describe_symbol (mu_stream_t out, int width, const struct mailvar_symbol *sym)
   mu_stream_printf (out, "\n");
 }
 
+struct vsegm
+{
+  struct mailvar_symbol *sym;
+  int count;
+};
+
+static int
+symcmp (void const *a, void const *b)
+{
+  struct mailvar_symbol * const *sa = a;
+  struct mailvar_symbol * const *sb = b;
+  return strcmp ((*sa)->var.name, (*sb)->var.name);
+}
+
 int
 mail_variable (int argc, char **argv)
 {
@@ -1093,11 +1226,42 @@ mail_variable (int argc, char **argv)
 
   if (argc == 1)
     {
-      struct mailvar_symbol *sym;
+      size_t count;
+      struct mailvar_symbol *sym, **symbuf;
+      size_t i;
 
+      /* Count visible non-alias variables */
+      count = 0;
       for (sym = mailvar_tab; sym->var.name; sym++)
 	if (!(sym->flags & (MAILVAR_HIDDEN|MAILVAR_ALIAS)))
-	  describe_symbol (out, width, sym);
+	  count++;
+
+      /* Collect and sort them. */
+      symbuf = mu_calloc (count, sizeof (symbuf[0]));
+
+      i = 0;
+      for (sym = mailvar_tab; sym->var.name && (sym->flags & MAILVAR_HIDDEN);
+	   sym++);
+      if (sym->var.name == NULL)
+	return 0; /* shouldn't happen */
+      symbuf[0] = sym;
+      for (sym++; sym->var.name; sym++)
+	{
+	  if (!(sym->flags & (MAILVAR_HIDDEN|MAILVAR_ALIAS)))
+	    {
+	      i++;
+	      symbuf[i] = sym;
+	    }
+	}
+
+      qsort (symbuf, count, sizeof (symbuf[0]), symcmp);
+
+      /* Print out the resulting array. */
+      for (i = 0; i < count; i++)
+	if (!(sym->flags & (MAILVAR_HIDDEN|MAILVAR_ALIAS)))
+	  describe_symbol (out, width, symbuf[i]);
+
+      free (symbuf);
     }
   else
     {

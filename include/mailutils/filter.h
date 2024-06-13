@@ -139,6 +139,7 @@ enum mu_iconv_fallback_mode
 
 extern int mu_linelen_filter_create (mu_stream_t *pstream, mu_stream_t stream,
 				     size_t limit, int flags);
+extern char const *mu_iconv_fallback_name (enum mu_iconv_fallback_mode mode);
 
   
 #ifdef __cplusplus
