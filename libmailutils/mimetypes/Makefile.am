@@ -6,7 +6,7 @@ libmimetypes_la_SOURCES = \
  eval.c
 
 AM_CPPFLAGS = \
-  $(MU_LIB_COMMON_INCLUDES) -I/libmailutils
+  $(MU_LIB_COMMON_INCLUDES)
 
 AM_YFLAGS=-vtd
 AM_LFLAGS=-d

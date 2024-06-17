@@ -39,5 +39,5 @@ parsedate.c: parsedate.y
 .y.c:
 	$(BISON) -o $@ $(AM_YFLAGS) $<
 
-AM_CPPFLAGS = $(MU_LIB_COMMON_INCLUDES) -I/libmailutils
+AM_CPPFLAGS = $(MU_LIB_COMMON_INCLUDES)
 

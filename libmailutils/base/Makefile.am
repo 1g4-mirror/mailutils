@@ -77,7 +77,7 @@ libbase_la_SOURCES = \
 
 localedir = $(datadir)/locale
 AM_CPPFLAGS = \
-  $(MU_LIB_COMMON_INCLUDES) -I/libmailutils\
+  $(MU_LIB_COMMON_INCLUDES)\
  -DSYSCONFDIR=\"$(sysconfdir)\"\
  -DSITE_VIRTUAL_PWDDIR=\"@SITE_VIRTUAL_PWDDIR@\"\
  -DLOCALEDIR=\"$(localedir)\"
