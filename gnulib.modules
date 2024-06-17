@@ -5,7 +5,7 @@
 
 autobuild
 crypto/des
-gettext
+gettext-h
 inttostr
 mbchar
 mbiter

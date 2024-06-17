@@ -1,7 +1,29 @@
-GNU mailutils NEWS -- history of user-visible changes. 2024-01-06
+GNU mailutils NEWS -- history of user-visible changes. 2024-06-17
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
+
+Version 3.17.90 (git)
+
+* New debugging shortcut: all
+
+Using "all" in mailutils debug level specification enables all
+debugging categories.  Syntactically, "all" can be used wherever
+an actual category name is allowed, thus, e.g., "all.!=prot" enables
+all levels except "prot" in all debugging categories.
+
+* mail: fix and document interaction between mailutils configuration
+  files and mail command files.
+
+In particular, mail variables that correspond to some mailutils
+configuration settings, now correctly reflect their value.
+
+* Bugfixes
+
+** Minor fix in handling of EHLO command in smtp client.
+** Improve docs.
+** Minor fix in mhn and related tests.
+** mail utility: use the "mailer" configuration capability.
 
 Version 3.17, 2024-01-06
 
