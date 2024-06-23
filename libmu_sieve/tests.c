@@ -70,10 +70,14 @@ retrieve_address (void *item, void *data, size_t idx, char **pval)
 	return MU_ERR_NOENT;
       rc = mu_address_create (&ap->addr, val);
       free (val);
-      if (rc)
+      switch (rc)
         {
-          if (rc == MU_ERR_EMPTY_ADDRESS)
-            rc = MU_ERR_NOENT;
+	case 0:
+	  break;
+	case MU_ERR_INVALID_EMAIL:
+	case MU_ERR_EMPTY_ADDRESS:
+	  return MU_ERR_NOENT;
+	default:
           return rc;
         }
     }
