@@ -161,6 +161,12 @@ sieve_pipe (mu_sieve_machine_t mach, int test)
   while (0);
 
   result = mu_stream_close (pstr);
+  if (rc == 0 && !test)
+    {
+      rc = result;
+      error_diag = _("error closing program stream");
+      error_arg = cmd;
+    }
 
   if (rc)
     {
