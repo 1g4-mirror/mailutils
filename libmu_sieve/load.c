@@ -77,10 +77,10 @@ load_module (mu_sieve_machine_t mach, const char *name)
 	{
 	  lt_dlclose (handle);
 	  handle = NULL;
+	  mu_sieve_error (mach, _("can't load %s: required symbol \"init\" not found"), name);
 	}
     }
-
-  if (!handle)
+  else
     {
       mu_sieve_error (mach, "%s: %s", name, lt_dlerror ());
       lt_dlexit ();
