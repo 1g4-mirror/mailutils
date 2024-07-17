@@ -221,8 +221,16 @@ retrieve_envelope (void *item, void *data, size_t idx, char **pval)
 	return rc;
 
       rc = mu_address_create (&ap->addr, buf);
-      if (rc)
-	return rc;
+      switch (rc)
+        {
+	case 0:
+	  break;
+	case MU_ERR_INVALID_EMAIL:
+	case MU_ERR_EMPTY_ADDRESS:
+	  return MU_ERR_NOENT;
+	default:
+          return rc;
+        }
     }
 
   rc = ap->aget (ap->addr, idx+1, pval);
