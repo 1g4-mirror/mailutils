@@ -126,6 +126,10 @@ mu_cidr_from_string (struct mu_cidr *pcidr, const char *str)
   else
     masklen_to_netmask (cidr.netmask, cidr.len, cidr.len * 8);
 
+  /* Mask out extra bits, to ensure correct first IP. */
+  for (len = cidr.len; len > 0 && cidr.netmask[len-1] != 0xff; len--)
+    cidr.address[len-1] &= cidr.netmask[len-1];
+
   memcpy (pcidr, &cidr, sizeof (*pcidr));
   return 0;
 }

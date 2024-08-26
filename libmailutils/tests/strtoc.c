@@ -279,6 +279,11 @@ struct testdata tests[] = {
 	.len = 4,
 	.address = { 127, 0, 0, 0 },
 	.netmask = { 255 } } } },
+  { mu_c_cidr,   "127.10.4.15/8",     0, { .v_cidr = {
+	.family = 2,
+	.len = 4,
+	.address = { 127, 0, 0, 0 },
+	.netmask = { 255 } } } },
 #ifdef MAILUTILS_IPV6  
   { mu_c_cidr,   "fe80::4a5b:39ff:fe09:97f0/64", 0,  { .v_cidr = {
 	.family = 10,
