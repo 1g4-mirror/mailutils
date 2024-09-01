@@ -217,6 +217,24 @@ _tcp_ioctl (mu_stream_t stream, int code, int opcode, void *ptr)
 	  return EINVAL;
 	}
       break;
+
+    case MU_IOCTL_TRANSPORT_BUFFER:
+      if (!ptr)
+	return EINVAL;
+      else
+	{
+	  struct mu_buffer_query *qp = ptr;
+	  switch (opcode)
+	    {
+	    case MU_IOCTL_OP_GET:
+	      return mu_stream_get_buffer (stream, qp);
+	    case MU_IOCTL_OP_SET:
+	      return mu_stream_set_buffer (stream, qp->buftype, qp->bufsize);
+	    default:
+	      return EINVAL;
+	    }
+	}
+      break;      
       
     default:
       return ENOSYS;

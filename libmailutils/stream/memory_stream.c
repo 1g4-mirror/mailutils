@@ -176,7 +176,7 @@ _memory_ioctl (struct _mu_stream *stream, int code, int opcode, void *ptr)
       else
 	{
 	  mu_transport_t *ptrans = ptr;
-	  switch (code)
+	  switch (opcode)
 	    {
 	    case MU_IOCTL_OP_GET:
 	      ptrans[0] = (mu_transport_t) mfs->ptr;
@@ -196,7 +196,7 @@ _memory_ioctl (struct _mu_stream *stream, int code, int opcode, void *ptr)
       else
 	{
 	  struct mu_buffer_query *qp = ptr;
-	  switch (code)
+	  switch (opcode)
 	    {
 	    case MU_IOCTL_OP_GET:
 	      return mu_stream_get_buffer (stream, qp);
