@@ -136,7 +136,7 @@ static struct id_value id_tab[] = {
   { "vendor", "GNU" },
   { "support-url", "http://www.gnu.org/software/mailutils" },
   { "address",
-    "51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA" },
+    "31 Milk Street, Boston, MA 02196 USA" },
 #if 0
   /* FIXME */
   { "date", NULL },

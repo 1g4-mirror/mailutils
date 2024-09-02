@@ -390,7 +390,7 @@ Vendor name (@samp{GNU}).
 The string @samp{http://www.gnu.org/software/mailutils}
 
 @item address
-The string @samp{51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA}.
+The string @samp{31 Milk Street, Boston, MA 02196 USA}.
 
 @item os
 OS name.
