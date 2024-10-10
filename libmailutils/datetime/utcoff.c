@@ -19,8 +19,8 @@
 #endif
 #include <time.h>
 
-#define SECS_PER_DAY 86400
-#define TMSEC(t) (((t)->tm_hour * 60 + (t)->tm_min) * 60 + (t)->tm_sec)
+#define TMSEC(t) \
+  ((t).tm_mday * 86400 + (t).tm_hour * 3600 + (t).tm_min * 60 + (t).tm_sec)
 
 /* Returns the offset of our timezone from UTC, in seconds. */
 int
@@ -29,10 +29,9 @@ mu_utc_offset (void)
   time_t t = time (NULL);
   struct tm ltm = *localtime (&t);
   struct tm gtm = *gmtime (&t);
-  int d = TMSEC (&ltm) - TMSEC (&gtm);
-  if (d < 0 && -d > SECS_PER_DAY/2)
-    d += SECS_PER_DAY;
-  else if (d > SECS_PER_DAY/2)
-    d -= SECS_PER_DAY;
-  return d;
+  if (gtm.tm_mday == 1 && ltm.tm_mday > 2)
+    ltm.tm_mday = 0;
+  else if (ltm.tm_mday == 1 && gtm.tm_mday > 2)
+    gtm.tm_mday = 0;
+  return TMSEC (ltm) - TMSEC (gtm);
 }
