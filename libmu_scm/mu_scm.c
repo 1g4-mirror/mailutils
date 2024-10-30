@@ -53,7 +53,7 @@ static struct format_record format_table[] = {
   { "pop",  &mu_pop_record },
   { "pops",  &mu_pops_record },
   { "imap", &mu_imap_record },
-  { "imaps", &mu_imap_record },
+  { "imaps", &mu_imaps_record },
   { "sendmail", &mu_sendmail_record },
   { "smtp", &mu_smtp_record },
   { NULL, NULL },
