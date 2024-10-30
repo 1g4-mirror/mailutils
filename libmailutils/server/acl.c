@@ -142,7 +142,7 @@ mu_acl_destroy (mu_acl_t *pacl)
     free (acl->envv[i]);
   free (acl->envv);
   free (acl);
-  *pacl = acl;
+  *pacl = NULL;
   return 0;
 }
 		   

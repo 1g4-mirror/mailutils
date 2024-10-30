@@ -316,10 +316,11 @@ mu_mailbox_destroy (mu_mailbox_t *pmbox)
       free (mbox->notify_user);
       free (mbox->notify_sa);
       
-      free (mbox);
-      *pmbox = NULL;
       mu_monitor_unlock (monitor);
       mu_monitor_destroy (&monitor, mbox);
+
+      free (mbox);
+      *pmbox = NULL;
     }
 }
 

@@ -29,9 +29,7 @@ apop_ok (void)
 
 #ifdef ENABLE_DBM
   {
-    size_t len;
     mu_dbm_file_t db;
-    struct mu_dbm_datum key, data;
 
     rc = mu_dbm_create (apop_database_name, &db, apop_database_safety);
     if (rc)

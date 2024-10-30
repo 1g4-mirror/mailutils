@@ -207,12 +207,14 @@ $(srcdir)/wordsplit-version.h: $(top_srcdir)/configure.ac
 	  else \
               wsversion="unknown"; \
 	  fi;\
-	  echo "#define WORDSPLIT_VERSION \"$wsversion\"";\
+	  echo "#define WORDSPLIT_VERSION \"$$wsversion\"";\
           echo '#include <mailutils/wordsplit.h>'; } \
          > $(srcdir)/wordsplit-version.h
 
 noinst_PROGRAMS += wsp
+wsp_SOURCES =
 nodist_wsp_SOURCES = wsp.c
 wsp.o: $(srcdir)/wordsplit-version.h
+AM_CPPFLAGS += -DHAVE_WORDSPLIT_VERSION_H
 VPATH += $(top_srcdir)/libmailutils/wordsplit
 

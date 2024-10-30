@@ -314,7 +314,6 @@ namespace_translate_name (char const *name,
 	}
 
       rc = mu_str_expand (&dir, res, assoc);
-      free (res);
       mu_assoc_destroy (&assoc);
       if (rc)
 	{
@@ -328,9 +327,12 @@ namespace_translate_name (char const *name,
 	      mu_error (_("cannot expand line `%s': %s"), res,
 			mu_strerror (rc));
 	    }
+	  free (res);
 	  imap4d_bye (ERR_NO_MEM);
 	}
-      
+      else
+	free (res);
+
       res = dir;
       trim_delim (res, '/');
     }

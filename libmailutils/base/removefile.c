@@ -161,16 +161,13 @@ check_parent_access (const char *path)
   else
     strcpy (name, ".");
   rc = access (name, R_OK|W_OK|X_OK);
-  free (name);
   if (rc)
-    {
-      mu_debug (MU_DEBCAT_STREAM, MU_DEBUG_ERROR,
-		(_("not enough privileges to remove files from %s"),
-		 name));
-      return EACCES;
-    }
+    mu_debug (MU_DEBCAT_STREAM, MU_DEBUG_ERROR,
+	      (_("not enough privileges to remove files from %s"),
+	       name));
+  free (name);
 
-  return 0;
+  return rc ? EACCES : 0;
 }
 
 static int

@@ -664,7 +664,7 @@ mh_find_file (const char *name, char **resolved_name)
   rc = errno;
   if (rc != ENOENT)
     mu_diag_output (MU_DIAG_WARNING,
-		    _("cannot access %s: %s"), s, mu_strerror (rc));
+		    _("cannot access %s: %s"), name, mu_strerror (rc));
 
   return rc;
 }

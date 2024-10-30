@@ -116,9 +116,7 @@ getpwnam_ip_virtual (const char *u)
   
   if (getsockname (0, (struct sockaddr *)&addr, &len) == 0)
     {
-      char *ip;
       char *user;
-      struct addrinfo *res;
       char hostbuf[NI_MAXHOST];
 
       if (getnameinfo((struct sockaddr *)&addr, len,

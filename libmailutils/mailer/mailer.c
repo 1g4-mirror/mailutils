@@ -190,10 +190,11 @@ mu_mailer_destroy (mu_mailer_t * pmailer)
       if (mailer->property)
 	mu_property_destroy (&mailer->property);
 
-      free (mailer);
-      *pmailer = NULL;
       mu_monitor_unlock (monitor);
       mu_monitor_destroy (&monitor, mailer);
+
+      free (mailer);
+      *pmailer = NULL;
     }
 }
 

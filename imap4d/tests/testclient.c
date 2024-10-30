@@ -86,7 +86,7 @@ listener_setup (char *scheme)
   int fd;
   int i;
   char serv[80];
-  char urlbuf[80];
+  char urlbuf[93];
   
   /* Find first free port */
   memset (&hints, 0, sizeof (hints));

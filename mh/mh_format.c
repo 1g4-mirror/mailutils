@@ -2331,7 +2331,7 @@ mh_fvm_destroy (mh_fvm_t *fvmp)
       mu_stream_unref (fvm->output);
       
       free (fvm);
-      *fvmp = fvm;
+      *fvmp = NULL;
     }
 }
 
