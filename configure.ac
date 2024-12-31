@@ -20,7 +20,8 @@ AC_INIT([GNU Mailutils], [3.17.90], [bug-mailutils@gnu.org], [mailutils],
         [http://mailutils.org])
 AC_CONFIG_SRCDIR([libmailutils/mailbox/mailbox.c])
 AC_CONFIG_AUX_DIR([build-aux])
-AM_INIT_AUTOMAKE([gnits 1.16.2 dist-bzip2 dist-xz std-options silent-rules])
+AM_INIT_AUTOMAKE([gnu readme-alpha check-news 1.16.2
+                  dist-bzip2 dist-xz silent-rules])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_MACRO_DIR([m4])
 
@@ -76,7 +77,7 @@ AC_PROG_LN_S
 MU_PROG_BISON
 MU_PROG_FLEX
 
-LT_PREREQ([2.4.6])
+LT_PREREQ([2.5.4])
 LT_INIT
 
 ## Predefine several variables used to display configuration status
