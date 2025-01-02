@@ -2,7 +2,7 @@
 @center Version 1.2, November 2002
 
 @display
-Copyright @copyright{} 2000--2024 Free Software Foundation, Inc.
+Copyright @copyright{} 2000--2025 Free Software Foundation, Inc.
 31 Milk Street, Boston, MA  02196, USA
 
 Everyone is permitted to copy and distribute verbatim copies
