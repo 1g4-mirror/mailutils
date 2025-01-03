@@ -18,10 +18,6 @@ use strict;
 my $top_html_dir="";
 my $graphics_dir="$top_html_dir/graphics";
     
-# Show TOC in place of the @contents directive.
-set_from_init_file('INLINE_CONTENTS', 1);
-# Do not show Texinfo menus.
-set_from_init_file('SHOW_MENU', 0);
 # Inhibit output of CSS lines in page headers.
 set_from_init_file('CSS_LINES', '');
 
@@ -67,7 +63,7 @@ $pre_body_close
 ";
 }
 
-texinfo_register_formatting_function('end_file', \&gray_end_file);
+texinfo_register_formatting_function('format_end_file', \&gray_end_file);
 
 set_from_init_file('PRE_BODY_CLOSE',
 		   'Verbatim copying and distribution of this entire article is permitted in any medium, provided this notice is preserved.');
@@ -125,23 +121,33 @@ sub gray_split_status()
     }
 }
 
+sub button($) 
+{
+    my $result = shift;
+    if ($Texinfo::Convert::HTML::VERSION < 6.8) {
+	return $result
+    } else {
+	return ($result,0);
+    }
+}
+
 sub gray_document_title($$)
 {
     my $self = shift;
     my $direction = shift;
     my $status = gray_split_status();
 
-    return q{<span class="title">} . $self->{title_string} . '</span>' .$status . q{<span class="title">:</span>};
+    return button(q{<span class="title">} . $self->{title_string} . '</span>' .$status . q{<span class="title">:</span>});
 }
 
 sub gray_sec_ref($$)
 {
-    return q{<span class="navtext">Section:</span>};
+    return button(q{<span class="navtext">Section:</span>});
 }
 
 sub gray_chap_ref($$)
 {
-    return q{<span class="navtext">Chapter:</span>};
+    return button(q{<span class="navtext">Chapter:</span>});
 }
 
 
