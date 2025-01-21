@@ -27,7 +27,7 @@ AM_CPPFLAGS = \
 
 noinst_PROGRAMS = \
  mbop
-LDADD = -L$(top_builddir)/libmailutils/tests -lmu_tesh $(MU_LIB_DOTMAIL) $(MU_LIB_MAILUTILS)
+LDADD = $(top_builddir)/libmailutils/tests/libmu_tesh.la $(MU_LIB_DOTMAIL) $(MU_LIB_MAILUTILS)
 
 ## ------------ ##
 ## Test suite.  ##
