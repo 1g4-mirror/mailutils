@@ -91,7 +91,7 @@ static message_selector_t find_type_selector (int type);
 %parse-param { struct msgset_parser *parser } { struct msgset_lexer *lexer }
 %lex-param { struct msgset_lexer *lexer }
 
-%expect 6
+%expect 3
 
 %union {
   char *string;
@@ -100,6 +100,7 @@ static message_selector_t find_type_selector (int type);
   msgset_t *mset;
 }
 
+%token DELIM
 %token <type> TYPE
 %token <string> IDENT REGEXP HEADER BODY
 %token <number> NUMBER
@@ -112,46 +113,32 @@ input    : /* empty */
            {
 	     parser->result = msgset_make_1 (get_cursor ());
 	   }
-         | '.'
-           {
-	     parser->result = msgset_make_1 (get_cursor ());
-	   }
          | msgset
            {
 	     parser->result = $1;
-	   }
-         | '^'
-           {
-	     parser->result = msgset_select (select_deleted, lexer, 0, 1);
-	   }
-         | '$'
-           {
-	     parser->result = msgset_select (select_deleted, lexer, 1, 1);
 	   }
          | '*'
            {
 	     parser->result = msgset_select (select_deleted, lexer, 0, total);
 	   }
-         | '-'
-           {
-	     parser->result = msgset_select (select_deleted, lexer, 1, 1);
-	   }
-         | '+'
-           {
-	     parser->result = msgset_select (select_deleted, lexer, 0, 1);
-	   }
          ;
 
 msgset   : msgexpr
-         | msgset ',' msgexpr
+         | msgset delim msgexpr
            {
 	     $$ = msgset_append ($1, $3);
 	   }
-         | msgset msgexpr
-           {
-	     $$ = msgset_append ($1, $2);
-	   }
          ;
+
+delim    : DELIM
+         | ','
+         | delim DELIM
+         | delim ','
+         ;
+
+opt_delim: /* empty */
+         | delim
+	 ;
 
 msgexpr  : msgspec
            {
@@ -159,13 +146,13 @@ msgexpr  : msgspec
 	     if (check_set (&$$, parser->flags))
 	       YYABORT;
 	   }
-         | '{' msgset '}'
+         | '{' opt_delim msgset opt_delim '}'
            {
-	     $$ = $2;
+	     $$ = $3;
 	   }
-         | '!' msgexpr
+         | '!' opt_delim msgexpr
            {
-	     $$ = msgset_negate ($2);
+	     $$ = msgset_negate ($3);
 	   }
          ;
 
@@ -174,6 +161,10 @@ msgspec  : msg
            {
 	     $$ = msgset_concat ($1, $3);
 	   }
+         | '.' rangeset
+	   {
+	     $$ = msgset_concat (msgset_make_1 (get_cursor ()), $2);
+	   }
          | msg obracket rangeset ']'
            {
 	     $$ = msgset_concat ($1, $3);
@@ -181,7 +172,19 @@ msgspec  : msg
          | range
          ;
 
-msg      : header REGEXP /* /.../ */
+msg      : '.'
+           {
+	     $$ = msgset_make_1 (get_cursor ());
+	   }
+         | first
+           {
+	     $$ = msgset_select (select_deleted, lexer, 0, 1);
+	   }
+         | last
+           {
+	     $$ = msgset_select (select_deleted, lexer, 1, 1);
+	   }
+         | header REGEXP /* /.../ */
            {
 	     struct header_data hd;
 	     hd.header = $1;
@@ -231,6 +234,14 @@ msg      : header REGEXP /* /.../ */
 	   }
          ;
 
+first    : '^'
+         | '+'
+         ;
+
+last     : '$'
+         | '-'
+         ;
+
 header   : /* empty */
            {
 	     $$ = NULL;
@@ -245,10 +256,6 @@ rangeset : range
          | rangeset ',' range
            {
 	     $$ = msgset_append ($1, $3);
-	   }
-         | rangeset range
-           {
-	     $$ = msgset_append ($1, $2);
 	   }
          ;
 
@@ -352,7 +359,9 @@ yylex (struct msgset_lexer *lexer)
     {
       lexer->cur_ind++;
       lexer->cur_p = NULL;
-      return yylex (lexer);
+      if (lexer->cur_ind == lexer->xargc)
+	return 0;
+      return DELIM;
     }
 
   if (mu_isdigit (*lexer->cur_p))
