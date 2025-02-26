@@ -78,7 +78,7 @@ _c_escape_encoder (void *xd MU_ARG_UNUSED,
 	    {
 	      if (i == 0)
 		{
-		  iobuf->osize = 2;
+		  iobuf->osize += 2;
 		  return mu_filter_moreoutput;
 		}
 	      break;

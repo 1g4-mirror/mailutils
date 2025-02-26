@@ -85,7 +85,7 @@ _from_decoder (void *xd,
 		{
 		  if (i == 0)
 		    {
-		      iobuf->isize = GT_FROM_MARK_LEN - len;
+		      iobuf->isize += GT_FROM_MARK_LEN - len;
 		      return mu_filter_moreinput;
 		    }
 		  break;
@@ -216,7 +216,7 @@ _from_encoder (void *xd,
 		{
 		  if (i == 0)
 		    {
-		      iobuf->isize = FROM_MARK_LEN;
+		      iobuf->isize += FROM_MARK_LEN;
 		      return mu_filter_moreinput;
 		    }
 		  break;
@@ -234,7 +234,7 @@ _from_encoder (void *xd,
 		{
 		  if (i == 0)
 		    {
-		      iobuf->osize = GT_FROM_MARK_LEN;
+		      iobuf->osize += GT_FROM_MARK_LEN;
 		      return mu_filter_moreoutput;
 		    }
 		  break;

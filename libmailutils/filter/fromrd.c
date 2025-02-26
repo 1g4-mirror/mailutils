@@ -138,7 +138,7 @@ _fromrd_decoder (void *xd,
 	  len = osize - j;
 	  if (len < reqlen)
 	    {
-	      iobuf->osize = reqlen;
+	      iobuf->osize += reqlen;
 	      return mu_filter_moreoutput;
 	    }
 	  for (k = 0; k < xcode->count; k++, j++)
@@ -258,7 +258,7 @@ _fromrd_encoder (void *xd,
 	  len = osize - j;
 	  if (len < reqlen)
 	    {
-	      iobuf->osize = reqlen;
+	      iobuf->osize += reqlen;
 	      return mu_filter_moreoutput;
 	    }
 	  for (k = 0; k < xcode->count; k++, j++)
