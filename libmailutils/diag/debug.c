@@ -511,7 +511,7 @@ mu_debug_format_spec (mu_stream_t str, const char *names, int flags)
 	{
 	  if (delim)
 	    {
-	      rc = mu_stream_printf (str, delim);
+	      rc = mu_stream_printf (str, "%s", delim);
 	      if (rc)
 		break;
 	    }
@@ -564,7 +564,7 @@ mu_debug_format_spec (mu_stream_t str, const char *names, int flags)
 	{
 	  if (delim)
 	    {
-	      rc = mu_stream_printf (str, delim);
+	      rc = mu_stream_printf (str, "%s", delim);
 	      if (rc)
 		break;
 	    }
