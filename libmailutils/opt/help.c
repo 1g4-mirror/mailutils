@@ -60,7 +60,7 @@ static struct usage_var
   { "dup-args",      &dup_args,      usage_var_bool },
   { "dup-args-note", &dup_args_note, usage_var_bool },
   { "long-opt-col",  &long_opt_col,  usage_var_column },
-  { "doc_opt_col",   NULL,           usage_var_column },
+  { "doc-opt-col",   NULL,           usage_var_column },
   { NULL }
 };
 

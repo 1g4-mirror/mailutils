@@ -1,7 +1,17 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-01-03
+GNU mailutils NEWS -- history of user-visible changes. 2025-03-22
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
+
+Version 3.19, 2025-03-22
+
+* mail: part specifier accepted after any message designator
+
+* filters: revise buffer requirements when requesting more input/output
+
+* libproto tests: link using the libtool archives
+
+* Fix testsuite (mda & mail) to work with arbitrary default mailbox type
 
 Version 3.18, 2025-01-03
 
