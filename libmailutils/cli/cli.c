@@ -54,7 +54,7 @@ const char mu_version_copyright[] =
      symbol suitable for this locale, and %d is the copyright
      year.  */
   "Copyright %s 2007-%d Free Software Foundation, inc.";
-int mu_copyright_year = 2024;
+int mu_copyright_year = 2025;
 
 void
 mu_version_print (mu_stream_t stream)
