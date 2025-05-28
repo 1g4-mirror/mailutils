@@ -146,7 +146,9 @@ alias_expand (const char *name)
 {
   mu_list_t al;
   mu_list_t list;
-  
+
+  if (!name)
+    return NULL;
   if (mailvar_is_true (mailvar_name_recursivealiases))
     {
       char *s;
