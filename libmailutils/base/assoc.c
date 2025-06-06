@@ -965,7 +965,7 @@ mu_assoc_shift (mu_assoc_t asc, char **ret_name, void *ret_val)
 
   if (asc->head)
     {
-      if (*ret_name)
+      if (ret_name)
 	{
 	  char *p = strdup (asc->head->name);
 	  if (!p)
