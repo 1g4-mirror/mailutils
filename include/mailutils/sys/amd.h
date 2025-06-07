@@ -81,8 +81,9 @@ struct _amd_message
 					 to end message headers, instead of
 					 the '\n' */
 
-#define MU_AMD_F_INIT_SCAN    0x01  /* Done initial scanning */
-#define MU_AMD_F_PROP         0x02  /* prop file existed */
+#define MU_AMD_F_INIT_SCAN    0x01  /* Done initial scanning. */
+#define MU_AMD_F_PROP         0x02  /* prop file existed. */
+#define MU_AMD_F_SCANNING     0x04  /* Scanning in progress. */
 
 struct _amd_data
 {
@@ -143,6 +144,7 @@ int amd_msg_lookup (struct _amd_data *amd, struct _amd_message *msg,
 		    size_t *pret);
 int amd_remove_dir (const char *name);
 int amd_reset_uidvalidity (struct _amd_data *amd);
+int amd_update_uidvalidity (struct _amd_data *amd, unsigned long uidvalidity);
 int amd_update_uidnext (struct _amd_data *amd, size_t *newval);
 int amd_alloc_uid (struct _amd_data *amd, size_t *newval);
 

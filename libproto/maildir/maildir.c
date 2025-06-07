@@ -67,11 +67,29 @@
 #include <mailutils/sys/amd.h>
 #include <mailutils/io.h>
 #include <mailutils/cstr.h>
+#include <mailutils/cctype.h>
 #include <maildir.h>
 
 #ifndef PATH_MAX 
 # define PATH_MAX _POSIX_PATH_MAX
 #endif
+
+/*
+ * Maildir compatibility mode.
+ *
+ * The terms "modern" and "old-fashionable" delivery identifiers are
+ * defined in http://cr.yp.to/proto/maildir.html.
+ */
+enum
+  {
+    MAILDIR_COMPAT_DETECT, /* Not set explicitly: use heuristics to detect. */
+    MAILDIR_COMPAT_NONE,   /* Plain maildir with modern delivery
+			      identifiers. */
+    MAILDIR_COMPAT_ISYNC   /* Maildir with old-fashioned delivery identifiers
+			      compatible with isync (mbsync) */
+  };
+
+#define ISYNC_UIDVALIDITY_FILE ".uidvalidity"
 
 /* The maildir mailbox */
 struct _maildir_data
@@ -82,11 +100,18 @@ struct _maildir_data
   int needs_attribute_fixup; /* The mailbox is created by mailutils 3.10
 				or earlier and needs the attribute fixup
 				(see "Maildir attribute fixup"" below) */
-  int needs_uid_fixup;       /* Messages in the mailbox need to be assigned
-				new UIDS.  Consequently, the uidvalidity
+  int update_uidvalidity;    /* Some messages have been assigned new UIDS.
+				Consequently, the uidvalidity
 				value must be updated too. */
+  int compat;                /* Compatibility mode (see constants above). */
+  /* These two fields are kept during mailbox scanning. */
   size_t next_uid;           /* Predicted next UID. */
+  size_t cur_uid;
 };
+
+#define HAS_USEC 0x01
+#define HAS_PID  0x02
+#define HAS_NDLV 0x04
 
 struct _maildir_message
 {
@@ -95,6 +120,11 @@ struct _maildir_message
   char *file_name;  /* File name */
   size_t uniq_len;  /* Length of the unique file name prefix. */
   size_t uid;
+  /* Parsed out delivery information: */
+  struct timeval tv;     /* Time of delivery */
+  unsigned long pid;     /* PID of the process. */
+  unsigned long ndlv;    /* Number of deliveries made by this PID. */
+  int flags;             /* Flags indicating presense of these values. */
 };
 
 static char *subdir_name[] = { "cur", "new", "tmp" };
@@ -124,6 +154,7 @@ static inline void
 reset_uid (struct _maildir_data *md)
 {
   md->next_uid = 1;
+  md->cur_uid = 0;
 }
   
 static inline size_t
@@ -241,6 +272,9 @@ info_to_flags (char const *buf)
  * Mailutils implementation defines the following attributes:
  *
  *  u  -  UID of the message.
+ *  a  -  Additional message attributes: O, for MU_ATTRIBUTE_SEEN and F, for
+ *        MU_ATTRIBUTE_FLAGGED.  More attributes can be implemented in
+ *        future versions.
  *
  */
 
@@ -303,19 +337,32 @@ attrib_free (struct attrib *alist)
     }
 }
 
+static struct attrib *
+attrib_locate (struct attrib *alist, int ci, char const *name)
+{
+  int (*cmp)(const char *, const char *) = ci ? mu_c_strcasecmp : strcmp;
+  
+  for (; alist && cmp (alist->name, name); alist = alist->next)
+    ;
+  return alist;
+}
+
 /* If the attribute name is present in the list alist, return its value.
    Otherwise, return NULL. */
-static char const *
+static inline char const *
 attrib_lookup (struct attrib *alist, char const *name)
 {
-  while (alist)
-    {
-      if (strcmp (alist->name, name) == 0)
-	return alist->value;
-      alist = alist->next;
-    }
-  return NULL;
+  struct attrib *ap = attrib_locate (alist, 0, name);
+  return ap ? ap->value : NULL;
 }
+
+static inline char const *
+attrib_lookup_ci (struct attrib *alist, char const *name)
+{
+  struct attrib *ap = attrib_locate (alist, 1, name);
+  return ap ? ap->value : NULL;
+}
+
 
 /* Auxiliary function.  Returns 1 if the string STR of length LEN is
    encountered in the NULL-terminated string list STRLIST, and 0 otherwise.
@@ -401,7 +448,8 @@ alpha (int input)
      flags     - Parsed out flags.  Can be NULL.
      attrs     - Linked list of extracted attributes.  
 
-   If attrs is NULL, no attributes are returned and attrnames is not referenced.
+   If attrs is NULL, no attributes are returned and attrnames is not
+   referenced.
      
    Returns length of the unique name prefix, or (size_t)-1 if memory
    allocation fails.
@@ -489,6 +537,79 @@ maildir_message_name_parse (char const *name, char **attrnames,
     *attrs = athead;
   return endp - name;
 }
+
+static void
+parse_delivery_id (struct _maildir_message *msg)
+{
+  size_t n;
+  char *p = memchr (msg->file_name, '.', msg->uniq_len);
+  unsigned long val;
+  char *q;
+
+  errno = 0;
+  val = strtoul (msg->file_name, &q, 10);
+  if (errno || !(q - p < msg->uniq_len && *q == '.'))
+    return;
+
+  msg->tv.tv_sec = val;
+
+  p = q + 1;
+  n = msg->uniq_len - (p - msg->file_name);
+
+  if (mu_isdigit (p[0]))
+    {
+      /* Old-fashioned delivery identifier */
+      switch (sscanf (p, "%lu_%lu", &msg->pid, &msg->ndlv))
+	{
+	case 2:
+	  msg->flags |= HAS_PID | HAS_NDLV;
+	  break;
+
+	case 1:
+	  msg->flags |= HAS_PID;
+	}
+      return;
+    }
+  else
+    {
+      /* Modern delivery identifiers */
+      while ((q = mu_str_skip_cset_comp (p, ".MPQ")) != NULL &&
+	     q - p < n &&
+	     *q != '.')
+	{
+	  int c = *q;
+
+	  n -= q - p;
+
+	  q++;
+	  n--;
+
+	  errno = 0;
+	  val = strtoul (q, &p, 10);
+	  if (errno == 0)
+	    {
+	      switch (c)
+		{
+		case 'M':
+		  msg->tv.tv_usec = val;
+		  msg->flags |= HAS_USEC;
+		  break;
+
+		case 'P':
+		  msg->pid = val;
+		  msg->flags |= HAS_PID;
+		  break;
+
+		case 'Q':
+		  msg->ndlv = val;
+		  msg->flags |= HAS_NDLV;
+		  break;
+		}
+	    }
+	  n -= p - q;
+	}
+    }
+}
 
 static int
 maildir_open (struct _maildir_data *md)
@@ -506,6 +627,41 @@ maildir_open (struct _maildir_data *md)
 	}
       else
 	md->folder_fd = fd;
+    }
+
+  if (md->compat == MAILDIR_COMPAT_DETECT)
+    {
+      int fd;
+
+      fd = openat (md->folder_fd, ISYNC_UIDVALIDITY_FILE, O_RDONLY);
+      if (fd != -1)
+	{
+	  FILE *fp;
+	  unsigned uidvalidity, nuid;
+
+	  if ((fp = fdopen (fd, "r")) != NULL)
+	    {
+	      if (fscanf (fp, "%u\n%u", &uidvalidity, &nuid) == 2)
+		{
+		  amd_update_uidvalidity (&md->amd, uidvalidity);
+		  md->next_uid = nuid + 1;
+		  amd_update_uidnext (&md->amd, &md->next_uid);
+		  md->compat = MAILDIR_COMPAT_ISYNC;
+		}
+	      fclose (fp);
+	    }
+	  else
+	    mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
+		      ("fdopen(%s/%s): %s",
+		       md->amd.name, ISYNC_UIDVALIDITY_FILE,
+		       mu_strerror (errno)));
+
+	}
+      else if (errno != ENOENT)
+	mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
+		  ("can't open %s/%s: %s",
+		   md->amd.name, ISYNC_UIDVALIDITY_FILE,
+		   mu_strerror (errno)));
     }
   return 0;
 }
@@ -590,7 +746,7 @@ maildir_message_alloc (struct _maildir_data *md, int subdir, char const *name,
 {
   struct _maildir_message *msg;
   size_t n;
-  static char *attrnames[] = { "a", "u", NULL };
+  static char *attrnames[] = { "a", "u", "U", NULL };
   struct attrib *attrs;
   char const *p;
   
@@ -615,6 +771,7 @@ maildir_message_alloc (struct _maildir_data *md, int subdir, char const *name,
       return ENOMEM;
     }
   msg->uniq_len = n;
+  parse_delivery_id (msg);
   
   if ((p = attrib_lookup (attrs, "a")) != NULL)
     {
@@ -622,11 +779,43 @@ maildir_message_alloc (struct _maildir_data *md, int subdir, char const *name,
 	 in its second argument. */
       mu_attribute_string_to_flags (p, &msg->amd_message.attr_flags);
     }
-  
-  if ((p = attrib_lookup (attrs, "u")) != NULL)
+
+  switch (md->compat)
+    {
+    case MAILDIR_COMPAT_DETECT:
+      if ((p = attrib_lookup (attrs, "U")) != NULL)
+	{
+	  char *endp;
+	  errno = 0;
+	  if ((strtoul (p, &endp, 10) == ULONG_MAX && errno == ERANGE)
+	      || *endp)
+	    {
+	      md->compat = MAILDIR_COMPAT_NONE;
+	    }
+	  else
+	    {
+	      md->compat = MAILDIR_COMPAT_ISYNC;
+	      break;
+	    }
+	}
+      /* FALLTHROUGH */
+
+    case MAILDIR_COMPAT_NONE:
+      p = attrib_lookup (attrs, "u");
+      break;
+
+    case MAILDIR_COMPAT_ISYNC:
+      p = attrib_lookup (attrs, "U");
+      break;
+    }
+
+  if (p != NULL)
     {
       char *endp;
-      unsigned long n = strtoul (p, &endp, 10);
+      unsigned long n;
+
+      errno = 0;
+      n = strtoul (p, &endp, 10);
       if ((n == ULONG_MAX && errno == ERANGE) || *endp)
 	/* The uid remains set to 0 and will be fixed up later */;
       else
@@ -682,7 +871,7 @@ maildir_tmp_flush (struct _maildir_data *md)
 }
 
 static int
-maildir_subdir_scan (struct _maildir_data *md, int subdir)
+maildir_subdir_scan (struct _maildir_data *md, int subdir, int initial)
 {
   int rc;
   int fd;
@@ -725,10 +914,12 @@ maildir_subdir_scan (struct _maildir_data *md, int subdir)
 	}
 
       rc = maildir_message_alloc (md, subdir, entry->d_name, &msg);
+      if (rc)
+	continue;
 
-      if (!amd_msg_lookup (&md->amd, (struct _amd_message *) msg, &index))
+      if (!initial &&
+	  !amd_msg_lookup (&md->amd, (struct _amd_message *) msg, &index))
 	{
-	  /* should not happen */
 	  maildir_message_free ((struct _amd_message *) msg);
 	  continue;
 	}
@@ -834,10 +1025,9 @@ needs_fixup (struct _amd_data *amd)
 }
 
 static void
-maildir_message_fixup (struct _maildir_data *md, struct _maildir_message *msg)
+maildir_message_fixup (struct _maildir_data *md, struct _maildir_message *msg,
+		       int update)
 {
-  int update = 0;
-  
   if (md->needs_attribute_fixup)
     {
       int flags = msg->amd_message.attr_flags;
@@ -861,16 +1051,15 @@ maildir_message_fixup (struct _maildir_data *md, struct _maildir_message *msg)
 	}
     }
 
-  if (msg->uid == 0 || msg->uid < next_uid (md))
-    md->needs_uid_fixup = 1;
-
-  if (md->needs_uid_fixup)
+  if (msg->uid == 0 || msg->uid <= md->cur_uid)
     {
       msg->uid = alloc_uid (md);
       update = 1;
+      md->update_uidvalidity = 1;
     }
   else
     update_uid (md, msg->uid);
+  md->cur_uid = msg->uid;
 
   if (update && (md->amd.mailbox->flags & MU_STREAM_WRITE))
     {  
@@ -886,13 +1075,13 @@ maildir_scan_unlocked (mu_mailbox_t mailbox, size_t *pcount, int do_notify)
   char const *s;
   struct stat st;
   size_t i;
-  int has_new = 0;
+  int initial = !(md->amd.flags & MU_AMD_F_INIT_SCAN);
   
   rc = maildir_open (md);
   if (rc)
     return rc;
   md->needs_attribute_fixup = needs_fixup (&md->amd);
-  md->needs_uid_fixup = 0;
+  md->update_uidvalidity = 0;
   reset_uid (md);
   
   /* Flush tmp/ */
@@ -901,12 +1090,12 @@ maildir_scan_unlocked (mu_mailbox_t mailbox, size_t *pcount, int do_notify)
     goto err;
 
   /* Scan cur/ */
-  rc = maildir_subdir_scan (md, SUB_CUR);
+  rc = maildir_subdir_scan (md, SUB_CUR, initial);
   if (rc)
     goto err;
 
   /* Scan new/ */
-  rc = maildir_subdir_scan (md, SUB_NEW);
+  rc = maildir_subdir_scan (md, SUB_NEW, initial);
   if (rc)
     goto err;
   
@@ -918,25 +1107,18 @@ maildir_scan_unlocked (mu_mailbox_t mailbox, size_t *pcount, int do_notify)
     {
       struct _maildir_message *msg = (struct _maildir_message *)
 	_amd_get_message (&md->amd, i);
-
-      if (msg->subdir == SUB_NEW && !has_new)
-	{
-	  /* Update predicted next UID for allocation */
- 	  amd_update_uidnext (&md->amd, &md->next_uid);
-  	}
+      int force_chattr = 0;
       
-      if (msg->subdir == SUB_NEW && (md->amd.mailbox->flags & MU_STREAM_WRITE))
+      if (msg->subdir == SUB_NEW)
 	{
-	  msg->uid = alloc_uid (md);
-	  if (md->amd.chattr_msg (&msg->amd_message, 0) == 0)
-	    has_new = 1;
+	  if (msg->uid == 0)
+	    {
+	      amd_update_uidnext (&md->amd, &md->next_uid);
+	      msg->uid = alloc_uid (md);
+	    }
+	  force_chattr = 1;
 	}
-      else
-	{
-	  if (has_new) /* should not happen */
-	    md->needs_uid_fixup = 1;
-	  maildir_message_fixup (md, msg);
-	}
+      maildir_message_fixup (md, msg, force_chattr);
       if (do_notify)
 	DISPATCH_ADD_MSG (mailbox, &md->amd, i);
     }
@@ -945,8 +1127,11 @@ maildir_scan_unlocked (mu_mailbox_t mailbox, size_t *pcount, int do_notify)
   amd_update_uidnext (&md->amd, &md->next_uid);
   
   /* Reset uidvalidity if any of the UIDs changed */
-  if (md->needs_uid_fixup)
-    amd_reset_uidvalidity (&md->amd);
+  if (md->update_uidvalidity)
+    {
+      amd_reset_uidvalidity (&md->amd);
+      md->update_uidvalidity = 0;
+    }
   
   /* Update version marker in the property file */
   if ((md->amd.mailbox->flags & MU_STREAM_WRITE) &&
@@ -1171,20 +1356,29 @@ string_buffer_format_mu_flags (struct string_buffer *buf, int flags)
   return rc;
 }
 
+static inline struct _maildir_data *
+message_maildir (struct _maildir_message *msg)
+{
+  return (struct _maildir_data *)msg->amd_message.amd;
+}
+
 static int
 string_buffer_format_message_name (struct string_buffer *buf,
 				   struct _maildir_message *msg,
 				   int flags)
 {
-  int rc;
-  
-  if ((rc = string_buffer_append (buf, msg->file_name, msg->uniq_len)) == 0 &&
-      (rc = string_buffer_format_mu_flags (buf, flags)) == 0 &&
-      (rc = string_buffer_append (buf, ",u=", 3)) == 0 &&
-      (rc = string_buffer_format_long (buf, msg->uid, 10)) == 0 &&
-      (rc = string_buffer_format_flags (buf, flags)) == 0)
-    ;
-  return rc;
+  static char *uidattr[] = { "u", "U" };
+  struct _maildir_data *md = message_maildir (msg);
+
+  return string_buffer_append (buf, msg->file_name, msg->uniq_len) ||
+	  string_buffer_format_mu_flags (buf, flags) ||
+	  string_buffer_append (buf, ",", 1) ||
+	  string_buffer_append (buf,
+				uidattr[md->compat == MAILDIR_COMPAT_ISYNC],
+				1) ||
+	  string_buffer_append (buf, "=", 1) ||
+	  string_buffer_format_long (buf, msg->uid, 10) ||
+	  string_buffer_format_flags (buf, flags);
 }
 
 static int
@@ -1337,24 +1531,20 @@ maildir_new_message_name (struct _amd_message *amsg, int flags, int expunge,
   else
     {
       struct string_buffer sb = STRING_BUFFER_INITIALIZER;
-      if ((rc = string_buffer_appendz (&sb, amsg->amd->name)) == 0 &&
-	  (rc = string_buffer_append (&sb, "/", 1)) == 0 &&
-	  (rc = string_buffer_appendz (&sb, subdir_name[msg->subdir])) == 0 &&
-	  (rc = string_buffer_append (&sb, "/", 1)) == 0)
+      if ((rc = string_buffer_appendz (&sb, amsg->amd->name) ||
+	         string_buffer_append (&sb, "/", 1) ||
+	         string_buffer_appendz (&sb, subdir_name[msg->subdir]) ||
+	         string_buffer_append (&sb, "/", 1)) == 0)
 	{
-	  if (msg->subdir == SUB_CUR)
-	    rc = string_buffer_format_message_name (&sb, msg, flags);
-	  else
+	  if (msg->subdir == SUB_TMP)
 	    rc = string_buffer_appendz (&sb, msg->file_name);
-
+	  else
+	    rc = string_buffer_format_message_name (&sb, msg, flags);
 	  if (rc == 0)
 	    rc = string_buffer_append (&sb, "", 1);
 	}
-
       if (rc == 0)
-	{
-	  *pname = sb.base;
-	}
+	*pname = sb.base;
       else
 	string_buffer_free (&sb);
     }
@@ -1398,36 +1588,36 @@ maildir_msg_finish_delivery (struct _amd_data *amd, struct _amd_message *amm,
   int src_fd = -1, dst_fd = -1;
   struct string_buffer sb = STRING_BUFFER_INITIALIZER;
   char const *newname;
-  
+
   if ((atr || mu_message_get_attribute (orig_msg, &atr) == 0)
       && mu_attribute_get_flags (atr, &flags) == 0
       && flags)
     {
       msg->subdir = SUB_CUR;
-      rc = string_buffer_format_message_name (&sb, msg, flags);
-      if (rc == 0)
-	rc = string_buffer_append (&sb, "", 1);
-      if (rc)
-	{
-	  string_buffer_free (&sb);
-	  return rc;
-	}
-      newname = sb.base;
     }
   else
     {
       msg->subdir = SUB_NEW;
-      newname = msg->file_name;
     }
+
+  rc = string_buffer_format_message_name (&sb, msg, flags);
+  if (rc == 0)
+    rc = string_buffer_append (&sb, "", 1);
+  if (rc)
+    {
+      string_buffer_free (&sb);
+      return rc;
+    }
+  newname = sb.base;
 
   rc = maildir_open (md);
   if (rc)
     goto err;
-    
+
   rc = maildir_subdir_open (md, SUB_TMP, NULL, &src_fd);
   if (rc)
     goto err;
-  
+
   rc = maildir_subdir_open (md, msg->subdir, NULL, &dst_fd);
   if (rc)
     goto err;
@@ -1449,7 +1639,7 @@ maildir_msg_finish_delivery (struct _amd_data *amd, struct _amd_message *amm,
 		     amd->name, subdir_name[SUB_TMP], msg->file_name,
 		     mu_strerror (errno)));
 	}
-      
+
       if (strcmp (msg->file_name, newname))
 	{
 	  char *p = strdup (newname);
@@ -1462,15 +1652,16 @@ maildir_msg_finish_delivery (struct _amd_data *amd, struct _amd_message *amm,
 	      /* uniq_len remains the same */
 	    }
 	}
+      amd_update_uidnext (&md->amd, &md->next_uid);
     }
   else
     {
       rc = errno;
-      
+
       mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
 		("renaming %s/%s to %s/%s in %s failed: %s",
 		 subdir_name[SUB_TMP], msg->file_name,
-		 subdir_name[msg->subdir], newname, 
+		 subdir_name[msg->subdir], newname,
 		 amd->name, mu_strerror (rc)));
     }
 
@@ -1479,7 +1670,7 @@ maildir_msg_finish_delivery (struct _amd_data *amd, struct _amd_message *amm,
   close (src_fd);
   close (dst_fd);
   maildir_close (md);
-  
+
   return rc;
 }
     
@@ -1547,68 +1738,49 @@ maildir_qfetch (struct _amd_data *amd, mu_message_qid_t qid)
  * Compare two maildir messages A and B.  The purpose is to determine
  * which one was delivered prior to another.
  *
- * Compare seconds, microseconds and number of deliveries, in that
- * order.  If all match (shouldn't happen), resort to lexicographical
- * comparison.
+ * Compare seconds, microseconds and number of deliveries (if both messages
+ * were delivered by the same process), in that order.  If all match,
+ * compare UIDs (if set).  Otherwise, resort to lexicographical comparison. (FIXME)
  *
- * FIXME: Use uid, if it is present in both message names?
  */
 static int
 maildir_message_cmp (struct _amd_message *a, struct _amd_message *b)
 {
-  char *name_a = ((struct _maildir_message *) a)->file_name;
-  char *name_b = ((struct _maildir_message *) b)->file_name;
-  char *pa, *pb;
-  unsigned long la, lb;
-  int d;
-  
-  la = strtoul (name_a, &name_a, 10);
-  lb = strtoul (name_b, &name_b, 10);
+  struct _maildir_message *ma = (struct _maildir_message *) a;
+  struct _maildir_message *mb = (struct _maildir_message *) b;
 
-  if (la > lb)
+  if (ma->tv.tv_sec > mb->tv.tv_sec)
     return 1;
-  if (la < lb)
+  if (ma->tv.tv_sec < mb->tv.tv_sec)
     return -1;
 
-  if ((d = (*name_a - *name_b)) != 0)
-    return d;
-  
-  name_a++;
-  name_b++;
-
-  if ((pa = strchr (name_a, 'M')) != 0 && (pb = strchr (name_b, 'M')) != 0)
+  if ((ma->flags & HAS_USEC) && (mb->flags & HAS_USEC))
     {
-      la = strtoul (pa + 1, &name_a, 10);
-      lb = strtoul (pb + 1, &name_b, 10);
-
-      if (la > lb)
+      if (ma->tv.tv_usec > mb->tv.tv_usec)
 	return 1;
-      if (la < lb)
+      if (ma->tv.tv_usec < mb->tv.tv_usec)
 	return -1;
     }
 
-  if ((pa = strchr (name_a, 'Q')) != 0 && (pb = strchr (name_b, 'Q')) != 0)
+  if ((ma->flags & HAS_PID) && (mb->flags & HAS_PID) &&
+      ma->pid == mb->pid &&
+      (ma->flags & HAS_NDLV) && (mb->flags & HAS_NDLV))
     {
-      la = strtoul (pa + 1, &name_a, 10);
-      lb = strtoul (pb + 1, &name_b, 10);
-
-      if (la > lb)
+      if (ma->ndlv > mb->ndlv)
 	return 1;
-      if (la < lb)
+      if (ma->ndlv < mb->ndlv)
 	return -1;
     }
 
-  for (; *name_a && *name_a != ':' && *name_b && *name_b != ':';
-       name_a++, name_b++)
+  if (ma->uid && mb->uid)
     {
-      if ((d = (*name_a - *name_b)) != 0)
-	return d;
+      if (ma->uid > mb->uid)
+	return 1;
+      if (ma->uid < mb->uid)
+	return -1;
     }
-  
-  if ((*name_a == ':' || *name_a == 0) && (*name_b == ':' || *name_b == 0))
-    return 0;
 
-  return *name_a - *name_b;
+  return 0;
 }
 
 static int
@@ -1707,8 +1879,11 @@ maildir_chattr_msg (struct _amd_message *amsg, int expunge)
 	  if (!mp->file_name)
 	    rc = errno;
 	  else
-	    mp->uniq_len = maildir_message_name_parse (mp->file_name,
-						       NULL, NULL, NULL);
+	    {
+	      mp->uniq_len = maildir_message_name_parse (mp->file_name,
+							 NULL, NULL, NULL);
+	      parse_delivery_id (mp);
+	    }
 	}
       free (new_name);
     }
@@ -1838,6 +2013,7 @@ maildir_msg_init (struct _amd_data *amd, struct _amd_message *amm)
 		  msg->uid = alloc_uid (md);
 		  msg->file_name = name;
 		  msg->uniq_len = strlen (name);
+		  parse_delivery_id (msg);
 		  name = NULL;
 		  rc = 0;
 		  break;
@@ -1897,4 +2073,3 @@ _mailbox_maildir_init (mu_mailbox_t mailbox)
   
   return 0;
 }
-

@@ -220,6 +220,7 @@ _amd_prop_create (struct _amd_data *amd)
   mhprop = calloc (1, sizeof (mhprop[0]));
   if (!mhprop)
     return ENOMEM;
+  mhprop->ro = !(amd->mailbox->flags & (MU_STREAM_WRITE|MU_STREAM_APPEND));
   mhprop->filename = mu_make_file_name (amd->name, _MU_AMD_PROP_FILE_NAME);
   if (!mhprop->filename)
     {
@@ -228,9 +229,7 @@ _amd_prop_create (struct _amd_data *amd)
     }
 
   if (access (mhprop->filename, F_OK) == 0)
-    {
-      amd->flags |= MU_AMD_F_PROP;
-    }
+    amd->flags |= MU_AMD_F_PROP;
   
   rc = mu_property_create_init (&amd->prop, mu_mh_property_init, mhprop);
   if (rc)
@@ -686,18 +685,38 @@ _amd_scan0 (struct _amd_data *amd, size_t msgno, size_t *pcount,
 	    int do_notify)
 {
   unsigned long uidval;
-  int status = amd->scan0 (amd->mailbox, msgno, pcount, do_notify);
-  if (status != 0)
-    return status;
-  /* Reset the uidvalidity.  */
-  if (amd->msg_count == 0 ||
-      _amd_prop_fetch_ulong (amd, _MU_AMD_PROP_UIDVALIDITY, &uidval) ||
-      !uidval)
+  int status;
+
+  /* Avoid recursive calls to _amd_scan0 which may occur as a result
+     of calling mu_mailbox_get_message from observer callback. */
+  if (!(amd->flags & MU_AMD_F_SCANNING))
     {
-      uidval = (unsigned long) amd->mtime;
-      _amd_prop_store_off (amd, _MU_AMD_PROP_UIDVALIDITY, uidval);
+      amd->flags |= MU_AMD_F_SCANNING;
+      status = amd->scan0 (amd->mailbox, msgno, pcount, do_notify);
+      if (status == 0)
+	{
+	  /* Reset the uidvalidity.  */
+	  if (amd->msg_count == 0 ||
+	      _amd_prop_fetch_ulong (amd, _MU_AMD_PROP_UIDVALIDITY, &uidval) ||
+	      !uidval)
+	    {
+	      uidval = (unsigned long) amd->mtime;
+	      _amd_prop_store_off (amd, _MU_AMD_PROP_UIDVALIDITY, uidval);
+	    }
+	  amd->flags |= MU_AMD_F_INIT_SCAN;
+	}
+      amd->flags &= ~MU_AMD_F_SCANNING;
     }
   return 0;
+}
+
+static inline int
+amd_initial_scan (struct _amd_data *amd)
+{
+  int status = 0;
+  if (!(amd->flags & MU_AMD_F_INIT_SCAN))
+    status = _amd_scan0 (amd, 1, NULL, 0);
+  return status;
 }
 
 static int
@@ -714,12 +733,8 @@ amd_get_message (mu_mailbox_t mailbox, size_t msgno, mu_message_t *pmsg)
     return EINVAL;
 
   /* If we did not start a scanning yet do it now.  */
-  if (amd->msg_count == 0)
-    {
-      status = _amd_scan0 (amd, 1, NULL, 0);
-      if (status != 0)
-	return status;
-    }
+  if ((status = amd_initial_scan (amd)) != 0)
+    return status;
 
   if ((mhm = _amd_get_message (amd, msgno)) == NULL)
     return MU_ERR_NOENT;
@@ -1013,14 +1028,10 @@ amd_append_message (mu_mailbox_t mailbox, mu_message_t msg,
     return ENOMEM;
     
   /* If we did not start a scanning yet do it now.  */
-  if (amd->msg_count == 0)
+  if ((status = amd_initial_scan (amd)) != 0)
     {
-      status = _amd_scan0 (amd, 1, NULL, 0);
-      if (status != 0)
-	{
-	  free (mhm);
-	  return status;
-	}
+      free (mhm);
+      return status;
     }
 
   amd->has_new_msg = 1;
@@ -1100,14 +1111,12 @@ amd_messages_recent (mu_mailbox_t mailbox, size_t *pcount)
 {
   struct _amd_data *amd = mailbox->data;
   size_t count, i;
+  int status;
 
   /* If we did not start a scanning yet do it now.  */
-  if (amd->msg_count == 0)
-    {
-      int status = _amd_scan0 (amd, 1, NULL, 0);
-      if (status != 0)
-	return status;
-    }
+  if ((status = amd_initial_scan (amd)) != 0)
+    return status;
+
   count = 0;
   for (i = 0; i < amd->msg_count; i++)
     {
@@ -1124,14 +1133,10 @@ amd_message_unseen (mu_mailbox_t mailbox, size_t *pmsgno)
 {
   struct _amd_data *amd = mailbox->data;
   size_t i;
+  int status;
 
-  /* If we did not start a scanning yet do it now.  */
-  if (amd->msg_count == 0)
-    {
-      int status = _amd_scan0 (amd, 1, NULL, 0);
-      if (status != 0)
-	return status;
-    }
+  if ((status = amd_initial_scan (amd)) != 0)
+    return status;
 
   for (i = 0; i < amd->msg_count; i++)
     {
@@ -1501,19 +1506,6 @@ amd_sync (mu_mailbox_t mailbox)
   return 0;
 }
 
-static inline int
-amd_initial_scan (struct _amd_data *amd)
-{
-  if (!(amd->flags & MU_AMD_F_INIT_SCAN))
-    {
-      int status = _amd_scan0 (amd, 1, NULL, 0);
-      if (status != 0)
-        return status;
-      amd->flags |= MU_AMD_F_INIT_SCAN;
-    }
-  return 0;
-}
-
 static int
 amd_get_uidvalidity (mu_mailbox_t mailbox, unsigned long *pval)
 {
@@ -1522,6 +1514,12 @@ amd_get_uidvalidity (mu_mailbox_t mailbox, unsigned long *pval)
   if (status != 0)
     return status;
   return _amd_prop_fetch_ulong (amd, _MU_AMD_PROP_UIDVALIDITY, pval);
+}
+
+int
+amd_update_uidvalidity (struct _amd_data *amd, unsigned long uidvalidity)
+{
+  return _amd_prop_store_off (amd, _MU_AMD_PROP_UIDVALIDITY, uidvalidity);
 }
 
 static int
@@ -2331,7 +2329,12 @@ amd_update_uidnext (struct _amd_data *amd, size_t *newval)
     curval = 1;
   else if (rc)
     return rc;
-  if (*newval < curval)
+  if (*newval == curval)
+    {
+      if (rc == 0)
+	return 0;
+    }
+  else if (*newval < curval)
     {
       *newval = curval;
       return 0;

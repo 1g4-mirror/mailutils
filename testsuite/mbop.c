@@ -417,6 +417,7 @@ static char const *mbox_actions[] = {
   "recent",
   "unseen",
   "qget",
+  "echo",
   NULL
 };
 
@@ -498,6 +499,16 @@ mbop_uidvalidity_reset (int argc, char **argv, mu_assoc_t options, void *data)
   return 0;
 }
 
+int
+mbop_echo (int argc, char **argv, mu_assoc_t options, void *data)
+{
+  int i;
+  mu_printf ("%s", argv[1]);
+  for (i = 2; i < argc; i++)
+    mu_printf (" %s", argv[i]);
+  return 0;
+}
+
 
 struct mu_tesh_command commands[] = {
   { "__ENVINIT__",    "", mbop_envinit  },
@@ -542,6 +553,7 @@ struct mu_tesh_command commands[] = {
   { "qget",           "QID", mbop_qget },
   { "message_lines",  "", mbop_message_lines },
   { "message_size",  "", mbop_message_size },
+  { "echo",           "WORD ...", mbop_echo },
   { NULL }
 };
 
