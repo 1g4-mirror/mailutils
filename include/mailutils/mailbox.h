@@ -112,8 +112,15 @@ extern int  mu_mailbox_get_observable  (mu_mailbox_t, mu_observable_t *);
 extern int mu_mailbox_lock (mu_mailbox_t mbox);
 extern int mu_mailbox_unlock (mu_mailbox_t mbox);
 
-extern int mu_mailbox_get_iterator (mu_mailbox_t mbx,
-				    mu_iterator_t *piterator);
+extern int mu_mailbox_get_iterator_at (mu_mailbox_t mbx,
+				       mu_iterator_t *piterator,
+				       size_t start, size_t stop,
+				       int isuid);
+static inline int
+mu_mailbox_get_iterator (mu_mailbox_t mbx, mu_iterator_t *pitr)
+{
+  return mu_mailbox_get_iterator_at (mbx, pitr, 1, 0, 0);
+}
 
 /* Biff notifications */
 extern int mu_mailbox_set_notify   (mu_mailbox_t mbox, const char *user);

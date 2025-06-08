@@ -33,6 +33,7 @@ Mail with Movemail}, for a detailed discussion with usage recipes.
 @menu
 * Movemail Configuration::
 * Ownership::            Setting Destination Mailbox Ownership
+* Sync::                 Synchronizatiom Mode
 * Summary::              Short Movemail Invocation Summary
 @end menu
 
@@ -44,10 +45,6 @@ The following configuration file statements affect the behavior of
 
 @deffn {Movemail Config} preserve @var{bool}
 If @var{bool} is @samp{true}, do not remove messages from the source mailbox.
-@end deffn
-
-@deffn {Movemail Config} reverse @var{bool}
-If @var{bool} is @samp{true}, reverse message sorting order.
 @end deffn
 
 @deffn {Movemail Config} emacs @var{bool}
@@ -106,9 +103,20 @@ program-id "$@{progname@}: $@{source@} => $@{dest@}"
 @end example
 @end deffn
 
+@deffn {Movemail Config} sync @var{mode}
+Sets the @dfn{synchronization mode} to use.  Synchronization mode
+defines the algorithm @command{movemail} uses to decide whether the
+given message has already been downloaded.  Used together with
+@option{--keep} it allows the user to download only recently delivered
+messages.  @xref{Sync}, for a detailed description.
+
+Allowed values for @var{mode} are @code{all}, @code{uidnext}, and @code{uidl}.
+@end deffn
+
 @deffn {Movemail Config} uidl @var{bool}
-Avoid copying the message if a message with the same UIDL already
-exists in the destination mailbox.
+Same as @code{sync uidl}, i.e. avoid copying the message if a message
+with the same UIDL already exists in the destination mailbox.
+@xref{Sync}, for a detailed description.
 @end deffn
 
 @deffn {Movemail Config} verbose @var{level}
@@ -141,8 +149,7 @@ Make destination mailbox owned by @var{user}.
 @end deffn
 
 @deffn {Movemail Config} max-messages @var{count}
-Defines upper limit on the number of moved messages.  Movemail will
-stop after transferring @var{count} messages.
+Retrieve no more than @var{count} latest messages.
 
 By default, the number of messages is not limited.
 @end deffn
@@ -189,6 +196,53 @@ The following standard Mailutils statements are supported:
 @node Ownership
 @subsection Setting Destination Mailbox Ownership
 @UNREVISED
+
+@node Sync
+@subsection Synchronizatiom Mode
+  When given the @option{--preserve} option, @command{movemail}
+retains already downloaded messages in the source inbox.  This means
+that called second time it will download both recently delivered
+messages and the ones it has already downloaded in the previous run.
+This makes little sense and a special option is provided to avoid
+this.
+
+@opindex --sync
+  The @option{--sync=@var{mode}} defines @dfn{synchronization mode},
+i.e. the algorithm that helps @command{movemail} decide whether a
+particular message has already been downloaded or not.  If it has,
+@command{movemail} will skip that message.
+
+  The @var{mode} argument can be one of the following:
+
+@table @code
+@item all
+Assume each message is new.  This is what @command{movemail} does when
+called without the @option{--sync} option.
+
+@item uidnext
+@itemx imap
+Use the combination of @dfn{uidvalidity} and @dfn{uidnext} parameters
+of the source mailbox.  This mode is mostly useful when the source
+is a remote mailbox accessed via IMAP4 protocol.
+
+@findex .movemail.sync
+@opindex --sync-dir
+When using this method, @command{movemail} stores additional
+meta-information about each @samp{source-destination} pair of
+mailboxes in directory @file{.movemail.sync}, in the user's home
+directory.  The location of that directory can be changed using the
+@option{--sync-dir} option.
+
+Example usage:
+
+@example
+movemail --preserve --sync=uidnext imap://@var{server} @var{mbox}
+@end example
+
+@item uidl
+Use @code{uidl} message identifiers.  This method is useful if the
+source is a remote mailbox accessed via POP3 protocol.
+@end table
 
 @node Summary
 @subsection Movemail Usage Summary
@@ -258,19 +312,30 @@ This option is useful only when running @command{movemail} as root.
 @item -p
 @itemx --preserve
 @itemx --keep-messages
-Don't remove transferred messages from the source mailbox.
+Don't remove transferred messages from the source mailbox.  See also
+the @option{--sync} option, below.
 
 @item --program-id=@var{fmt}
 Set program identifier for diagnostics (default: the program name).
 @xref{movemail-program-id}, for a description of its argument.
 
-@item -r
-@itemx --reverse
-Reverse the order of retrieved messages.
+@item -s
+@itemx --sync=@var{mode}
+Sets the @dfn{synchronization mode}, i.e. algorithm that defines
+whether a given message has already been downloaded.  Used together
+with @option{--preserve}, it allows you to download only recently
+delivered messages, while not removing messages from the remote
+mailbox.  @xref{Sync}, for a detailed description.
+
+@item --sync-dir=@var{dir}
+@findex .movemail.sync
+Supplies the name of a directory where synchronization metadata are
+kept.  The default is @file{~/.movemail.sync}.
 
 @item -u
 @itemx --uidl
-Use UIDLs to avoid downloading the same message twice.
+Same as @option{--sync=uidl}, i.e. use UIDLs to avoid downloading the
+same message twice.
 
 @item -v
 @itemx --verbose

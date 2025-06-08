@@ -226,12 +226,14 @@ int _mu_imap_list_element_is_string (struct imap_list_element *elt,
 				     const char *str);
 int _mu_imap_list_element_is_nil (struct imap_list_element *elt);
 
-int _mu_imap_list_nth_element_is_string (mu_list_t list, size_t n,
+int _mu_imap_list_nth_element_is_string (mu_list_t list, ssize_t n,
 					 const char *str);
+int _mu_imap_list_nth_element_is_string_ci (mu_list_t list, ssize_t n,
+					    const char *str);
 
 int _mu_imap_collect_flags (struct imap_list_element *arg, int *res);
 
-struct imap_list_element *_mu_imap_list_at (mu_list_t list, int idx);
+struct imap_list_element *_mu_imap_list_at (mu_list_t list, ssize_t idx);
 
 int _mu_imap_parse_fetch_response (mu_list_t resp, mu_list_t *result_list);
 

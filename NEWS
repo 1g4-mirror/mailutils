@@ -1,7 +1,42 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-03-22
+GNU mailutils NEWS -- history of user-visible changes. 2025-06-08
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
+
+
+* movemail
+
+** Synchronization mode.
+
+Setting synchronization mode allows the user to keep messages in
+remote source mailbox, while downloading only recently received
+messages.  The mode is defined via the "--sync" command line option
+or "sync" configuration statement.  Allowed values are:
+
+  uidnex
+     Use the combination of uidvalidity/uidnext values.  This
+     is useful mainly if the source mailbox is accessed via IMAP4
+     protocol.  When using this method, movemail stores session
+     metadata in files in the directory ~/.movemail.sync.  The
+     directory location can be changed using the "--sync-dir"
+     option or "sync-dir" configuration statement.
+
+  uidl
+     Use UIDL values.  Useful if the source mailbox is accessed
+     via the POP3 protocol.
+
+  all
+     Download each message.  Provided for completness sake.  This
+     is the default behavior when no --sync option was supplied.
+
+** The --reverse option removed
+
+The option made little sense for movemail and was never used.
+
+** The --max-messages option
+
+This options sets the maximum number of latest messages to process.
+
 
 Version 3.19, 2025-03-22
 

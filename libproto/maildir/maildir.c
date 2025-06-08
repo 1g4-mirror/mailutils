@@ -1562,6 +1562,7 @@ maildir_create (struct _amd_data *amd, int flags)
     {
       int i;
       
+      reset_uid (md);
       for (i = 0; i < MU_ARRAY_SIZE (subdir_name); i++)
 	{
 	  int fd;
@@ -1683,8 +1684,6 @@ maildir_scan0 (mu_mailbox_t mailbox, size_t msgno MU_ARG_UNUSED,
   
   if (amd == NULL)
     return EINVAL;
-  if (mailbox->flags & MU_STREAM_APPEND)
-    return 0;
   mu_monitor_wrlock (mailbox->monitor);
   rc = maildir_scan_unlocked (mailbox, pcount, do_notify);
   mu_monitor_unlock (mailbox->monitor);

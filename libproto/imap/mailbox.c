@@ -621,6 +621,14 @@ _imap_msg_detach (mu_message_t msg)
 }
 
 static int
+_imap_msg_uid (mu_message_t msg, size_t *retuid)
+{
+  struct _mu_imap_message *imsg = mu_message_get_owner (msg);
+  *retuid = imsg->uid;
+  return 0;
+}
+
+static int
 _imap_mbx_get_message (mu_mailbox_t mailbox, size_t msgno, mu_message_t *pmsg)
 {
   struct _mu_imap_mailbox *imbx = mailbox->data;
@@ -642,14 +650,15 @@ _imap_mbx_get_message (mu_mailbox_t mailbox, size_t msgno, mu_message_t *pmsg)
       rc = mu_message_create (&msg, imsg);
       if (rc)
 	return rc;
-      
+
       msg->_detach = _imap_msg_detach;
-	
+
       mu_message_set_get_stream (msg, _imap_msg_get_stream, imsg);
       mu_message_set_size (msg, _imap_msg_size, imsg);
       mu_message_set_lines (msg, _imap_msg_lines, imsg);
       mu_message_set_imapenvelope (msg, _imap_msg_imapenvelope, imsg);
       mu_message_set_bodystructure (msg, _imap_msg_bodystructure, imsg);
+      mu_message_set_uid (msg, _imap_msg_uid, imsg);
 
       do
 	{
@@ -1122,7 +1131,7 @@ _imap_mbx_append_message (mu_mailbox_t mbox, mu_message_t msg,
   mu_imap_t imap = folder->data;
   mu_url_t url;
   const char *mbox_name;
-  
+
   rc = mu_mailbox_get_url (mbox, &url);
   if (rc)
     return rc;

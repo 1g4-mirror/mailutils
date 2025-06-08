@@ -36,6 +36,8 @@ struct mailbox_iterator
 {
   mu_mailbox_t mbx;
   size_t idx;
+  size_t start;
+  size_t stop;
   int backwards;
 };
 
@@ -46,7 +48,7 @@ mbx_first (void *owner)
   if (itr->backwards)
     return mu_mailbox_messages_count (itr->mbx, &itr->idx);
   else
-    itr->idx = 1;
+    itr->idx = itr->start;
   return 0;
 }
 
@@ -71,7 +73,7 @@ mbx_getitem (void *owner, void **pret, const void **pkey)
   struct mailbox_iterator *itr = owner;
   size_t count;
   int rc;
-  
+
   rc = mu_mailbox_messages_count (itr->mbx, &count);
   if (rc)
     return rc;
@@ -87,13 +89,17 @@ static int
 mbx_finished_p (void *owner)
 {
   struct mailbox_iterator *itr = owner;
-  
-  if (itr->backwards)
+
+  if (itr->stop > 0)
+    return itr->backwards
+      ? itr->idx < itr->stop
+      : itr->idx > itr->stop;
+  else if (itr->backwards)
     return itr->idx == 0;
   else
     {
       size_t count;
-      
+
       if (mu_mailbox_messages_count (itr->mbx, &count))
 	return 1;
       return itr->idx > count;
@@ -141,7 +147,7 @@ mbx_itrctl (void *owner, enum mu_itrctl_req req, void *arg)
   struct mailbox_iterator *itr = owner;
   mu_message_t msg;
   mu_attribute_t attr;
-  
+
   if (itr->idx == 0)
     return MU_ERR_NOENT;
   switch (req)
@@ -172,7 +178,7 @@ mbx_itrctl (void *owner, enum mu_itrctl_req req, void *arg)
     case mu_itrctl_set_direction:
       if (!arg)
 	return EINVAL;
-      else	
+      else
 	itr->backwards = !!*(int*)arg;
       break;
 
@@ -180,7 +186,7 @@ mbx_itrctl (void *owner, enum mu_itrctl_req req, void *arg)
       if (!arg)
 	return EINVAL;
       return mu_mailbox_messages_count (itr->mbx, arg);
-      
+
     default:
       return ENOSYS;
     }
@@ -189,7 +195,8 @@ mbx_itrctl (void *owner, enum mu_itrctl_req req, void *arg)
 
 
 int
-mu_mailbox_get_iterator (mu_mailbox_t mbx, mu_iterator_t *piterator)
+mu_mailbox_get_iterator_at (mu_mailbox_t mbx, mu_iterator_t *piterator,
+			    size_t start, size_t stop, int isuid)
 {
   mu_iterator_t iterator;
   int status;
@@ -198,13 +205,27 @@ mu_mailbox_get_iterator (mu_mailbox_t mbx, mu_iterator_t *piterator)
   if (!mbx)
     return EINVAL;
 
+  if (isuid)
+    {
+      status = mu_mailbox_translate (mbx, MU_MAILBOX_UID_TO_MSGNO, start,
+				     &start);
+      if (status)
+	return status;
+
+      status = mu_mailbox_translate (mbx, MU_MAILBOX_UID_TO_MSGNO, stop,
+				     &stop);
+      if (status)
+	stop = 0;
+    }
+
   itr = calloc (1, sizeof *itr);
   if (!itr)
     return ENOMEM;
   itr->mbx = mbx;
-  itr->idx = 1;
+  itr->start = itr->idx = start;
+  itr->stop = stop;
   itr->backwards = 0;
-  
+
   status = mu_iterator_create (&iterator, itr);
   if (status)
     {
@@ -226,10 +247,3 @@ mu_mailbox_get_iterator (mu_mailbox_t mbx, mu_iterator_t *piterator)
   *piterator = iterator;
   return 0;
 }
-
-
-
-
-
-  
-
