@@ -1327,20 +1327,19 @@ _imap_mbx_scan (mu_mailbox_t mbox, size_t msgno, size_t *pcount)
 	rc = _imap_mbx_errno (imbx);
       if (rc == 0)
 	{
-	  size_t i;
-	  mu_off_t total = 0;
-
 	  imbx->flags |= _MU_IMAP_MBX_UPTODATE;
 
-	  for (i = 1; i <= imbx->msgs_cnt; i++)
+	  if (mbox->observable)
 	    {
-	      total += imbx->msgs[i-1]->message_size;
+	      size_t i;
+
 	      /* MU_EVT_MESSAGE_ADD must be delivered only when it is already
 		 possible to retrieve the message in question.  It could not be
-		 done in the fetch handler for obvious reasons.  Hence the extra
-		 loop. */
-	      if (mbox->observable)
-		mu_observable_notify (mbox->observable, MU_EVT_MESSAGE_ADD, &i);
+		 done in the fetch handler for obvious reasons.  Hence the
+		 extra loop. */
+	      for (i = 1; i <= imbx->msgs_cnt; i++)
+		mu_observable_notify (mbox->observable, MU_EVT_MESSAGE_ADD,
+				      &i);
 	    }
 	  if (pcount)
 	    *pcount = imbx->msgs_cnt;
