@@ -509,8 +509,7 @@ _imap_msg_lines (mu_message_t msg, size_t *plines, int quick)
 
       if (quick && !(imsg->flags & _MU_IMAP_MSG_CACHED))
 	return MU_ERR_INFO_UNAVAILABLE;
-      if (!_imap_mbx_uptodate (imbx))
-	_imap_mbx_scan (mbox, 1, NULL);
+      _imap_mbx_scan (mbox, 1, NULL);
       rc = _imap_msg_scan (imsg);
       if (rc)
 	return rc;
@@ -636,8 +635,7 @@ _imap_mbx_get_message (mu_mailbox_t mailbox, size_t msgno, mu_message_t *pmsg)
   int rc;
 
   /* If we did not start a scanning yet do it now.  */
-  if (!_imap_mbx_uptodate (imbx))
-    _imap_mbx_scan (mailbox, 1, NULL);
+  _imap_mbx_scan (mailbox, 1, NULL);
 
   if (msgno > imbx->msgs_cnt)
     return MU_ERR_NOENT;
@@ -809,8 +807,6 @@ _imap_mbx_open (mu_mailbox_t mbox, int flags)
 
   if (imbx->stats.flags & MU_IMAP_STAT_MESSAGE_COUNT)
     rc = _imap_realloc_messages (imbx, imbx->stats.message_count);
-
-  _imap_mbx_scan (mbox, 1, NULL);
 
   return rc;
 }
@@ -1304,6 +1300,9 @@ _imap_mbx_scan (mu_mailbox_t mbox, size_t msgno, size_t *pcount)
   mu_msgset_t msgset;
   int rc;
   static char _imap_scan_items[] = "(UID FLAGS ENVELOPE RFC822.SIZE BODY BODY.PEEK[HEADER])";
+
+  if (_imap_mbx_uptodate (imbx))
+    return 0;
 
   mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_TRACE1,
 	    (_("scanning mailbox %s"), mu_url_to_string (mbox->url)));
