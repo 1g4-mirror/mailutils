@@ -24,6 +24,7 @@
 #include <mailutils/errno.h>
 #include <mailutils/assoc.h>
 #include <mailutils/stream.h>
+#include <mailutils/attribute.h>
 #include <mailutils/imap.h>
 #include <mailutils/imaputil.h>
 #include <mailutils/sys/imap.h>
@@ -46,6 +47,8 @@ _mu_imap_collect_flags (struct imap_list_element *arg, int *res)
     return EINVAL;
   *res = 0;
   mu_list_foreach (arg->v.list, _collect_flags, res);
+  if (!(*res & MU_ATTRIBUTE_RECENT))
+    *res |= MU_ATTRIBUTE_SEEN;
   return 0;
 }
 
