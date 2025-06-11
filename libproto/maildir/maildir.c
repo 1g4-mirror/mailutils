@@ -676,6 +676,66 @@ maildir_close (struct _maildir_data *md)
     }
 }
 
+static void
+isync_meta_update (struct _maildir_data *md)
+{
+  unsigned long uidvalidity;
+  struct _maildir_message *msg = (struct _maildir_message *)
+    _amd_get_message (&md->amd, md->amd.msg_count);
+
+  if (msg && amd_get_uidvalidity (md->amd.mailbox, &uidvalidity) == 0)
+    {
+      int rc;
+      FILE *fp;
+      char *filename;
+      mu_locker_t lck;
+      mu_locker_hints_t hints;
+
+      filename = mu_make_file_name (md->amd.name, ISYNC_UIDVALIDITY_FILE);
+      if (!filename)
+	return;
+
+      hints.type  = MU_LOCKER_TYPE_KERNEL;
+      hints.flags = MU_LOCKER_FLAG_TYPE | MU_LOCKER_FLAG_RETRY;
+      hints.retry_count = 5;
+      hints.retry_sleep = 1;
+
+      if ((rc = mu_locker_create_ext (&lck, filename, &hints)) == 0)
+	{
+	  if ((rc = mu_locker_lock (lck)) == 0)
+	    {
+	      if ((fp = fopen (filename, "w")) != NULL)
+		{
+		  fprintf (fp, "%lu\n%zu\n", uidvalidity, msg->uid);
+		  fclose (fp);
+		}
+	      else
+		mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
+			  ("can't open %s: %s",
+			   filename, mu_strerror (errno)));
+	      mu_locker_remove_lock (lck);
+	    }
+	  else
+	    mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
+		      ("can't lock %s: %s",
+		       filename, mu_strerror (rc)));
+	  mu_locker_destroy (&lck);
+	}
+      else
+	mu_diag_funcall (MU_DEBUG_ERROR, "mu_locker_create_ext", NULL, rc);
+      free (filename);
+    }
+}
+
+static void
+maildir_compat_update (struct _maildir_data *md)
+{
+  if (md->compat == MAILDIR_COMPAT_ISYNC)
+    {
+      isync_meta_update (md);
+    }
+}
+
 /* Open subdirectory SUBDIR in MD.
    Note: maildir must be open.
  */
@@ -1130,6 +1190,7 @@ maildir_scan_unlocked (mu_mailbox_t mailbox, size_t *pcount, int do_notify)
   if (md->update_uidvalidity)
     {
       amd_reset_uidvalidity (&md->amd);
+      maildir_compat_update (md);
       md->update_uidvalidity = 0;
     }
   
@@ -1654,6 +1715,7 @@ maildir_msg_finish_delivery (struct _amd_data *amd, struct _amd_message *amm,
 	    }
 	}
       amd_update_uidnext (&md->amd, &md->next_uid);
+      maildir_compat_update (md);
     }
   else
     {

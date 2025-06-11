@@ -143,6 +143,7 @@ struct _amd_message *_amd_get_message (struct _amd_data *amd, size_t msgno);
 int amd_msg_lookup (struct _amd_data *amd, struct _amd_message *msg,
 		    size_t *pret);
 int amd_remove_dir (const char *name);
+int amd_get_uidvalidity (mu_mailbox_t mailbox, unsigned long *pval);
 int amd_reset_uidvalidity (struct _amd_data *amd);
 int amd_update_uidvalidity (struct _amd_data *amd, unsigned long uidvalidity);
 int amd_update_uidnext (struct _amd_data *amd, size_t *newval);

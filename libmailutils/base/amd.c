@@ -89,7 +89,6 @@ static int amd_message_unseen (mu_mailbox_t, size_t *);
 static int amd_expunge (mu_mailbox_t);
 static int amd_sync (mu_mailbox_t);
 static int amd_uidnext (mu_mailbox_t mailbox, size_t *puidnext);
-static int amd_get_uidvalidity (mu_mailbox_t, unsigned long *);
 static int amd_set_uidvalidity (mu_mailbox_t, unsigned long);
 static int amd_scan (mu_mailbox_t, size_t, size_t *);
 static int amd_is_updated (mu_mailbox_t);
@@ -1506,7 +1505,7 @@ amd_sync (mu_mailbox_t mailbox)
   return 0;
 }
 
-static int
+int
 amd_get_uidvalidity (mu_mailbox_t mailbox, unsigned long *pval)
 {
   struct _amd_data *amd = mailbox->data;
