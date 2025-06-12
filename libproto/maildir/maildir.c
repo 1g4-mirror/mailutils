@@ -740,7 +740,7 @@ isync_meta_update (struct _maildir_data *md)
 
       if ((rc = mu_locker_create_ext (&lck, filename, &hints)) == 0)
 	{
-	  if ((rc = mu_locker_lock (lck)) == 0)
+	  if ((rc = mu_locker_lock (lck)) == 0 || rc == ENOENT)
 	    {
 	      if ((fp = fopen (filename, "w")) != NULL)
 		{
@@ -751,7 +751,8 @@ isync_meta_update (struct _maildir_data *md)
 		mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
 			  ("can't open %s: %s",
 			   filename, mu_strerror (errno)));
-	      mu_locker_remove_lock (lck);
+	      if (rc == 0)
+		mu_locker_remove_lock (lck);
 	    }
 	  else
 	    mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,

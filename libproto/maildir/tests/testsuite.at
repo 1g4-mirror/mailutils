@@ -39,6 +39,11 @@ m4_include([uidnext.at])
 m4_include([attfixup.at])
 m4_include([uidfixup.at])
 
+AT_BANNER([Compatibility mode])
+m4_include([isyncread.at])
+m4_include([isyncwrite.at])
+m4_include([isynccreat.at])
+
 # Local Variables:
 # mode: autotest
 # End:

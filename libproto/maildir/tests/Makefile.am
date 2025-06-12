@@ -44,6 +44,9 @@ TESTSUITE_AT += \
  delete.at\
  envelope.at\
  header.at\
+ isynccreat.at\
+ isyncread.at\
+ isyncwrite.at\
  notify.at\
  new.at\
  uid.at\
