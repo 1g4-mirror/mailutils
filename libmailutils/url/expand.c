@@ -208,8 +208,6 @@ mu_url_expand_path (mu_url_t url)
 	}
       mu_argcv_remove (&url->fvcount, &url->fvpairs, rmselector, NULL);
     }
-  else
-    return MU_ERR_NOENT;
 
   return 0;
 }

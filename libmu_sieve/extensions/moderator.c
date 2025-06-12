@@ -16,7 +16,7 @@
    <http://www.gnu.org/licenses/>. */
 
 /* Moderator robot for Mailman-driven mail archives.
-   Mailman moderation request is a MIME message consisting of the three parts:
+   Mailman moderation request is a MIME message that consists of three parts:
 
    1  text/plain      Introduction for the human reader.
    2  message/rfc822  Original submission.
