@@ -207,6 +207,14 @@ _mu_url_ctx_parse_path (struct mu_url_ctx *ctx)
   rc = str_assign (&url->path, ctx->tokbuf);
   if (rc == 0)
     url->flags |= MU_URL_PATH;
+  if ((ctx->flags & MU_URL_PARSE_LOCAL) && url->path[0] == '~')
+    {
+      char *p = mu_tilde_expansion (url->path, MU_HIERARCHY_DELIMITER, NULL);
+      if (!p)
+	return ENOMEM;
+      free (url->path);
+      url->path = p;
+    }
   if (*ctx->cur == ';')
     return _mu_url_ctx_parse_param (ctx);
   if (*ctx->cur == '?')
@@ -223,14 +231,14 @@ _mu_url_ctx_parse_host (struct mu_url_ctx *ctx, int has_host)
   if (ctx->flags & MU_URL_PARSE_LOCAL)
     return _mu_url_ctx_parse_path (ctx);
   
-  rc = getkn (ctx, "[:/;?");
+  rc = getkn (ctx, "[:/;?~");
   if (rc)
     return rc;
 
   if (*ctx->cur == '[')
     {
       /* Possibly IPv6 address */
-      rc = getkn (ctx, "]/;?");
+      rc = getkn (ctx, "]/;?~");
       if (rc)
 	return rc;
       if (*ctx->cur == ']')
@@ -257,7 +265,7 @@ _mu_url_ctx_parse_host (struct mu_url_ctx *ctx, int has_host)
     {
       has_host = 1;
       ctx->cur++;
-      rc = getkn (ctx, ":/;?");
+      rc = getkn (ctx, ":/;?~");
       if (rc)
 	return rc;
       rc = str_assign (&url->portstr, ctx->tokbuf);
@@ -266,7 +274,7 @@ _mu_url_ctx_parse_host (struct mu_url_ctx *ctx, int has_host)
       url->flags |= MU_URL_PORT;
     }
     
-  if (*ctx->cur == '/')
+  if (*ctx->cur == '/' || *ctx->cur == '~')
     {
       if (has_host)
 	{
