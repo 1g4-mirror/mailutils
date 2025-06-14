@@ -38,7 +38,7 @@ if size :over 100K
   @{ # this is a comment
     discard;
   @}
-  
+
 if size :over 100K
   @{ /* this is a comment
        this is still a comment */ discard /* this is a comment again
@@ -56,7 +56,7 @@ An @dfn{identifier} is a sequence of letters, digits and underscores,
 that begins with a letter or underscore.  For example, @code{header} and
 @code{check_822_again} are valid identifiers, whereas @code{1st} is not.
 A special form of identifier is @dfn{tag}: it is an identifier prefixed
-with a colon (@samp{:}), e.g.: @code{:comparator}. 
+with a colon (@samp{:}), e.g.: @code{:comparator}.
 
 A @dfn{literal} is a data that is not executed, merely evaluated ``as
 is'', to be used as arguments to commands.  There are four kinds of
@@ -108,7 +108,7 @@ Notice that a hashed comment or whitespace may occur between
 string a hash sign looses its special meaning (except in one case, see
 below) and is taken as is, as well as bracketed comment delimiters.
 In other words, no comments are allowed within a multiline string.  E.g.:
-    
+
 @smallexample
 text: # This is a comment
 
@@ -140,7 +140,7 @@ scripts to be indented in a natural fashion.
 Furthermore, if the @code{text:} (optionally followed by @samp{-}) is
 immediately followed by a word, this word will be used as ending
 delimiter of multiline string instead of the default dot.  For
-example:        
+example:
 
 @smallexample
 @group
@@ -156,7 +156,7 @@ if header "from" "me@@example.com"
      # The single dots above will be part of it.
     ;
   @}
-@end group  
+@end group
 @end smallexample
 @noindent
 
@@ -186,7 +186,7 @@ exists ["To"];
 @section Syntax
 
 Being designed for the sole purpose of filtering mail, Sieve has a very
-simple syntax. 
+simple syntax.
 
 @menu
 * Commands::
@@ -253,7 +253,7 @@ fileinto "mbox";
 @end smallexample
 
 GNU Sieve provides the full set of actions described in RFC 3028.
-It also allows to extend this set using loadable
+It also allows the user to extend this set using loadable
 actions.  @xref{Actions}, for detailed discussion of actions.
 
 @node Control Flow
@@ -271,7 +271,7 @@ The effect of this statement is that the sequence of actions between the
 curly braces is executed only if the @code{condition} evaluates to
 @code{true}.
 
-A more elaborate form of this statement allows to execute two
+A more elaborate form of this statement executes two
 different sets of actions depending on whether the condition is
 true or not:
 
@@ -279,7 +279,7 @@ true or not:
 if @code{condition} @{ @dots{} @} else @{ @dots{} @}
 @end smallexample
 
-The most advanced form of the ``if'' statement allows to select an
+The most advanced form of the ``if'' statement selects an
 action depending on what condition from the set of conditions is met.
 
 @smallexample
@@ -339,7 +339,7 @@ The tests shipped with the GNU Sieve are described in @ref{Tests}.
 @code{false}.  In its simplest form, condition is just a Sieve test.
 
 @kwindex not, sieve
-To reverse the sense of a condition use keyword @code{not}, e.g.: 
+To reverse the sense of a condition use keyword @code{not}, e.g.:
 
 @smallexample
 not header :contains "from" "coyote"
@@ -362,7 +362,7 @@ if anyof (not exists ["From", "Date"],
     discard;
   @}
 @end smallexample
-                   
+
 @node Preprocessor
 @section Preprocessor
 @cindex preprocessor, sieve
@@ -407,7 +407,7 @@ If @var{filename} starts with a directory separator character
 The @code{#searchpath} directive adds its argument to the list of
 directories searched for loadable modules.  It has the same effect
 as @command{library-path} Sieve configuration statement
-(@pxref{Sieve Configuration, library-path}). 
+(@pxref{Sieve Configuration, library-path}).
 
 @node Require Statement
 @section Require Statement
@@ -475,7 +475,7 @@ the name is looked up in the action table.
 @samp{test-} prefix is stripped.  Then, any character other than
 alphanumeric characters, @samp{.} and @samp{,} is replaced with
 dash (@samp{-}).  The name thus obtained is used as a file name
-of an external loadable module. 
+of an external loadable module.
 
 @item Try to load the module.  The module is searched in the
 following search paths (in the order given):
@@ -547,7 +547,7 @@ It treats uppercase and lowercase characters in the @sc{ascii} subset of
 Treats the two arguments as @sc{ascii} representation of decimal
 numbers and compares their numeric values.  This comparator must
 be explicitly required prior to use.
-@end table 
+@end table
 
 @node Tests
 @section Tests
@@ -562,8 +562,8 @@ This tag specifies the matching type to be used with the test.  It can
 be one of the following:
 
 @table @code
-@kwindex :is, sieve 
-@kwindex is, sieve 
+@kwindex :is, sieve
+@kwindex is, sieve
 @item :is
 The @code{:is} match type describes an absolute match; if the contents of
 the first string are absolutely the same as the contents of the
@@ -749,7 +749,7 @@ A list of address values.
 
 The @code{address} test matches Internet addresses in structured headers
 that contain addresses.  It returns @code{true} if any header contains any
-key in the specified part of the address, as modified by 
+key in the specified part of the address, as modified by
 @var{comparator} and @var{match-type} optional arguments.
 
 This test returns @code{true} if any combination of the
@@ -763,10 +763,12 @@ addresses within the group construct.
 Example:
 
 @smallexample
+@group
 if address :is :all "from" "tim@@example.com"
   @{
      discard;
-  @} 
+  @}
+@end group
 @end smallexample
 @end deftypefn
 
@@ -839,7 +841,7 @@ envelope matches the specified key.
 
 If the envelope-part strings is (case insensitive) @samp{from},
 then matching occurs against the FROM address used in the
-@command{SMTP MAIL} command.  
+@command{SMTP MAIL} command.
 
 @emph{Notice}, that due to the limitations imposed by @sc{smtp} envelope
 structure the use of any other values in @var{envelope-parts} header is
@@ -866,10 +868,12 @@ The following example throws out mail that doesn't have a From header
 and a Date header:
 
 @smallexample
+@group
 if not exists ["From","Date"]
   @{
      discard;
   @}
+@end group
 @end smallexample
 @end deftypefn
 
@@ -926,7 +930,7 @@ X-Caffeine: C8H10N4O2
 @noindent
 these tests on that header evaluate as follows:
 
-@smallexample 
+@smallexample
 header :is ["X-Caffeine"] [""] @result{} false
 header :contains ["X-Caffeine"] [""] @result{} true
 @end smallexample
@@ -935,20 +939,65 @@ header :contains ["X-Caffeine"] [""] @result{} true
 @node External Tests
 @subsection External Tests
 
+@deftypefn Test {} list [@var{comparator}] [@var{match-type}] @
+                        [ :delim @var{delimiters}(string) ] @
+                @var{headers}(string-list) @var{keys}(string-list)
+@*Synopsis:
+@smallexample
+@group
+require "test-list";
+if list @var{args}
+  @{
+     @dots{}
+  @}
+@end group
+@end smallexample
+@*Description:
+The @code{list} test evaluates to true if any of @var{headers} matches any
+key from @var{keys}.  Each header is regarded as containing a list of
+keywords.  By default, comma is assumed as list separator.  This can be
+overridden by specifying the @code{:delim} tag, whose value is a
+string consisting of valid list delimiter characters.
+
+Example:
+
+This test can be used in conjunction with the @code{spamd} test
+described above:
+
+@smallexample
+require ["fileinto", "test-spamd", "test-list"];
+
+if spamd :host 127.0.0.1 :port 3333
+  @{
+     if list :matches :delim " ,"
+             "X-Spamd-Keywords" [ "HTML_*", "FORGED_*" ]
+       @{
+          fileinto "~/mail/spam";
+       @}
+     else
+       @{
+          discard;
+       @}
+  @}
+@end smallexample
+@end deftypefn
+
 @deftypefn Test {} numaddr [:over | :under] @
                            @var{header-names}(string-list) @
                            @var{count}(number)
 @noindent
 @*Synopsis:
 @smallexample
+@group
 require "test-numaddr";
 @dots{}
 if numaddr @var{args}
   @{
     @dots{}
   @}
+@end group
 @end smallexample
-@*Description: 
+@*Description:
 This test is provided as an example of loadable extension tests.  You
 must use @samp{require "test-numaddr"} statement before actually using
 it.
@@ -965,7 +1014,7 @@ greater than @var{count}, the test is true; otherwise, it is false.
 If the tagged argument is @samp{:under} and the number of addresses is
 less than @var{count}, the test is true; otherwise, it is false.
 
-If the tagged argument is not given, @samp{:over} is assumed. 
+If the tagged argument is not given, @samp{:over} is assumed.
 @end deftypefn
 
 @deftypefn Test {} pipe [:envelope] [:header] [:body] @
@@ -974,14 +1023,16 @@ If the tagged argument is not given, @samp{:over} is assumed.
                         @var{command}(string)
 @*Synopsis:
 @smallexample
+@group
 require "test-pipe";
 
 if pipe @var{command}
   @{
     @dots{}
   @}
+@end group
 @end smallexample
-@*Description: 
+@*Description:
 The @code{pipe} test executes a shell command specified by its
 argument and pipes the entire message (including envelope) to its
 standard input.  When given, tags @code{:envelope}, @code{:header},
@@ -1004,6 +1055,7 @@ matches its argument, the test returns true.
                          [:over | :under @var{limit}(string)]
 @*Synopsis:
 @smallexample
+@group
 require "test-spamd";
 @dots{}
 if spamd @var{args}
@@ -1011,9 +1063,10 @@ if spamd @var{args}
     # @r{This is spam}
     @dots{}
   @}
+@end group
 @end smallexample
-  
-@*Description:  
+
+@*Description:
 This test is an interface to SpamAssassin filter.  It connects to the
 @command{spamd} daemon using connection parameters specified by tagged
 arguments @code{:host} and @code{:port} (if the daemon is listening on
@@ -1027,7 +1080,7 @@ Otherwise, if @code{:under} is used, the test returns true if the spam
 score is less than @var{limit}.  The comparison takes into account
 three decimal digits.
 
-Tagged argument @code{:user} allows to select a specific user profile.
+Tagged argument @code{:user} selects a specific user profile.
 If it is not given, the user name is determined using the effective
 UID.
 
@@ -1060,60 +1113,21 @@ if spamd :host 127.0.0.1 :port 3333
      discard;
   @}
 @end smallexample
-  
-@end deftypefn
 
-@deftypefn Test {} list [@var{comparator}] [@var{match-type}] @
-                        [ :delim @var{delimiters}(string) ] @
-                @var{headers}(string-list) @var{keys}(string-list)
-@*Synopsis:
-@smallexample
-require "test-list";
-if list @var{args}
-  @{
-     @dots{} 
-  @}
-@end smallexample  
-@*Description:  
-The @code{list} test evaluates to true if any of @var{headers} matches any
-key from @var{keys}.  Each header is regarded as containing a list of
-keywords.  By default, comma is assumed as list separator.  This can be
-overridden by specifying the @code{:delim} tag, whose value is a
-string consisting of valid list delimiter characters.
-
-Example:
-
-This test can be used in conjunction with the @code{spamd} test
-described above:
-
-@smallexample
-require ["fileinto", "test-spamd", "test-list"];
-
-if spamd :host 127.0.0.1 :port 3333
-  @{
-     if list :matches :delim " ,"
-             "X-Spamd-Keywords" [ "HTML_*", "FORGED_*" ]
-       @{      
-          fileinto "~/mail/spam";
-       @}
-     else
-       @{
-          discard;
-       @}
-  @}
-@end smallexample
 @end deftypefn
 
 @deftypefn Test {} timestamp  [:before | :after] @
                    @var{header}(string) @var{date}(string)
 @*Synopsis:
 @smallexample
+@group
 require "test-timestamp";
 
 if timestamp @var{arg}
   @{
      @dots{}
   @}
+@end group
 @end smallexample
 @*Description:
 The @code{timestamp} test compares the value of a structured date header
@@ -1121,7 +1135,7 @@ field (@var{header}) with the given date (@var{date}).
 
 If the tagged argument is @code{:after} and the date from the header is
 after the specified date the result is true, otherwise, if the header
-date is before the given date, the result is false. 
+date is before the given date, the result is false.
 
 If the tagged argument is @code{:before} and the date from the header is
 before the specified date the result is true, otherwise, if the header
@@ -1132,7 +1146,7 @@ If no tagged argument is supplied, @code{:after} is assumed.
 Almost any date format is understood.  @xref{Date Input Formats}, for
 a detailed information on date formats.
 
-Example:
+@*Example:
 
 The test below succeeds if the date in @samp{X-Expire-Timestamp}
 header is more than 5 days older than the current date:
@@ -1145,6 +1159,49 @@ if timestamp :before "X-Expire-Timestamp" "now - 5 days"
      discard;
   @}
 @end smallexample
+@end deftypefn
+
+@deftypefn Test {} uidnew [ :db @var{dbname}(string) ] @
+                          [ :mailbox @var{mbname}(string) ]
+@*Synopsis:
+@smallexample
+@group
+if uidnew
+  @{
+     @dots{}
+  @}
+@end group
+@end smallexample
+@*Description:
+This test evaluates to true if the current message has never been
+processed before.  It is designed for use in cases where the processed
+messages are retained in the mailbox (@pxref{sieve-keep, keep, keep}).
+
+@findex .uidnew.db
+For each processed mailbox, the test keeps its @dfn{state}, which
+consists of the mailbox @dfn{uidvalidity} and last processed UID.  The
+states are stored in the GDBM database @file{.uidnew.db} in the user
+home directory.  The name and type of the database file can be changed
+using the @code{:db} tagged argument.  Its value is either the
+pathname to the database file, or its URL.  The tilde (@code{~}) character
+followed by the slash appearing at the start of the pathname expands
+to the user home directory.  A tilde followed by the username and a
+slash, expands to the home directory of that user.  For example:
+
+@smallexample
+@group
+if uidnew :db gdbm://~/uidstate.db
+  @{
+     fileinto "store";
+     keep;
+  @}
+@end group
+@end smallexample
+
+The @code{:mailbox} agrument supplies the key value under which the
+mailbox state is stored.  By default, full URL of the current mailbox
+is used.  This argument can be useful when the mailbox name is not
+available, e.g. if processing a single message (@command{sieve -f -}).
 @end deftypefn
 
 @node Actions
@@ -1184,6 +1241,7 @@ The @code{stop} action ends all processing.  If no actions have been
 executed, then the @code{keep} action is taken.
 @end deffn
 
+@anchor{sieve-keep}
 @deffn Action keep
 
 The effect of this action is to preserve the current message in the
@@ -1197,10 +1255,12 @@ is returned to the sender, the message is deleted from the mailbox.
 
 Example:
 @smallexample
+@group
 if header :contains ["from"] ["idiot@@example.edu"]
   @{
     discard;
   @}
+@end group
 @end smallexample
 @end deffn
 
@@ -1310,11 +1370,13 @@ Want to buy it?
 and the user's script contained:
 
 @smallexample
+@group
 if header :contains "from" "coyote@@desert.example.org"
   @{
     reject "I am not taking mail from you, and I don't want
             your birdseed, either!";
   @}
+@end group
 @end smallexample
 @noindent
 then the original sender <coyote@@desert.example.org> would receive the
@@ -1362,6 +1424,7 @@ to use the combination of the @code{text:} and @code{#include} keywords,
 e.g.:
 
 @smallexample
+@group
 if header :mime :matches "Content-Type"
           [ "*application/msword;*", "*audio/x-midi*" ]
   @{
@@ -1370,7 +1433,8 @@ if header :mime :matches "Content-Type"
     .
     ;
   @}
-@end smallexample      
+@end group
+@end smallexample
 
 @end deffn
 
@@ -1400,8 +1464,10 @@ required prior to use (@pxref{Require Statement}).
                                 [:program @var{sieve-text}(string)]
 @*Synopsis:
 @smallexample
+@group
 require "moderator"
 moderator @var{args};
+@end group
 @end smallexample
 @*Description:
 @cindex mailman
@@ -1428,7 +1494,7 @@ machine marks the message as deleted, the action replies to the
 control message, thereby causing the submission to be discarded.  The
 @samp{From:} address of the reply can be modified using
 @code{:address} tag.  After discarding the message, @code{moderator}
-marks it as deleted, unless it is given @code{:keep} tag. 
+marks it as deleted, unless it is given @code{:keep} tag.
 
 If the @code{:source} tag is given, its argument specifies a Sieve
 source file to be used on the message.  Otherwise, if @code{:program}
@@ -1436,7 +1502,7 @@ is given, its argument supplies a Sieve program to be used on this
 message.  At most one of these tags may be specified.  Supplying them
 both, or supplying several instances of the same tag, is an error. The
 behavior of the action in this case is undefined.
-   
+
 If neither @code{:program} nor @code{:source} is given,
 @code{moderator} will create a copy of the existing Sieve machine and
 use it on the message.
@@ -1449,11 +1515,13 @@ make sure the message is actually a valid Mailman moderation request
 
 @*Example:
 @smallexample
+@group
 if allof(header :is "Sender" "mailman-bounces@@gnu.org",
          header :is "X-List-Administrivia" "yes")
   @{
      moderator :source "~/.sieve/mailman.sv";
   @}
+@end group
 @end smallexample
 @end deftypefn
 
@@ -1477,9 +1545,11 @@ The example below uses the @command{putmail} utility
 the machine @samp{mail.gnu.org}.
 
 @smallexample
+@group
 require "pipe";
 
 pipe "/usr/bin/putmail smtp://gray@@mail.gnu.org"
+@end group
 @end smallexample
 @end deftypefn
 
@@ -1500,8 +1570,10 @@ pipe "/usr/bin/putmail smtp://gray@@mail.gnu.org"
                           @var{text}(string)
 @*Syntax:
 @smallexample
+@group
 require "vacation";
 vacation @var{args};
+@end group
 @end smallexample
 @*Description:
 The @code{vacation} action returns a message with @var{text} to
@@ -1521,7 +1593,7 @@ subject with @samp{Re:}, or the @var{prefix} given with the
 @code{:reply_prefix} tag.  Before prefixing, any original prefixes
 matching extended regular expression @var{expr} (@code{:reply_regex}
 tag) are stripped from the subject line.  If @code{:reply_regex} is not
-specified, the default regexp is @samp{^re: *}. 
+specified, the default regexp is @samp{^re: *}.
 
 Another headers can be added using the @code{:header} tag.  Its
 argument is a list of header strings, each one having the form
@@ -1625,7 +1697,7 @@ if header :contains "Subject" "$$@{hex:24 24@}" @{
 
 The @samp{hex:} keyword is case-insensitive.  If @var{XX} contains
 invalid hex numbers, the entire sequence is left verbatim.  This is
-illustrated by the following example: 
+illustrated by the following example:
 
 @example
 "$$@{hex:40@}"         @result{} "$@@"
@@ -1692,13 +1764,15 @@ test expression.  If there are multiple values on either side or both
 sides, the test is considered true if any pair is true.  For example,
 
 @example
+@group
 require ["relational", "fileinto"];
 
 if header :value "gt" :comparator "i;ascii-numeric"
                 ["x-spam-level] ["5"]
 @{
   fileinto "spam";
-@}  
+@}
+@end group
 @end example
 
 The @code{:count} keyword counts the specified entities in the message
@@ -1709,6 +1783,7 @@ following script will discard any message with 10 or more recipient
 addresses in the @samp{To} and @samp{Cc} headers:
 
 @example
+@group
 require "relational";
 
 if address :count "ge" :comparator "i;ascii-numeric"
@@ -1716,6 +1791,7 @@ if address :count "ge" :comparator "i;ascii-numeric"
 @{
     discard;
 @}
+@end group
 @end example
 
 @node variables
@@ -1781,6 +1857,7 @@ as it appeared in the first parameter to the @code{set} statement.
 For example:
 
 @example
+@group
 require "variables";
 
 set "sender" "root@*":
@@ -1789,6 +1866,7 @@ if envelope :matches "$@{sender@}"
 @{
    ...
 @}
+@end group
 @end example
 
 @dfn{Match variables} refer to parts of the most recently evaluated
@@ -1801,17 +1879,19 @@ second occurrence and so on.  The wildcards match as little as possible
 (non-greedy matching).  For example:
 
 @example
+@group
 require ["variables", "fileinto"];
 
 if header :matches "List-ID" "*<*@*" @{
    fileinto "INBOX.lists.$@{2@}";
    stop;
 @}
+@end group
 @end example
 
 If @code{:regex} match is used, the match variables starting from
 @samp{$@{1@}} refer to the substrings of the argument value matching
-subsequent parenthesized groups of the regular expression.  
+subsequent parenthesized groups of the regular expression.
 
 @deftypefn Test {} string [@var{comparator}] @
                           [@var{match-type}] @
@@ -1847,7 +1927,7 @@ executing.
 
 @item host
 The fully-qualified domain name of the host where the Sieve script is
-executing. 
+executing.
 
 @item location
 Type of service that is evaluating the script.   Depending on the
@@ -1870,7 +1950,7 @@ evaluated.  Depending on the utility that is evaluating the script it is:
 @multitable @columnfractions 0.6 0.4
 @headitem Utility @tab Location
 @item sieve @tab @samp{post} unless set with the @option{--environment} option.
-@item maidag @tab @samp{"during"}
+@item mda @tab @samp{"during"}
 @item inc @tab @samp{"post"}
 @end multitable
 
@@ -1900,7 +1980,7 @@ header is inserted at the beginning of the header list.  If the tag
                                    [@var{match-type}] @
                                    @var{field-name}(string) @
                                    [@var{value-patterns}(string-list)]
-                                   
+
 Deletes occurrences of the header field matching the criteria.
 
 The @var{value-patterns}, if specified, determines which occurrences
@@ -1939,7 +2019,7 @@ mail archives.  @ref{External Actions, moderator}.
 
 A loadable extension for external command execution.  It provides the
 @code{pipe} action (@pxref{External Actions, pipe}) and test
-(@pxref{External Tests, pipe}).  
+(@pxref{External Tests, pipe}).
 
 @node spamd
 @subsection The spamd extension
@@ -1950,7 +2030,7 @@ loadable extension.  @pxref{External Tests, spamd}.
 @node timestamp
 @subsection The timestamp extension
 
-The loadable extension @code{timestamp} implements a test for 
+The loadable extension @code{timestamp} implements a test for
 comparing the value of a structured date header field with the given
 date.
 
@@ -1994,8 +2074,8 @@ be performed within a string.
 
 @itemize
 @item According to the RFC an error must occur if a @code{require} appears
-after a command other than @code{require}.  The GNU sieve library allows
-interspersing the @code{require} and other statements.  The only
+after a command other than @code{require}.  The GNU sieve library
+allows for interspersing the @code{require} and other statements.  The only
 requirement is that @code{require} must occur before a statement that is
 using the required capability (@pxref{Require Statement}).
 
@@ -2010,8 +2090,8 @@ scan the headers from each part of a multipart message.
 
 @item @code{size} test
 
-The @code{size} test allows to omit the optional argument
-(:over|:under).  In this case exact equality is assumed.
+In case the optional argument (:over|:under) is omitted, exact
+equality is assumed.
 
 @item @code{envelope} test
 
@@ -2021,8 +2101,8 @@ may disappear from the subsequent releases.
 
 @item @code{fileinto} action
 
-The @code{fileinto} action allows to specify permissions on the mailbox,
-in case it will be created (@pxref{fileinto}).
+It is possible to specify permissions on the mailbox, in case it will
+be created (@pxref{fileinto}).
 
 @item Match type optional argument.
 
@@ -2030,4 +2110,3 @@ Along with the usual @code{:is}, @code{:matches} and @code{:contains}
 matching type, GNU sieve library understands @code{:regex} type.  This
 matching type toggles POSIX Extended Regular Expression matching.
 @end enumerate
-

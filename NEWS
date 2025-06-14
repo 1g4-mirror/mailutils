@@ -1,8 +1,9 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-06-08
+GNU mailutils NEWS -- history of user-visible changes. 2025-06-14
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
+Version 3.19.90 (git)
 
 * movemail
 
@@ -13,7 +14,7 @@ remote source mailbox, while downloading only recently received
 messages.  The mode is defined via the "--sync" command line option
 or "sync" configuration statement.  Allowed values are:
 
-  uidnex
+  uidnext
      Use the combination of uidvalidity/uidnext values.  This
      is useful mainly if the source mailbox is accessed via IMAP4
      protocol.  When using this method, movemail stores session
@@ -37,6 +38,26 @@ The option made little sense for movemail and was never used.
 
 This options sets the maximum number of latest messages to process.
 
+* New Sieve test: uidnew
+
+The "uidnew" test keeps track of the processed messages.  It evaluates
+to true if the current message was not processed before.
+
+The test is implemented as an external module.  To require it, use
+
+  require "test-uidnew";
+
+Sample use
+
+  if uidnew
+    {
+      fileinto "store";
+      keep;
+    }
+
+For each processed mailbox, the test keeps its state in a GDBM file
+~/.uidnew.db.  The ":db" tagged argument can be used to alter this
+location.
 
 Version 3.19, 2025-03-22
 
