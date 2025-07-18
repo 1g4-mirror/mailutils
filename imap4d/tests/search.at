@@ -15,19 +15,22 @@
 # along with GNU Mailutils.  If not, see <http://www.gnu.org/licenses/>.
 
 dnl SEARCH_CHECK([NAME],[KW],[ARG],[OUTPUT],[COND])
-m4_define([SEARCH_CHECK],[
+m4_pushdef([INSTALL_INBOX],
+[MUT_MBCOPY($abs_top_srcdir/testsuite/spool/SEARCH_MBOX,INBOX)])
+m4_pushdef([SEARCH_CMD],[SEARCH])
+m4_pushdef([SEARCH_CHECK],[
 AT_SETUP([$1])
 AT_KEYWORDS([search $2])
 IMAP4D_CHECK([
-MUT_MBCOPY($abs_top_srcdir/testsuite/spool/SEARCH_MBOX,INBOX)
+INSTALL_INBOX(SEARCH_MBOX)
 ],
 [1 SELECT INBOX
-2 SEARCH $3
+2 SEARCH_CMD $3
 X LOGOUT
 ],
 [* PREAUTH IMAP4rev1 Test mode
 * SEARCH $4
-2 OK SEARCH Completed
+2 OK SEARCH_CMD Completed
 * BYE Session terminating.
 X OK LOGOUT Completed
 ],
@@ -207,3 +210,21 @@ ICONV_TEST)
 
 m4_popdef([SEARCH_MBOX])
 
+dnl ----------------------------------------------------------------------
+
+m4_pushdef([SEARCH_MBOX],[search.mbox])
+
+m4_pushdef([INSTALL_INBOX],
+[awk '/Subject:/ { if (n++ == 0) print "X-IMAPbase: 1 500"; print "X-UID: " NR } { print }' \
+  $abs_top_srcdir/testsuite/spool/SEARCH_MBOX > INBOX
+])
+
+m4_pushdef([SEARCH_CMD],[UID SEARCH])
+
+SEARCH_CHECK([UID],[search32],
+[1:8],
+[8 22 36 53 68 83 96 107])
+
+m4_popdef([SEARCH_MBOX])
+m4_popdef([INSTALL_INBOX])
+m4_popdef([SEARCH_CHECK])

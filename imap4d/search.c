@@ -620,7 +620,7 @@ parse_simple_key (struct parsebuf *pb)
     {
       mu_msgset_t msgset = parse_msgset_create (pb, mbox, MU_MSGSET_NUM);
       int rc = mu_msgset_parse_imap (msgset,
-				     pb->isuid ? MU_MSGSET_UID : MU_MSGSET_NUM,
+				     MU_MSGSET_NUM,
 				     pb->token, NULL);
 
       if (rc == 0)

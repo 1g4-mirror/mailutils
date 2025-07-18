@@ -58,6 +58,13 @@ Sample use
 For each processed mailbox, the test keeps its state in a GDBM file
 ~/.uidnew.db.  The ":db" tagged argument can be used to alter this
 location.
+
+* Bugfixes
+
+** imap4d UID SEARCH command
+
+The UID SEARCH command incorrectly treated message range argument
+as UIDs instead of as message sequence numbers.
 
 Version 3.19, 2025-03-22
 
