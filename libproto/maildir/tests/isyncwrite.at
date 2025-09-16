@@ -84,7 +84,7 @@ AT_CHECK([cat inbox/.uidvalidity],
 26
 ])
 
-AT_CHECK([newname=$(find inbox/cur -name '*,U=26*' -printf '%f\n')
+AT_CHECK([newname=$(find inbox/cur -name '*,U=26*' | sed -e 's|.*/||')
 echo $newname
 expr "$newname" : '[[0-9][0-9]*\.[0-9][0-9]*_[0-9][0-9]*\..*,U=26:2,]'],
 [0],

@@ -259,6 +259,8 @@ void mu_i_sv_copy_variables (mu_sieve_machine_t child,
 int mu_i_sv_expand_variables (char const *input, size_t len,
 			      char **exp, void *data);
 void mu_i_sv_init_variables (mu_sieve_machine_t mach);
+int mu_i_sv_registry_add (mu_sieve_machine_t mach, const char *name,
+			  mu_sieve_registry_t **retreg);
 
 
 

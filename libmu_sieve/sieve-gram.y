@@ -18,7 +18,7 @@
 
 #ifdef HAVE_CONFIG_H
 # include <config.h>
-#endif  
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <assert.h>
@@ -68,65 +68,65 @@ static void node_list_add (struct mu_sieve_node_list *list,
 %token REQUIRE IF ELSIF ELSE ANYOF ALLOF NOT FALSE TRUE
 
 %type <idx> arg
-%type <slice> arglist maybe_arglist slist stringlist stringorlist 
+%type <slice> arglist maybe_arglist slist stringlist stringorlist
 %type <command> command
 %type <node> action test statement block cond
 %type <node> else_part
-%type <node_list> list testlist elsif_branch maybe_elsif 
+%type <node_list> list testlist elsif_branch maybe_elsif
 
 %%
 
 input        : /* empty */
-               {
+	       {
 		 sieve_tree = NULL;
 	       }
-             | list
+	     | list
 	       {
 		 struct mu_locus_range lr;
 
 		 lr.beg = lr.end = @1.end;
-		 
+
 		 node_list_add (&$1, node_alloc (mu_sieve_node_end, &lr));
 		 sieve_tree = $1.head;
 	       }
-             ;
+	     ;
 
 list         : statement
-               {
+	       {
 		 $$.head = $$.tail = $1;
 	       }
-             | list statement
-               {
+	     | list statement
+	       {
 		 node_list_add (&$1, $2);
 		 $$ = $1;
 	       }
-             ;
+	     ;
 
 statement    : REQUIRE stringorlist ';'
-               {
+	       {
 		 mu_sieve_require (mu_sieve_machine, &$2);
 		 /* Reclaim string slots.  The string data referred to by
 		    $2 are registered in memory_pool, so we don't free them */
 		 mu_sieve_machine->stringcount -= $2.count;
 		 $$ = NULL;
 	       }
-             | action ';'
-	     /* 1  2     3       4    */ 
-             | IF cond block else_part
-               {
+	     | action ';'
+	     /* 1  2     3       4    */
+	     | IF cond block else_part
+	       {
 		 $$ = node_alloc (mu_sieve_node_cond, &@1);
 		 $$->v.cond.expr = $2;
 		 $$->v.cond.iftrue = $3;
 		 $$->v.cond.iffalse = $4;
-	       }		 
-             ;
+	       }
+	     ;
 
 else_part    : maybe_elsif
-               {
+	       {
 		 $$ = $1.head;
 	       }
-             | maybe_elsif ELSE block
-               {
+	     | maybe_elsif ELSE block
+	       {
 		 if ($1.tail)
 		   {
 		     $1.tail->v.cond.iffalse = $3;
@@ -135,19 +135,19 @@ else_part    : maybe_elsif
 		 else
 		   $$ = $3;
 	       }
-             ;
+	     ;
 
 maybe_elsif  : /* empty */
-               {
+	       {
 		 $$.head = $$.tail = NULL;
 	       }
-             | elsif_branch
-             ;
+	     | elsif_branch
+	     ;
 
 /* elsif branches form a singly-linked version of node_list.  Nodes in
    this list are linked by v.cond.iffalse pointer */
 elsif_branch : ELSIF cond block
-               {
+	       {
 		 struct mu_sieve_node *node =
 		   node_alloc (mu_sieve_node_cond, &@1);
 		 node->v.cond.expr = $2;
@@ -155,60 +155,60 @@ elsif_branch : ELSIF cond block
 		 node->v.cond.iffalse = NULL;
 		 $$.head = $$.tail = node;
 	       }
-             | elsif_branch ELSIF cond block
-               {
+	     | elsif_branch ELSIF cond block
+	       {
 		 struct mu_sieve_node *node =
 		   node_alloc (mu_sieve_node_cond, &@2);
 		 node->v.cond.expr = $3;
 		 node->v.cond.iftrue = $4;
 		 node->v.cond.iffalse = NULL;
-		 
+
 		 $1.tail->v.cond.iffalse = node;
 		 $1.tail = node;
 
 		 $$ = $1;
 	       }
-             ;
+	     ;
 
 block        : '{' list '}'
-               {
+	       {
 		 $$ = $2.head;
 	       }
-             ;
+	     ;
 
 testlist     : cond
-               {
+	       {
 		 $$.head = $$.tail = $1;
 	       }
-             | testlist ',' cond
-               {
+	     | testlist ',' cond
+	       {
 		 $3->prev = $1.tail;
 		 $1.tail->next = $3;
 		 $1.tail = $3;
 		 $$ = $1;
 	       }
-             ;
+	     ;
 
 cond         : test
-             | ANYOF '(' testlist ')'
-               {
+	     | ANYOF '(' testlist ')'
+	       {
 		 $$ = node_alloc (mu_sieve_node_anyof, &@1);
 		 $$->v.node = $3.head;
 	       }
-             | ALLOF '(' testlist ')'
-               {
+	     | ALLOF '(' testlist ')'
+	       {
 		 $$ = node_alloc (mu_sieve_node_allof, &@1);
 		 $$->v.node = $3.head;
 	       }
-             | NOT cond
-               {
+	     | NOT cond
+	       {
 		 $$ = node_alloc (mu_sieve_node_not, &@1);
 		 $$->v.node = $2;
 	       }
-             ;
+	     ;
 
 test         : command
-               {
+	       {
 		 mu_sieve_registry_t *reg;
 
 		 mu_locus_range_copy (&mu_sieve_machine->locus, &@1);
@@ -228,7 +228,7 @@ test         : command
 					     $1.ident);
 		     mu_i_sv_error (mu_sieve_machine);
 		   }
-		 
+
 		 $$ = node_alloc (mu_sieve_node_test, &@1);
 		 $$->v.command.reg = reg;
 		 $$->v.command.argstart = $1.first;
@@ -237,33 +237,33 @@ test         : command
 		 $$->v.command.comparator = NULL;
 		 mu_i_sv_lint_command (mu_sieve_machine, $$);
 	       }
-             | TRUE
+	     | TRUE
 	       {
 		 $$ = node_alloc (mu_sieve_node_true, &@1);
 	       }
-             | FALSE
+	     | FALSE
 	       {
 		 $$ = node_alloc (mu_sieve_node_false, &@1);
 	       }
-             ;
+	     ;
 
 command      : IDENT maybe_arglist
-               {
+	       {
 		 $$.ident = $1;
 		 $$.idloc = @1;
 		 $$.first = $2.first;
 		 $$.count = $2.count;
 	       }
-             ;
+	     ;
 
 action       : command
-               {
+	       {
 		 mu_sieve_registry_t *reg;
 
 		 mu_locus_range_copy (&mu_sieve_machine->locus, &@1);
 		 reg = mu_sieve_registry_lookup (mu_sieve_machine, $1.ident,
 						 mu_sieve_record_action);
-		 
+
 		 if (!reg)
 		   {
 		     mu_diag_at_locus_range (MU_LOG_ERROR, &$1.idloc,
@@ -278,89 +278,89 @@ action       : command
 					     $1.ident);
 		     mu_i_sv_error (mu_sieve_machine);
 		   }
-		 
+
 		 $$ = node_alloc(mu_sieve_node_action, &@1);
 		 $$->v.command.reg = reg;
 		 $$->v.command.argstart = $1.first;
 		 $$->v.command.argcount = $1.count;
 		 $$->v.command.tagcount = 0;
-		 mu_i_sv_lint_command (mu_sieve_machine, $$);		 
+		 mu_i_sv_lint_command (mu_sieve_machine, $$);
 	       }
-             ;
+	     ;
 
 maybe_arglist: /* empty */
-               {
+	       {
 		 $$.first = 0;
 		 $$.count = 0;
 	       }
-             | arglist
+	     | arglist
 	     ;
 
 arglist      : arg
-               {
+	       {
 		 $$.first = $1;
 		 $$.count = 1;
-	       }		 
-             | arglist arg
-               {
+	       }
+	     | arglist arg
+	       {
 		 $1.count++;
 		 $$ = $1;
 	       }
-             ;
+	     ;
 
 arg          : stringlist
-               {		 
+	       {
 		 $$ = mu_sieve_value_create (mu_sieve_machine,
 					     SVT_STRING_LIST, &@1, &$1);
 	       }
-             | STRING
-               {
-		 $$ = mu_sieve_value_create (mu_sieve_machine, SVT_STRING,
-					     &@1, $1);
-               } 
-             | MULTILINE
-               {
+	     | STRING
+	       {
 		 $$ = mu_sieve_value_create (mu_sieve_machine, SVT_STRING,
 					     &@1, $1);
 	       }
-             | NUMBER
-               {
+	     | MULTILINE
+	       {
+		 $$ = mu_sieve_value_create (mu_sieve_machine, SVT_STRING,
+					     &@1, $1);
+	       }
+	     | NUMBER
+	       {
 		 $$ = mu_sieve_value_create (mu_sieve_machine, SVT_NUMBER,
 					     &@1, &$1);
 	       }
-             | TAG
-               {
+	     | TAG
+	       {
 		 $$ = mu_sieve_value_create (mu_sieve_machine, SVT_TAG,
 					     &@1, $1);
 	       }
-             ;
+	     ;
 
 stringorlist : STRING
-               {
+	       {
 		 $$.first = mu_i_sv_string_create (mu_sieve_machine, $1);
 		 $$.count = 1;
 	       }
-             | stringlist
-             ;
+	     | stringlist
+	     ;
 
 stringlist   : '[' slist ']'
-               {
+	       {
 		 $$ = $2;
 	       }
-             ;
+	     ;
 
 slist        : STRING
-               {
+	       {
 		 $$.first = mu_i_sv_string_create (mu_sieve_machine, $1);
 		 $$.count = 1;
 	       }
-             | slist ',' STRING
-               {
+	     | slist ',' STRING
+	       {
 		 mu_i_sv_string_create (mu_sieve_machine, $3);
 		 $1.count++;
 		 $$ = $1;
 	       }
-             ;
+	     ;
 
 %%
 
@@ -432,7 +432,7 @@ dump_node_noop (mu_stream_t str, struct mu_sieve_node *node, unsigned level,
 		struct mu_sieve_machine *mach)
 {
   indent (str, level);
-  mu_stream_printf (str, "NOOP\n");  
+  mu_stream_printf (str, "NOOP\n");
 }
 
 /* mu_sieve_node_false */
@@ -488,20 +488,20 @@ mu_i_sv_valf (mu_sieve_machine_t mach, mu_stream_t str, mu_sieve_value_t *val)
     case SVT_VOID:
       mu_stream_printf (str, "(void)");
       break;
-      
+
     case SVT_NUMBER:
       mu_stream_printf (str, "%zu", val->v.number);
       break;
-      
+
     case SVT_STRING:
       mu_stream_printf (str, "\"%s\"",
 			mu_sieve_string_raw (mach, &val->v.list, 0)->orig);
       break;
-      
+
     case SVT_STRING_LIST:
       {
 	size_t i;
-	
+
 	mu_stream_printf (str, "[");
 	for (i = 0; i < val->v.list.count; i++)
 	  {
@@ -513,22 +513,22 @@ mu_i_sv_valf (mu_sieve_machine_t mach, mu_stream_t str, mu_sieve_value_t *val)
 	mu_stream_printf (str, "]");
       }
       break;
-      
+
     case SVT_TAG:
       mu_stream_printf (str, ":%s", val->v.string);
       break;
-      
+
     default:
       abort ();
     }
 }
-  
+
 static void
 dump_node_command (mu_stream_t str, struct mu_sieve_node *node, unsigned level,
 		   struct mu_sieve_machine *mach)
 {
   size_t i;
-  
+
   indent (str, level);
   mu_stream_printf (str, "COMMAND %s", node->v.command.reg->name);
   for (i = 0; i < node->v.command.argcount + node->v.command.tagcount; i++)
@@ -542,7 +542,7 @@ free_node_cond (struct mu_sieve_node *node)
 {
   tree_free (&node->v.cond.expr);
   tree_free (&node->v.cond.iftrue);
-  tree_free (&node->v.cond.iffalse);	     
+  tree_free (&node->v.cond.iffalse);
 }
 
 static void
@@ -571,13 +571,13 @@ static void
 code_node_cond (struct mu_sieve_machine *mach, struct mu_sieve_node *node)
 {
   size_t br1;
-  
+
   tree_code (mach, node->v.cond.expr);
   mu_i_sv_code (mach, (sieve_op_t) _mu_i_sv_instr_brz);
   br1 = mach->pc;
   mu_i_sv_code (mach, (sieve_op_t) 0);
   tree_code (mach, node->v.cond.iftrue);
-  
+
   if (node->v.cond.iffalse)
     {
       size_t br2;
@@ -585,7 +585,7 @@ code_node_cond (struct mu_sieve_machine *mach, struct mu_sieve_node *node)
       mu_i_sv_code (mach, (sieve_op_t) _mu_i_sv_instr_branch);
       br2 = mach->pc;
       mu_i_sv_code (mach, (sieve_op_t) 0);
-      
+
       mach->prog[br1].pc = mach->pc - br1 - 1;
 
       tree_code (mach, node->v.cond.iffalse);
@@ -594,7 +594,7 @@ code_node_cond (struct mu_sieve_machine *mach, struct mu_sieve_node *node)
   else
     mach->prog[br1].pc = mach->pc - br1 - 1;
 }
-  
+
 static void
 dump_node_cond (mu_stream_t str, struct mu_sieve_node *node, unsigned level,
 		struct mu_sieve_machine *mach)
@@ -630,40 +630,46 @@ optimize_x_of (struct mu_sieve_node *node, enum mu_sieve_node_type solve)
   struct mu_sieve_node *cur;
   tree_optimize (node->v.node);
   cur = node->v.node;
-  while (cur)
+  if (cur->next == NULL)
+    node_replace (node, cur);
+  else
     {
-      struct mu_sieve_node *next = cur->next;
-      switch (cur->type)
+      while (cur)
 	{
-	case mu_sieve_node_false:
-	case mu_sieve_node_true:
-	  if (cur->type == solve)
+	  struct mu_sieve_node *next = cur->next;
+	  switch (cur->type)
 	    {
-	      tree_free (&node->v.node);
-	      node->type = solve;
-	      return;
-	    }
-	  else
-	    {
-	      if (cur->prev)
-		cur->prev->next = next;
+	    case mu_sieve_node_false:
+	    case mu_sieve_node_true:
+	      if (cur->type == solve)
+		{
+		  tree_free (&node->v.node);
+		  node->type = solve;
+		  return;
+		}
 	      else
-		node->v.node = next;
-	      if (next)
-		next->prev = cur->prev;
-	      node_free (cur);
-	    }
-	  break;
+		{
+		  if (cur->prev)
+		    cur->prev->next = next;
+		  else
+		    node->v.node = next;
+		  if (next)
+		    next->prev = cur->prev;
+		  node_free (cur);
+		}
+	      break;
 
-	default:
-	  break;
+	    default:
+	      break;
+	    }
+
+	  cur = next;
 	}
-      
-      cur = next;
+
+      if (!node->v.node)
+	node->type = solve == mu_sieve_node_false
+			  ? mu_sieve_node_true : mu_sieve_node_false;
     }
-  
-  if (!node->v.node)
-    node->type = solve == mu_sieve_node_false ? mu_sieve_node_true : mu_sieve_node_false;
 }
 
 static void
@@ -673,7 +679,7 @@ code_node_x_of (struct mu_sieve_machine *mach, struct mu_sieve_node *node,
   struct mu_sieve_node *cur = node->v.node;
   size_t pc = 0;
   size_t end;
-  
+
   while (cur)
     {
       node_code (mach, cur);
@@ -700,9 +706,11 @@ static void
 dump_node_x_of (mu_stream_t str, struct mu_sieve_node *node, unsigned level,
 		mu_sieve_machine_t mach)
 {
+  enum mu_sieve_node_type t = node->type;
+
   indent (str, level);
   mu_stream_printf (str, "%s:\n",
-		    node->type == mu_sieve_node_allof ? "ALLOF" : "ANYOF");
+		    t == mu_sieve_node_allof ? "ALLOF" : "ANYOF");
 
   ++level;
   node = node->v.node;
@@ -714,11 +722,11 @@ dump_node_x_of (mu_stream_t str, struct mu_sieve_node *node, unsigned level,
 	{
 	  indent (str, level);
 	  mu_stream_printf (str, "%s:\n",
-			    node->type == mu_sieve_node_allof ? "AND" : "OR");
+			    t == mu_sieve_node_allof ? "AND" : "OR");
 	}
     }
 }
-  
+
 /* mu_sieve_node_anyof */
 static void
 optimize_node_anyof (struct mu_sieve_node *node)
@@ -762,7 +770,7 @@ optimize_node_not (struct mu_sieve_node *node)
       tree_free (&node->v.node);
       node->type = mu_sieve_node_true;
       break;
-      
+
     case mu_sieve_node_true:
       tree_free (&node->v.node);
       node->type = mu_sieve_node_false;
@@ -859,7 +867,7 @@ node_replace (struct mu_sieve_node *node, struct mu_sieve_node *repl)
 
   if ((int)node->type >= MU_ARRAY_SIZE (node_descr))
     abort ();
-  
+
   copy = *node;
   if (repl)
     {
@@ -876,7 +884,7 @@ node_replace (struct mu_sieve_node *node, struct mu_sieve_node *repl)
 	  else if (repl == copy.v.cond.iffalse)
 	    copy.v.cond.iffalse = NULL;
 	  break;
-	  
+
 	case mu_sieve_node_not:
 	  if (repl == copy.v.node)
 	    copy.v.node = NULL;
@@ -884,6 +892,29 @@ node_replace (struct mu_sieve_node *node, struct mu_sieve_node *repl)
 
 	default:
 	  break;
+	}
+      if (node->next)
+	{
+	  if (repl->next)
+	    {
+	      struct mu_sieve_node *tail;
+	      for (tail = repl->next; tail->next; tail = tail->next)
+		;
+	      if (tail)
+		{
+		  node->next->prev = tail;
+		  tail->next = node->next;
+
+		  node->next = repl->next;
+		  node->next->prev = node;
+		}
+	    }
+	}
+      else
+	{
+	  node->next = repl->next;
+	  if (node->next)
+	    node->next->prev = node;
 	}
     }
   else
@@ -911,7 +942,7 @@ node_dump (mu_stream_t str, struct mu_sieve_node *node, unsigned level,
 	   struct mu_sieve_machine *mach)
 {
   if ((int)node->type >= MU_ARRAY_SIZE (node_descr)
-      || !node_descr[node->type].dump_fn) 
+      || !node_descr[node->type].dump_fn)
     abort ();
   node_descr[node->type].dump_fn (str, node, level, mach);
 }
@@ -958,7 +989,7 @@ tree_dump (mu_stream_t str, struct mu_sieve_node *tree, unsigned level,
       node_dump (str, tree, level, mach);
       tree = tree->next;
     }
-}  
+}
 
 void
 mu_i_sv_error (mu_sieve_machine_t mach)
@@ -985,12 +1016,12 @@ mu_sieve_machine_create (mu_sieve_machine_t *pmach)
       free (mach);
       return rc;
     }
-  
+
   mach->data = NULL;
 
   mu_sieve_set_diag_stream (mach, mu_strerr);
   mu_sieve_set_dbg_stream (mach, mu_strerr);
-  
+
   *pmach = mach;
   return 0;
 }
@@ -999,7 +1030,7 @@ void
 mu_i_sv_free_stringspace (mu_sieve_machine_t mach)
 {
   size_t i;
-  
+
   for (i = 0; i < mach->stringcount; i++)
     {
       if (mach->stringspace[i].rx)
@@ -1010,7 +1041,7 @@ mu_i_sv_free_stringspace (mu_sieve_machine_t mach)
       /* There's no need to free mach->stringspace[i].exp, because
 	 it is allocated in mach's memory pool */
     }
-}  
+}
 
 int
 mu_sieve_machine_reset (mu_sieve_machine_t mach)
@@ -1020,12 +1051,12 @@ mu_sieve_machine_reset (mu_sieve_machine_t mach)
     case mu_sieve_state_init:
       /* Nothing to do */
       return 0;
-      
+
     case mu_sieve_state_error:
     case mu_sieve_state_compiled:
       /* Do the right thing */
       break;
-      
+
     case mu_sieve_state_running:
     case mu_sieve_state_disass:
       /* Can't reset a running machine */
@@ -1033,11 +1064,11 @@ mu_sieve_machine_reset (mu_sieve_machine_t mach)
     }
 
   mu_i_sv_free_stringspace (mach);
-  mu_list_clear (mach->memory_pool);
   mu_list_clear (mach->destr_list);
   mu_opool_free (mach->string_pool, NULL);
   mu_i_sv_free_idspace (mach);
   mu_list_clear (mach->registry);
+  mu_list_clear (mach->memory_pool);
 
   mach->stringspace = NULL;
   mach->stringcount = 0;
@@ -1047,6 +1078,10 @@ mu_sieve_machine_reset (mu_sieve_machine_t mach)
   mach->valcount = 0;
   mach->valmax = 0;
 
+  mach->idspace = NULL;
+  mach->idcount = 0;
+  mach->idmax = 0;
+
   mach->progsize = 0;
   mach->prog = NULL;
 
@@ -1055,7 +1090,7 @@ mu_sieve_machine_reset (mu_sieve_machine_t mach)
   mach->match_buf = NULL;
   mach->match_count = 0;
   mach->match_max = 0;
-  
+
   mach->state = mu_sieve_state_init;
 
   return 0;
@@ -1066,9 +1101,7 @@ regdup (void *item, void *data)
 {
   mu_sieve_registry_t *reg = item;
   mu_sieve_machine_t mach = data;
-
-  mu_sieve_registry_require (mach, reg->name, reg->type);
-  return 0;
+  return mu_sieve_registry_clone (mach, reg);
 }
 
 static void
@@ -1092,10 +1125,10 @@ mu_sieve_machine_clone (mu_sieve_machine_t const parent,
   size_t i;
   mu_sieve_machine_t child;
   int rc;
-  
+
   if (!parent || parent->state == mu_sieve_state_error)
     return EINVAL;
-  
+
   rc = mu_sieve_machine_create (&child);
   if (rc)
     return rc;
@@ -1104,21 +1137,31 @@ mu_sieve_machine_clone (mu_sieve_machine_t const parent,
 
   if (rc == 0)
     {
-      child->state = mu_sieve_state_init;
+      switch (parent->state)
+	{
+	case mu_sieve_state_running:
+	case mu_sieve_state_disass:
+	  child->state = mu_sieve_state_compiled;
+	  break;
+
+	default:
+	  child->state = parent->state;
+	}
+
       mu_i_sv_register_standard_actions (child);
       mu_i_sv_register_standard_tests (child);
       mu_i_sv_register_standard_comparators (child);
 
       /* Load necessary modules */
       mu_list_foreach (parent->registry, regdup, child);
-  
+
       /* Copy identifiers */
       child->idspace = mu_sieve_calloc (child, parent->idcount,
 					sizeof (child->idspace[0]));
       child->idcount = child->idmax = parent->idcount;
       for (i = 0; i < child->idcount; i++)
-	child->idspace[i] = mu_sieve_strdup (parent, parent->idspace[i]);
-      
+	child->idspace[i] = mu_sieve_strdup (child, parent->idspace[i]);
+
       /* Copy string constants */
       child->stringspace = mu_sieve_calloc (child, parent->stringcount,
 					    sizeof (child->stringspace[0]));
@@ -1127,7 +1170,7 @@ mu_sieve_machine_clone (mu_sieve_machine_t const parent,
 	{
 	  memset (&child->stringspace[i], 0, sizeof (child->stringspace[0]));
 	  child->stringspace[i].orig =
-	    mu_sieve_strdup (parent, parent->stringspace[i].orig);
+	    mu_sieve_strdup (child, parent->stringspace[i].orig);
 	}
 
       /* Copy value space */
@@ -1145,12 +1188,12 @@ mu_sieve_machine_clone (mu_sieve_machine_t const parent,
 	      child->valspace[i].v.string =
 		mu_sieve_strdup (child, parent->valspace[i].v.string);
 	      break;
-	      
+
 	    default:
 	      child->valspace[i].v = parent->valspace[i].v;
 	    }
 	}
-      
+
       /* Copy progspace */
       child->progsize = parent->progsize;
       child->prog = mu_sieve_calloc (child, parent->progsize,
@@ -1167,22 +1210,22 @@ mu_sieve_machine_clone (mu_sieve_machine_t const parent,
 	  child->match_count = 0;
 	  child->match_max = 0;
 	}
-      
+
       /* Copy user-defined settings */
-      
+
       child->dry_run     = parent->dry_run;
-      
+
       copy_stream_state (child, parent);
-      
+
       child->data = parent->data;
       child->logger = parent->logger;
       child->daemon_email = parent->daemon_email;
-      
+
       *pmach = child;
     }
   else
     mu_sieve_machine_destroy (&child);
-  
+
   return rc;
 }
 
@@ -1193,7 +1236,7 @@ mu_sieve_machine_dup (mu_sieve_machine_t const in, mu_sieve_machine_t *out)
   mu_sieve_machine_t mach;
 
   if (!in || in->state == mu_sieve_state_error)
-    return EINVAL; 
+    return EINVAL;
   mach = malloc (sizeof (*mach));
   if (!mach)
     return ENOMEM;
@@ -1229,17 +1272,17 @@ mu_sieve_machine_dup (mu_sieve_machine_t const in, mu_sieve_machine_t *out)
       mach->reg = 0;
 
       mach->dry_run = in->dry_run;
-      
+
       mach->state_flags = in->state_flags;
       mach->err_mode    = in->err_mode;
       mu_locus_range_copy (&mach->err_locus, &in->err_locus);
       mach->dbg_mode    = in->dbg_mode;
-      mu_locus_range_copy (&mach->dbg_locus, &in->dbg_locus);  
-      
+      mu_locus_range_copy (&mach->dbg_locus, &in->dbg_locus);
+
       copy_stream_state (mach, in);
 
       mu_i_sv_copy_variables (mach, in);
-      
+
       mach->data = in->data;
       mach->logger = in->logger;
       mach->daemon_email = in->daemon_email;
@@ -1248,7 +1291,7 @@ mu_sieve_machine_dup (mu_sieve_machine_t const in, mu_sieve_machine_t *out)
     }
   else
     mu_sieve_machine_destroy (&mach);
-  
+
   return rc;
 }
 
@@ -1335,7 +1378,7 @@ mu_sieve_get_daemon_email (mu_sieve_machine_t mach)
   if (!mach->daemon_email)
     {
       const char *domain = NULL;
-      
+
       mu_get_user_email_domain (&domain);
       mach->daemon_email = mu_sieve_malloc (mach,
 					    sizeof(MAILER_DAEMON_PFX) +
@@ -1373,7 +1416,7 @@ mu_sieve_machine_add_destructor (mu_sieve_machine_t mach,
 {
   int rc;
   struct sieve_destr_record *p;
-  
+
   if (!mach->destr_list)
     {
       rc = mu_list_create (&mach->destr_list);
@@ -1436,8 +1479,8 @@ with_machine (mu_sieve_machine_t mach, int (*thunk) (void *), void *data)
   rc = mu_sieve_machine_reset (mach);
   if (rc)
     return rc;
-  
-  save_errstr = mu_strerr;  
+
+  save_errstr = mu_strerr;
   mu_stream_ref (save_errstr);
   mu_strerr = mach->errstream;
   mu_stream_ref (mu_strerr);
@@ -1462,7 +1505,7 @@ with_machine (mu_sieve_machine_t mach, int (*thunk) (void *), void *data)
     }
   else
     mach->state = mu_sieve_state_error;
-  
+
   return rc;
 }
 
@@ -1472,7 +1515,7 @@ string_rescan (mu_sieve_machine_t mach)
 {
   size_t i;
   int hasvar = mu_sieve_has_variables (mach);
-  
+
   for (i = 0; i < mach->stringcount; i++)
     {
       mach->stringspace[i].changed = 0;
@@ -1508,7 +1551,7 @@ sieve_parse (void)
   rc = yyparse ();
   mu_stream_ioctl (mu_strerr, MU_IOCTL_LOGSTREAM,
 		   MU_IOCTL_LOGSTREAM_SET_MODE, &old_mode);
-  
+
   mu_i_sv_lex_finish ();
   if (rc)
     mu_i_sv_error (mu_sieve_machine);
@@ -1530,11 +1573,11 @@ sieve_parse (void)
       /* Clear location, so that mu_i_sv_locus will do its job. */
       /* FIXME: is it still needed? */
       mu_locus_range_deinit (&mu_sieve_machine->locus);
-      
+
       tree_code (mu_sieve_machine, sieve_tree);
       mu_i_sv_code (mu_sieve_machine, (sieve_op_t) (sieve_instr_t) 0);
     }
-  
+
   if (rc == 0)
     {
       if (mu_sieve_machine->state == mu_sieve_state_error)
@@ -1578,7 +1621,7 @@ sieve_compile_strbuf (void *name)
   if (mu_i_sv_lex_begin_string (buf->ptr, buf->size, buf->pt) == 0)
     return sieve_parse ();
   return MU_ERR_FAILURE;
-} 
+}
 
 int
 mu_sieve_compile_text (mu_sieve_machine_t mach,
@@ -1591,5 +1634,3 @@ mu_sieve_compile_text (mu_sieve_machine_t mach,
   buf.pt = loc;
   return with_machine (mach, sieve_compile_strbuf, &buf);
 }
-
-

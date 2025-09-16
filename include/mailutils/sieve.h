@@ -175,6 +175,8 @@ mu_sieve_registry_t *mu_sieve_registry_lookup (mu_sieve_machine_t mach,
 					       enum mu_sieve_record type);
 int mu_sieve_registry_require (mu_sieve_machine_t mach, const char *name,
 			       enum mu_sieve_record type);
+int mu_sieve_registry_clone (mu_sieve_machine_t mach,
+			     mu_sieve_registry_t *reg);
 
 void mu_sieve_register_test_ext (mu_sieve_machine_t mach,
 				 const char *name, mu_sieve_handler_t handler,
