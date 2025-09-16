@@ -4,4 +4,5 @@
 
 PATH=@abs_builddir@/..:$PATH
 MU_DEFAULT_SCHEME=@MU_DEFAULT_SCHEME@
+unset MAIL_DUMP
 . $abs_top_srcdir/mda/tests/mda.sh
