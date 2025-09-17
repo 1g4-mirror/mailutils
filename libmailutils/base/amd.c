@@ -476,7 +476,10 @@ amd_open (mu_mailbox_t mailbox, int flags)
 	{
 	  int rc;
 	  int perms = mu_stream_flags_to_mode (flags, 1);
-	  if (mkdir (amd->name, S_IRUSR|S_IWUSR|S_IXUSR|perms))
+	  int u = umask (0);
+	  rc = mkdir (amd->name, S_IRUSR|S_IWUSR|S_IXUSR|perms);
+	  umask (u);
+	  if (rc)
 	    return errno;
 	  if (stat (amd->name, &st) < 0)
 	    return errno;

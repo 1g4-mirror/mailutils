@@ -80,9 +80,10 @@ int
 mu_parse_stream_perm_string (int *pmode, const char *str, const char **endp)
 {
   int mode = 0;
-  int f = 0;
+  int f;
   while (*str)
     {
+      f = 0;
       switch (*str)
 	{
 	case 'g':

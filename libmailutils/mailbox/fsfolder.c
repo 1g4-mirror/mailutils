@@ -120,15 +120,37 @@ _fsfolder_destroy (mu_folder_t folder)
     }
 }
 
-/* Noop. */
 static int
-_fsfolder_open (mu_folder_t folder, int flags MU_ARG_UNUSED)
+_fsfolder_open (mu_folder_t folder, int flags)
 {
   struct _mu_fsfolder *fsfolder = folder->data;
-  if (flags & MU_STREAM_CREAT)
+  struct stat st;
+
+  if (stat (fsfolder->dirname, &st))
     {
-      return (mkdir (fsfolder->dirname, S_IRWXU) == 0) ? 0 : errno;
+      if (errno == ENOENT && (flags & MU_STREAM_CREAT))
+	{
+	  int rc;
+	  int u = umask (0);
+
+	  if (flags & MU_STREAM_INTERDIR)
+	    rc = mu_mkinterdir (fsfolder->dirname, S_IRWXU, S_IRWXU);
+	  else
+	    {
+	      if (mkdir (fsfolder->dirname, S_IRWXU) && errno != EEXIST)
+		rc = errno;
+	      else
+		rc = 0;
+	    }
+
+	  umask (u);
+	  return rc;
+	}
+      else
+	return errno;
     }
+  else if (!S_ISDIR (st.st_mode))
+    return ENOTDIR;
   return 0;
 }
 

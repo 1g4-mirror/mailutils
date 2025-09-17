@@ -40,6 +40,7 @@ libbase_la_SOURCES = \
  getpass.c\
  glob.c\
  hostname.c\
+ interdir.c\
  iterator.c\
  kwd.c\
  lcall.c\

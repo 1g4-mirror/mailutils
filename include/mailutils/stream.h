@@ -47,7 +47,9 @@ enum mu_buffer_type
 /* Not used                   0x00000040 */
 /* Not used. Intended for mailboxes only. */
 #define MU_STREAM_NONLOCK     0x00000080
-/* Not used as well           0x00000100  */
+/* When used with MU_STREAM_CREAT, create also intermediate directories
+   as needed (for fs-backed streams). */
+#define MU_STREAM_INTERDIR    0x00000100
 /* FIXME: This one affects only mailboxes */  
 #define MU_STREAM_QACCESS     0x00000200
 

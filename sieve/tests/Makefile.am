@@ -30,6 +30,7 @@ TESTSUITE_AT += \
   exists.at\
   ext.at\
   false.at\
+  fileinto.at\
   header.at\
   i-casemap.at\
   i-numeric.at\

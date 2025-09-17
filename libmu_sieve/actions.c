@@ -193,6 +193,8 @@ sieve_action_fileinto (mu_sieve_machine_t mach)
 	  mu_sieve_abort (mach);
 	}
     }
+  if (mu_sieve_get_tag (mach, "interdir", SVT_VOID, NULL))
+    mbflags |= MU_STREAM_INTERDIR;
   
   mu_sieve_log_action (mach, "FILEINTO",
 		       _("delivering into %s"), filename);
@@ -631,7 +633,8 @@ perms_tag_checker (mu_sieve_machine_t mach)
 
       if (strcmp (t->tag, "permissions") == 0)
 	{
-	  if (mu_parse_stream_perm_string (&flag, t->v.string, &p))
+	  char *s = mu_sieve_string (mach, &t->v.list, 0);
+	  if (mu_parse_stream_perm_string (&flag, s, &p))
 	    {
 	      mu_diag_at_locus_range (MU_LOG_ERROR, &t->locus,
 				      _("invalid permissions (near %s)"), p);
@@ -647,12 +650,18 @@ static mu_sieve_tag_def_t perms_tags[] = {
   { "permissions", SVT_STRING },
   { NULL }
 };
-  
-static mu_sieve_tag_group_t fileinto_tag_groups[] = {
-  { perms_tags, perms_tag_checker },
+
+static mu_sieve_tag_def_t interdir_tags[] = {
+  { "interdir", SVT_VOID },
   { NULL }
 };
-  
+
+static mu_sieve_tag_group_t fileinto_tag_groups[] = {
+  { perms_tags, perms_tag_checker },
+  { interdir_tags, NULL },
+  { NULL }
+};
+
 void
 mu_i_sv_register_standard_actions (mu_sieve_machine_t mach)
 {

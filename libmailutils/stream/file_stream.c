@@ -170,8 +170,31 @@ fd_open (struct _mu_stream *str)
 	  /* Oops bail out.  */
 	  if (errno != ENOENT)
 	    return errno;
-	  fd = open (fstr->filename, oflg|O_CREAT|O_EXCL,
-		     0600 | mu_stream_flags_to_mode (fstr->stream.flags, 0));
+	  else
+	    {
+	      int u = umask (0);
+	      int mode = mu_stream_flags_to_mode (fstr->stream.flags, 0);
+	      fd = open (fstr->filename, oflg|O_CREAT|O_EXCL, 0600 | mode);
+	      if (fd == -1 && errno == ENOENT
+		  && (fstr->stream.flags & MU_STREAM_INTERDIR))
+		{
+		  int e = errno;
+		  int dirmode = 0700 | mode;
+		  char *dirname;
+		  if (mu_filename_split (fstr->filename, &dirname, NULL))
+		    {
+		      if (mu_mkinterdir (dirname, dirmode, dirmode) == 0)
+			fd = open (fstr->filename, oflg|O_CREAT|O_EXCL,
+				   0600 | mode);
+		      else
+			errno = e;
+		      free (dirname);
+		    }
+		  else
+		    errno = e;
+		}
+	      umask (u);
+	    }
 	}
     }
   else

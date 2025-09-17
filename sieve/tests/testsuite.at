@@ -120,6 +120,7 @@ m4_include([false.at])
 m4_include([true.at])
 m4_include([not.at])
 m4_include([action.at])
+m4_include([fileinto.at])
 m4_include([redirect.at])
 m4_include([reject.at])
 

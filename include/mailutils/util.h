@@ -24,6 +24,8 @@
 #include <mailutils/types.h>
 #include <mailutils/cidr.h>
 #include <mailutils/filter.h>
+#include <stddef.h>
+#include <sys/stat.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -64,6 +66,12 @@ char *mu_make_file_name_suf (const char *dir, const char *file,
 			     const char *suf);
 #define mu_make_file_name(dir, file) mu_make_file_name_suf (dir, file, NULL)
 
+int mu_mkinterdir (char const *name, mode_t mode, mode_t intermode);
+char const *mu_filename_split (char const *filename, char **dirname,
+			       char **basename);
+static inline char const *mu_file_basename(char const *filename) {
+  return mu_filename_split (filename, NULL, NULL);
+}
   /* ------------------------ */
   /* Temporary file creation. */
   /* ------------------------ */
