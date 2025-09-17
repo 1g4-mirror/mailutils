@@ -1,7 +1,54 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-07-30
+GNU mailutils NEWS -- history of user-visible changes. 2025-09-17
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
+
+Version 3.20.90 (git)
+
+* Optionally create intermediate directories when creating mailboxes.
+
+* Sieve
+
+** Fileinto action: new option :interdir
+
+The option informs fileinto that it should create missing intermediate
+directories when creating a mailbox.
+
+* Variable expansions in configuration statements.
+
+All statements that allow for variable expansion now support
+shell-compatible constructs:
+
+   ${variable#word}           Remove shortest prefix pattern.
+   ${variable##word}          Remove longest prefix pattern.
+   ${variable%word}           Remove shortest suffix pattern.
+   ${variable%%word}          Remove longest suffix pattern.
+
+Additionally, the following constructs are supported:
+
+   ${variable/pattern/subst}
+      Pattern substitution.  Expand all three parts, and replace the
+      longest match of pattern against the expansion of variable with
+      the expansion of subst.
+
+   ${variable:|word1|word2}
+      Expand to word1 if variable is set and not empty, and to
+      word2 otherwise.
+
+* Bugfixes
+
+** Sieve: fix coredump on parsing "fileinto :permission" action.
+
+** Sieve: fix optimizer.
+
+** Library: fix parsing ls-compatible permission strings.
+
+** Library: fix mu_sieve_machine_clone function.
+
+** Configuration: use '\' to escape delimiters in some statements.
+
+This affects statements whose arguments are colon- or comma-delimited
+strings, e.g. ldap.field-map.
 
 Version 3.20, 2025-07-30
 
