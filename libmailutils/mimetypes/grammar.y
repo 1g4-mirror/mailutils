@@ -22,33 +22,6 @@
 #include <mailutils/mimetypes.h>
 #include <grammar.h>
 
-static void
-yyprint (FILE *output, unsigned short toknum, YYSTYPE val)
-{
-  switch (toknum)
-    {
-    case TYPE:
-    case IDENT:
-    case STRING:
-      fprintf (output, "[%lu] %s", (unsigned long) val.string.len,
-	       val.string.ptr);
-      break;
-
-    case EOL:
-      fprintf (output, "\\n");
-      break;
-      
-    default:
-      if (mu_isprint (toknum))
-	fprintf (output, "'%c'", toknum);
-      else
-	fprintf (output, "tok(%d)", toknum);
-      break;
-    }
-}
-
-#define YYPRINT yyprint
-  
 static struct node *make_node (mu_mimetypes_t mth,
                                enum node_type type,
 			       struct mu_locus_range const *loc); 
