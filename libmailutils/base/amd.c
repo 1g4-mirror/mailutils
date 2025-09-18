@@ -493,8 +493,7 @@ amd_open (mu_mailbox_t mailbox, int flags)
       else
 	return errno;
     }
-    
-  if (!S_ISDIR (st.st_mode))
+  else if (!S_ISDIR (st.st_mode))
     return EINVAL;
 
   if (access (amd->name,
