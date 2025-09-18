@@ -1,4 +1,4 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-09-17
+GNU mailutils NEWS -- history of user-visible changes. 2025-09-18
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
@@ -34,6 +34,38 @@ Additionally, the following constructs are supported:
    ${variable:|word1|word2}
       Expand to word1 if variable is set and not empty, and to
       word2 otherwise.
+
+* Changes in ldap.field_map configuration statement
+
+This statement was originally intended to keep LDAP attribute name
+associations.  Now, apart from attribute names, it's values can
+store arbitrary strings.  These are so called "immediate values".
+
+If the value after the equals sign begins with a letter, it is taken
+as LDAP attribute name.  Otherwise, it is an immediate value.  It is
+expanded as described in subsection 3.2.2 "Configuration Variables" of
+the documentation, and the resulting value is used as the attribute
+value.  Expansion occurs after all LDAP attribute names have been
+retrieved.  Their values are available as variables named after getpw*
+column names (i.e. name, passwd, uid, gid, gecos, dir, shell, mailbox,
+quota).
+
+Single and double quotes are handled within field map values.
+
+Example:
+
+  field-map (
+     "name=uid",
+     "passwd=userPassword",
+     "uid=uidNumber",
+     "gid=gidNumber",
+     "gecos=gecos",
+     "dir=/usr/home/${name}",
+     "shell=loginShell",
+     "mailbox=\"maildir:/var/spool/mail/${name}\""
+  );
+
+In this field map, "dir" and "mailbox" are immediate values.
 
 * Bugfixes
 
