@@ -41,6 +41,7 @@
 # define wordsplit_perror	     mu_wordsplit_perror
 # define wordsplit_strerror	     mu_wordsplit_strerror
 # define wordsplit_clearerr          mu_wordsplit_clearerr
+# define wordsplit_wildmatch         mu_wordsplit_wildmatch
 
 # include <mailutils/sys/wordsplit.h>
 
@@ -95,6 +96,8 @@
 # define MU_WRDSO_NOCMDSPLIT         WRDSO_NOCMDSPLIT
 # define MU_WRDSO_PARAMV             WRDSO_PARAMV
 # define MU_WRDSO_PARAM_NEGIDX       WRDSO_PARAM_NEGIDX
+# define MU_WRDSO_NAMECHAR           WRDSO_NAMECHAR
+# define MU_WRDSO_RETDELNOTEMPTY     WRDSO_RETDELNOTEMPTY
 # define MU_WRDSO_BSKEEP             WRDSO_BSKEEP
 # define MU_WRDSO_OESC               WRDSO_OESC
 # define MU_WRDSO_XESC               WRDSO_XESC
@@ -117,5 +120,7 @@
 # define MU_WRDSE_GLOBERR            WRDSE_GLOBERR
 # define MU_WRDSE_USERERR            WRDSE_USERERR
 # define MU_WRDSE_BADPARAM           WRDSE_BADPARAM
+
+# define wordsplit_escape            mu_wordsplit_escape
 
 #endif

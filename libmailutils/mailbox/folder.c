@@ -380,6 +380,7 @@ mu_folder_enumerate (mu_folder_t folder, const char *name,
     {
       struct mu_folder_scanner scn;
 
+      memset (&scn, 0, sizeof scn);
       scn.refname = name;
       scn.pattern = pattern;
       scn.match_flags = flags;

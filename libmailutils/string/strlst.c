@@ -36,7 +36,7 @@ mu_string_split (const char *string, char *delim, mu_list_t list)
 
   /* Split the string */
   ws.ws_delim = delim;
-  ws.ws_escape[0] = ws.ws_escape[1] = "::";
+  ws.ws_escape[0] = ws.ws_escape[1] = "\\\\\"\"::";
   if (mu_wordsplit (string, &ws,
 		    MU_WRDSF_DELIM|MU_WRDSF_SQUEEZE_DELIMS|
 		    MU_WRDSF_ESCAPE|
