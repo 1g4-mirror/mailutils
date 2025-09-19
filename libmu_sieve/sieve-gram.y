@@ -1458,13 +1458,20 @@ mu_sieve_machine_destroy (mu_sieve_machine_t *pmach)
   mu_stream_destroy (&mach->dbgstream);
   mu_mailer_destroy (&mach->mailer);
   mu_list_destroy (&mach->destr_list);
-  mu_list_destroy (&mach->registry);
   mu_sieve_free (mach, mach->idspace);
   mu_opool_destroy (&mach->string_pool);
   mu_list_destroy (&mach->memory_pool);
   mu_assoc_destroy (&mach->vartab);
   mu_list_destroy (&mach->init_var);
   mu_assoc_destroy (&mach->mailboxes);
+  /*
+   * NOTE: Registry must be freed after memory_pool, because it will unload
+   * any external modules its entries are referring to, and these modules
+   * may have registered reclaim functions in memory_pool.  Thus, it is
+   * important that these functions be executed (this is triggered
+   * by destroying memory_pool) prior to unloading them.
+   */
+  mu_list_destroy (&mach->registry);
 
   free (mach);
   *pmach = NULL;
