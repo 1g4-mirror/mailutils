@@ -389,7 +389,7 @@ mu_i_sv_expand_variables (char const *input, size_t len,
 	    return 1;
 	}
 
-      if (idx > mach->match_count)
+      if (mach->match_buf == NULL || idx > mach->match_count)
 	{
 	  *exp = NULL;
 	  return 0;
