@@ -102,14 +102,11 @@ int mu_auth_runlist (mu_list_t flist,
 extern int mu_get_auth (struct mu_auth_data **auth, enum mu_auth_key_type type,
 			const void *key);
 
-extern struct mu_auth_data *
-mu_get_auth_by_name (const char *username);
+extern struct mu_auth_data *mu_get_auth_by_name (const char *username);
 
-extern struct mu_auth_data *
-mu_get_auth_by_uid (uid_t uid);
+extern struct mu_auth_data *mu_get_auth_by_uid (uid_t uid);
 
-extern int
-mu_authenticate (struct mu_auth_data *auth_data, const char *pass);
+extern int mu_authenticate (struct mu_auth_data *auth_data, const char *pass);
 
 extern int mu_auth_nosupport (struct mu_auth_data **return_data,
 			      const void *key,

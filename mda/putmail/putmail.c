@@ -18,6 +18,7 @@
 
 static char *capa[] = {
   "auth",
+  "homedir",
   "debug",
   "mailbox",
   "locking",

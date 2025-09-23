@@ -32,6 +32,7 @@ static struct mu_option mda_options[] = {
 
 static char *capa[] = {
   "auth",
+  "homedir",
   "debug",
   "logging",
   "mailbox",

@@ -24,7 +24,7 @@
 #include <sys/stat.h>
 #include <stdlib.h>
 
-int
+static int
 mkinterdir (char *dirname, mode_t mode, mode_t intermode)
 {
   struct stat st;

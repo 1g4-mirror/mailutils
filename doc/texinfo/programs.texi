@@ -417,6 +417,7 @@ configuration files.
 * tcp-wrappers statement::
 * Server Settings::
 * auth statement::
+* homedir statement::
 * pam statement::
 * virtdomain statement::
 * radius statement::
@@ -2179,6 +2180,46 @@ the list of authentication modules is the same as for
 @item radius
 @item ldap
 @end enumerate
+@end deffn
+
+@node homedir statement
+@subsection The @code{homedir} Statement
+@kwindex homedir
+@subheading Syntax
+@example
+@group
+homedir @{
+  # @r{Create user home directory if needed.}
+  create @var{bool};
+  # @r{File mode for newly created directories.}  
+  mode @var{octal};
+@}
+@end group
+@end example
+
+@subheading Description
+This statement defines the actions a program is to take if a user's
+home directory does not exist.  It affects the following utilities:
+@command{imap4d}, @command{lmtpd}, @command{mda}, and
+@command{putmail}.
+
+@deffn {homedir} create @var{bool}
+If @var{bool} is @code{true}, create the missing home directory.  If
+necessary, create also any missing intermediate directories in its
+pathname.
+
+If @code{false}, signal an error and terminate.
+@end deffn
+
+@deffn {homedir} mode @var{octal}
+When creating home directory, set its file mode to the given value.
+The argument is a three-digit octal value.
+
+The default value is @samp{700} (@samp{drwx------} in @code{ls} terms).  
+
+Notice, that it applies only to newly created home directories.  If
+any intermediate directories need to be created, they will have the
+mode @samp{755}.
 @end deffn
 
 @node pam statement

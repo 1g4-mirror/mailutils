@@ -373,8 +373,6 @@ extern int  imap4d_idle (struct imap4d_session *,
 extern int  imap4d_id (struct imap4d_session *,
 		       struct imap4d_command *, imap4d_tokbuf_t);
 
-extern int imap4d_check_home_dir (const char *dir, uid_t uid, gid_t gid);
-
 /* Shared between fetch and store */
 extern void fetch_flags0 (const char *prefix, mu_message_t msg, int isuid);
 

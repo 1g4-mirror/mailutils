@@ -501,16 +501,17 @@ statements:
 
 @multitable @columnfractions 0.3 0.6
 @headitem Statement @tab Reference
+@item auth          @tab @xref{auth statement}.
 @item debug         @tab @xref{debug statement}.
-@item mailbox       @tab @xref{mailbox statement}.
+@item homdedir      @tab @xref{homedir statement}.
+@item ldap          @tab @xref{ldap statement}.
 @item locking       @tab @xref{locking statement}.
+@item mailbox       @tab @xref{mailbox statement}.
+@item mailer        @tab @xref{mailer statement}.
 @item pam           @tab @xref{pam statement}.
+@item radius        @tab @xref{radius statement}.
 @item sql           @tab @xref{sql statement}.
 @item virtdomain    @tab @xref{virtdomain statement}.
-@item radius        @tab @xref{radius statement}.
-@item ldap          @tab @xref{ldap statement}.
-@item auth          @tab @xref{auth statement}.
-@item mailer        @tab @xref{mailer statement}.
 @end multitable
 
 @deffn {MDA Config} stderr @var{bool}

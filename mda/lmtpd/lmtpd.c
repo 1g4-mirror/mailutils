@@ -149,6 +149,7 @@ struct mu_cfg_param lmtp_cfg_param[] = {
 
 static char *capa[] = {
   "auth",
+  "homedir",
   "debug",
   "logging",
   "mailbox",

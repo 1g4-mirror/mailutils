@@ -231,21 +231,22 @@ configuration statements:
 
 @multitable @columnfractions 0.3 0.6
 @headitem Statement @tab Reference
+@item acl           @tab @xref{acl statement}.
+@item auth          @tab @xref{auth statement}.
 @item debug         @tab @xref{debug statement}.
-@item tls           @tab @xref{tls statement}.
-@item tls-file-checks @tab @xref{tls-file-checks statement}.
-@item mailbox       @tab @xref{mailbox statement}.
+@item homedir       @tab @xref{homedir statement}.
+@item ldap          @tab @xref{ldap statement}.
 @item locking       @tab @xref{locking statement}.
 @item logging       @tab @xref{logging statement}.
+@item mailbox       @tab @xref{mailbox statement}.
 @item pam           @tab @xref{pam statement}.
-@item sql           @tab @xref{sql statement}.
-@item virtdomain    @tab @xref{virtdomain statement}.
 @item radius        @tab @xref{radius statement}.
-@item ldap          @tab @xref{ldap statement}.
-@item auth          @tab @xref{auth statement}.
 @item server        @tab @xref{Server Settings}.
-@item acl           @tab @xref{acl statement}.
+@item sql           @tab @xref{sql statement}.
 @item tcp-wrappers  @tab @xref{tcp-wrappers statement}.
+@item tls           @tab @xref{tls statement}.
+@item tls-file-checks @tab @xref{tls-file-checks statement}.
+@item virtdomain    @tab @xref{virtdomain statement}.
 @end multitable
 
 @deffn {Imap4d Conf} namespace @var{name} @{ ... @}
@@ -302,15 +303,13 @@ Disable @code{LOGIN} command, if @var{bool} is @samp{true}.
 @end deffn
 
 @deffn {Imap4d Conf} create-home-dir @var{bool}
-Create nonexistent user home directories.  See also home-dir-mode, below.
+This statement is deprecated.  Please use @ref{homedir statement,
+homedir.create}, instead.
 @end deffn
 
 @deffn {Imap4d Conf} home-dir-mode @var{mode}
-Set file mode for created user home directories.  Mode is specified in
-octal.
-
-The default value for @var{mode} is @samp{700} (@samp{drwx------} in
-@code{ls} terms).  
+This statement is deprecated.  Please use @ref{homedir statement,
+homedir.mode}, instead.
 @end deffn
 
 @deffn {Imap4d Conf} preauth @var{mode}

@@ -48,6 +48,7 @@
 #include <mailutils/errno.h>
 #include <mailutils/nls.h>
 #include <mailutils/debug.h>
+#include <mailutils/util.h>
 
 #define S(s) ((s) ? (s) : "(none)")
 #define DEBUG_AUTH(a)                                                         \
