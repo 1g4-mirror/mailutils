@@ -616,7 +616,7 @@ line_finish (void)
 	}
       else if (rc != MU_ERR_CANCELED)
 	{
-	  mu_error (_("error expandind string: %s"), mu_strerror (rc));
+	  mu_error (_("error expanding string: %s"), mu_strerror (rc));
 	}
     }
   yylval.string = str;

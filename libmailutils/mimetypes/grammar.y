@@ -240,7 +240,7 @@ priority : PRIORITY '(' arglist ')'
 	     if (count != 1)
 	       {
 		 yyerror (&@3, pctl, yyscanner,
-			  "%s", _("priority takes single numberic argument"));
+			  "%s", _("priority takes a single numeric argument"));
 		 YYERROR;
 	       }
 	     mu_list_head ($3, (void**) &arg);

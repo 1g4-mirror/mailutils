@@ -562,7 +562,7 @@ static struct mu_cfg_param imap4d_cfg_param[] = {
     N_("Kind of TLS encryption to use for the inetd server"
        " and all server blocks that lack the tls-mode statement."),
     /* TRANSLATORS: words to the right of : are keywords - do not translate */
-    N_("arg: false|true|ondemand|stls|requred|connection") },
+    N_("arg: false|true|ondemand|stls|required|connection") },
   { "preauth", mu_cfg_callback, NULL, 0, cb_preauth,
     N_("Configure PREAUTH mode.  <value> is one of:\n"
        "  prog:///<full-program-name: string>\n"

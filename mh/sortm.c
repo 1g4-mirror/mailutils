@@ -144,7 +144,8 @@ static struct mu_option options[] = {
     N_("don't sort on the date field"),
     mu_c_string, NULL, rem_datefield },
   { "limit",         0, N_("DAYS"), MU_OPTION_DEFAULT,
-    N_("consider two datefields equal if their difference lies within the given nuber of DAYS."),
+    N_("consider two datefields equal if their difference falls within"
+       " the given number of DAYS."),
     mu_c_int, &limit },
   { "nolimit",       0,       NULL,       MU_OPTION_DEFAULT,
     N_("undo the effect of the last -limit option"),
