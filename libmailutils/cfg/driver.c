@@ -686,6 +686,10 @@ mu_cfg_field_map (struct mu_config_value const *val, mu_assoc_t *passoc,
   switch (val->type)
     {
     case MU_CFG_STRING:
+      mu_diag_printf (MU_DIAG_WARNING, "%s\n",
+		      _("using string value for field-map is deprecated;"
+			" use string list instead"));
+
       mu_list_create (&list);
       mu_list_set_destroy_item (list, mu_list_free_item);
       rc = mu_string_split (val->v.string, ":", list);
