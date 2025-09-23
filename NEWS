@@ -3,7 +3,7 @@ See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
-Version 3.20.90 (git)
+Version 3.20.91 (git)
 
 * Optionally create intermediate directories when creating mailboxes.
 
