@@ -528,6 +528,9 @@ edit_file (const char *fname, int inplace)
       if (edit (msgfile))
 	return 1;
     }
+  /* TRANSLATORS: letters in brackets are allowed user answers, letters
+     that follow complement them to the word describing its meaning.
+     Please, translate accordingly. */
   while ((rc = mu_getans ("seqSEQ", _("What now: [s]end, [e]dit, [q]uit")))
 	 == 'e' || rc == 'E');
   
@@ -544,6 +547,9 @@ com_send (int argc, char **argv)
     {
       if (msgfile)
 	{
+	  /* TRANSLATORS: letters in brackets are allowed user answers, letters
+	     that follow complement them to the word describing its meaning.
+	     Please, translate accordingly. */
 	  switch (mu_getans ("rReEuUdD",
 			     _("Previous message exists. "
 			       "What now: [r]euse, [e]dit, "
@@ -855,22 +861,22 @@ struct mutool_command smtp_comtab[] = {
 
   { "set",        2, -1, 0, com_set,
     N_("PARAM [ARG...]"),
-    N_("Set connection parameter") },
+    N_("set connection parameter") },
   { "clear",      1, -1, 0, com_clear,
     N_("[PARAM...]"),
-    N_("Clear connection parameters") },
+    N_("clear connection parameters") },
   
   { "list",       1, -1, 0, com_list_param,
     N_("[PARAM...]"),
-    N_("List connection parameters") },
+    N_("list connection parameters") },
     
   { "auth",       2, -1, 0, com_auth,
     N_("MECH [MECH...]"),
-    N_("Authenticate") },
+    N_("authenticate") },
   
   { "ehlo",       1, 2, 0, com_ehlo,
     N_("[DOMAIN]"),
-    N_("Greet the server") },
+    N_("greet the server") },
 
   { "capa",       1, -1, 0, com_capa,
     N_("[NAME...]"),

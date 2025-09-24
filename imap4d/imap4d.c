@@ -549,8 +549,10 @@ static struct mu_cfg_param imap4d_cfg_param[] = {
   { "login-disabled", mu_c_bool, &login_disabled, 0, NULL,
     N_("Disable LOGIN command.") },
   { "create-home-dir", mu_cfg_callback, NULL, 0, cb_create_home_dir,
+    /* TRANSLATORS: Don't translate homedir.create. */
     N_("DEPRECATED.  Use homedir.create instead.") },
   { "home-dir-mode", mu_cfg_callback, NULL, 0, cb_home_dir_mode,
+    /* TRANSLATORS: Don't translate homedir.mode. */
     N_("DEPRECATED.  Use homedir.mode instead."),
     N_("mode: octal") },
   { "retain-groups", mu_cfg_callback, &user_retain_groups, 0, cb_group,

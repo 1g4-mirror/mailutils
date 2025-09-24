@@ -575,7 +575,7 @@ com_connect (int argc, char **argv)
 	mu_imap_destroy (&imap);
     }
   else
-    mu_error (_("Failed to create imap connection: %s"), mu_strerror (status));
+    mu_error (_("Failed to create IMAP connection: %s"), mu_strerror (status));
   
   if (!status)
     {
@@ -1215,7 +1215,7 @@ struct mutool_command imap_comtab[] = {
   { "starttls",     1, 1, 0,
     com_starttls,
     NULL,
-    N_("Establish TLS encrypted channel") },
+    N_("establish TLS encrypted channel") },
   { "login",        2, 3, 0,
     com_login,
     N_("USER [PASS]"),
@@ -1287,26 +1287,26 @@ struct mutool_command imap_comtab[] = {
   { "copy",         3, 3, 0,
     com_copy,
     N_("MSGSET MAILBOX"),
-    N_("Copy messages from MSGSET to MAILBOX") },
+    N_("copy messages from MSGSET to MAILBOX") },
   { "list",         3, 3, 0,
     com_list,
     N_("REF MBOX"),
-    N_("List matching mailboxes") },
+    N_("list matching mailboxes") },
   { "lsub",         3, 3, 0,
     com_lsub,
     N_("REF MBOX"),
-    N_("List subscribed mailboxes") },
+    N_("list subscribed mailboxes") },
   { "subscribe",    2, 2, 0,
     com_subscribe,
     N_("MBOX"),
-    N_("Subscribe to a mailbox") },
+    N_("subscribe to a mailbox") },
   { "unsubscribe",    2, 2, 0,
     com_unsubscribe,
     N_("MBOX"),
-    N_("Remove mailbox from subscription list") },
+    N_("remove mailbox from subscription list") },
   { "uid",          1, 2, 0,
     com_uid,
-    N_("[on|off]"),
+    "[on|off]",
     N_("control UID mode") },
   { "search",       2, 2, CMD_COALESCE_EXTRA_ARGS,
     com_search,

@@ -32,7 +32,7 @@ int eb_min_length = 1;  /* Minimal length of encapsulation boundary */
 
 static struct mu_option options[] = {
   { "inplace",     0,      NULL, MU_OPTION_DEFAULT,
-   N_("replace the source message with the table of contents, insert extracted messages after it"),
+   N_("replace source message with the table of contents, insert extracted messages after it"),
     mu_c_bool, &inplace },
   { "quiet",       0,      NULL, MU_OPTION_DEFAULT,
     N_("be quiet about the messages that are not in digest format"),

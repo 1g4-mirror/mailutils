@@ -131,7 +131,7 @@ cb_text_type (void *data, mu_config_value_t *val)
 
 static struct mu_cfg_param mime_param[] = {
   { "text-type", mu_cfg_callback, NULL, 0, cb_text_type,
-    N_("Define textual mime types."),
+    N_("Define textual MIME types."),
     N_("arg: pattern or list of patterns") },
   { NULL }
 };

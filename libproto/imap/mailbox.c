@@ -107,7 +107,7 @@ _save_message_parser (void *item, void *data)
       if (rc)
 	{
 	  mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
-		    (_("mu_static_memory_stream_create: %s"),
+		    ("mu_static_memory_stream_create: %s",
 		     mu_strerror (rc)));
 	  imbx->last_error = rc;
 	  return 0;
@@ -136,6 +136,7 @@ _save_message_parser (void *item, void *data)
       clos->size = size;
     }
   else
+    /* TRANSLATORS: "fetch" is the name of an IMAP command. */
     mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_TRACE0,
 	      (_("fetch returned a not requested item %d"),
 	       resp->type));
@@ -577,6 +578,7 @@ fetch_bodystructure_parser (void *item, void *data)
       resp->bodystructure.bs = NULL;
     }
   else
+    /* TRANSLATORS: "fetch" is the name of an IMAP command. */
     mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_TRACE0,
 	      (_("fetch returned a not requested item %d"),
 	       resp->type));
@@ -1236,6 +1238,7 @@ fetch_response_parser (void *item, void *data)
       break;
 
     default:
+      /* TRANSLATORS: "fetch" is the name of an IMAP command. */
       mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_TRACE0,
 		(_("fetch returned a not requested item %d"),
 		 resp->type));

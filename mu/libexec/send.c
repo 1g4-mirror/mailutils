@@ -33,7 +33,7 @@ send_address_add (mu_address_t *paddr, const char *value)
   rc = mu_address_create (&addr, value);
   if (rc)
     {
-      mu_error (_("%s: %s"), value, mu_strerror (rc));
+      mu_error ("%s: %s", value, mu_strerror (rc));
       exit (1);
     }
   MU_ASSERT (mu_address_union (paddr, addr));

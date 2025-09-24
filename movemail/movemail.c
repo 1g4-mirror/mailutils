@@ -334,7 +334,7 @@ static struct mu_option movemail_options[] = {
     mu_c_string, NULL, cli_uidl },
 
   { "sync-dir", 0, N_("DIR"), MU_OPTION_DEFAULT,
-    N_("Set synchronization directory"),
+    N_("set synchronization directory"),
     mu_c_string, &sync_dir },
 
   { "verbose",  'v', NULL, MU_OPTION_DEFAULT,
@@ -446,7 +446,7 @@ struct mu_cfg_param movemail_cfg_param[] = {
     N_("Set synchronization mode. Argument is one of:\n"
        " all     - download all messages (default);\n"
        " uidnext - use uidvalidity/uidnext values to select messages to download;\n"
-       " imap    - same as uid;\n"
+       " imap    - same as uidnext;\n"
        " uidl    - use UIDL to avoid downloading the same message twice;\n"
        " pop     - same as uidl;"),
     N_("mode") },
@@ -1388,7 +1388,7 @@ movemail_sync_uidnext (void)
 	}
       else
 	mu_diag_output (MU_DIAG_WARNING,
-			_("%s: downloading messages from UID %zu"),
+			_("%s: downloading messages starting from UID %zu"),
 			source_name, uidstart);
     }
 
