@@ -203,7 +203,8 @@ sieve_action_fileinto (mu_sieve_machine_t mach)
 
   rc = sieve_get_mailbox (mach, filename, mbflags, &mbox);
   if (rc)
-    return rc;
+    mu_sieve_error (mach, _("cannot open target mailbox %s: %s"),
+		    filename, mu_strerror (rc));
 
   if ((rc = mu_mailbox_append_message (mbox, mach->msg)) != 0)
     mu_sieve_error (mach, _("cannot save to mailbox: %s"),
