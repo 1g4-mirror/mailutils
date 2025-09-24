@@ -255,11 +255,6 @@ mda_filter_message (mu_message_t msg, struct mu_auth_data *auth)
       clos.auth = auth;
       clos.msg = msg;
 
-      mu_message_get_attribute (msg, &attr);
-      mu_attribute_unset_deleted (attr);
-      if (mda_switch_user_id (auth, 1))
-	return MDA_FILTER_FAILURE;
-
       rc = mu_homedir_assert (auth->dir, auth->uid, auth->gid);
       if (rc)
 	{
@@ -268,6 +263,12 @@ mda_filter_message (mu_message_t msg, struct mu_auth_data *auth)
 	  mda_switch_user_id (auth, 0);
 	  return MDA_FILTER_FAILURE;
 	}
+
+      mu_message_get_attribute (msg, &attr);
+      mu_attribute_unset_deleted (attr);
+
+      if (mda_switch_user_id (auth, 1))
+	return MDA_FILTER_FAILURE;
 
       if (chdir (auth->dir))
 	{
