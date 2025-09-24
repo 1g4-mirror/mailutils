@@ -614,7 +614,7 @@ _mime_header_parse (const char *text, char **pvalue,
 		    MU_WRDSF_RETURN_DELIMS | MU_WRDSF_WS | MU_WRDSF_OPTIONS))
     {
       mu_debug (MU_DEBCAT_MIME, MU_DEBUG_ERROR,
-		(_("wordsplit: %s"), mu_wordsplit_strerror (&ws)));
+		("wordsplit: %s", mu_wordsplit_strerror (&ws)));
       mu_wordsplit_free (&ws);
       free (value);
       return MU_ERR_PARSE;
@@ -646,7 +646,7 @@ _mime_header_parse (const char *text, char **pvalue,
 	      if (p)
 		{
 		  mu_debug (MU_DEBCAT_MIME, MU_DEBUG_TRACE0,
-			    (_("finished error recovery at ; %s"),
+			    (_("finished error recovery at \"; %s\""),
 			     ws.ws_wordv[i]));
 		  /* put the semicolon back */
 		  i--;

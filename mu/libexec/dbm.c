@@ -1276,8 +1276,7 @@ print_header (const char *name, mu_stream_t str)
   time_t t;
 
   time (&t);
-  mu_stream_printf (str, "# ");
-  mu_stream_printf (str, _("Database dump file created by %s on %s"),
+  mu_stream_printf (str, "# Database dump file created by %s on %s",
 		    PACKAGE_STRING,
 		    ctime (&t));
   mu_stream_printf (str, "#:version=%s\n", format->name);
@@ -1713,6 +1712,8 @@ clear_include_zero (struct mu_parseopt *po, struct mu_option *opt,
 static struct mu_option dbm_options[] = {
   MU_OPTION_GROUP (N_("Create Options")),
   { "file",   'f', N_("FILE"), MU_OPTION_DEFAULT,
+    /* TRANSLATORS: names in parentheses are dbm commands: don't translate
+       them. */
     N_("read input from FILE (with create, delete, add and replace)"),
     mu_c_string, &input_file },
   { "permissions", 'p', N_("NUM"), MU_OPTION_DEFAULT,
@@ -1733,7 +1734,8 @@ static struct mu_option dbm_options[] = {
   { "ignore-directives", 'I', N_("NAMES"), MU_OPTION_DEFAULT,
     N_("ignore the listed directives"),
     mu_c_string, NULL, set_ignore_directives },
-  
+
+  /* TRANSLATORS: list and dump are dbm command names. */
   MU_OPTION_GROUP (N_("List and Dump Options")),
   { "format",           'H', N_("TYPE"), MU_OPTION_DEFAULT,
     N_("select output format"),
@@ -1742,6 +1744,7 @@ static struct mu_option dbm_options[] = {
     N_("suppress format header"),
     mu_c_bool, &suppress_header },
   
+  /* TRANSLATORS: list, dump, and delete are dbm command names. */
   MU_OPTION_GROUP (N_("List, Dump and Delete Options")),
   { "glob",        'G', NULL, MU_OPTION_DEFAULT,
     N_("treat keys as globbing patterns"),

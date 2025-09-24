@@ -119,7 +119,7 @@ _save_message_parser (void *item, void *data)
       if (rc)
 	{
 	  mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
-		    (_("mu_filter_create: %s"), mu_strerror (rc)));
+		    ("mu_filter_create: %s", mu_strerror (rc)));
 	  imbx->last_error = rc;
 	  return 0;
 	}
@@ -1366,7 +1366,7 @@ _imap_mbx_is_updated (mu_mailbox_t mbox)
   if (rc)
     {
       mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
-		(_("mu_imap_noop: %s"), mu_strerror (rc)));
+		("mu_imap_noop: %s", mu_strerror (rc)));
       imbx->last_error = rc;
     }
   return _imap_mbx_uptodate(imbx);
@@ -1389,7 +1389,7 @@ _imap_copy_to_mailbox (mu_mailbox_t mbox, mu_msgset_t msgset,
   if (rc)
     {
       mu_debug (MU_DEBCAT_MAILBOX, MU_DEBUG_ERROR,
-		(_("mu_imap_copy: %s"), mu_strerror (rc)));
+		("mu_imap_copy: %s", mu_strerror (rc)));
       if (rc)
 	{
 	  if (mu_imap_response_code (imap) == MU_IMAP_RESPONSE_TRYCREATE)

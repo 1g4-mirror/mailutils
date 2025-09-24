@@ -22,6 +22,7 @@
 #include <mailutils/nls.h>
 #include <mailutils/sys/imap.h>
 
+/* TRANSLATORS: the following are IMAP state names. */
 const char *_mu_imap_state_name[] = {
   N_("initial"),
   N_("non-authenticated"),
