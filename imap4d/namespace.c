@@ -107,7 +107,7 @@ namespace_init (void)
 	    }
 	  else if (rc)
 	    {
-	      mu_error (_("%s: can't install prefix: %s"),
+	      mu_error (_("%s: cannot install prefix: %s"),
 			pfx->prefix, mu_strerror (rc));
 	      exit (EX_CONFIG);
 	    }
@@ -138,7 +138,7 @@ namespace_init (void)
       rc = mu_assoc_install (prefixes, pfx->prefix, pfx);
       if (rc)
 	{
-	  mu_error (_("%s: can't install prefix: %s"),
+	  mu_error (_("%s: cannot install prefix: %s"),
 		    pfx->prefix, mu_strerror (rc));
 	  exit (EX_CONFIG);
 	}

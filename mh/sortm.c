@@ -215,7 +215,7 @@ addop (char const *field, compfun comp)
     {
       if (mu_list_create (&oplist))
 	{
-	  mu_error (_("can't create operation list"));
+	  mu_error (_("cannot create operation list"));
 	  exit (1);
 	}
       mu_list_set_destroy_item (oplist, mu_list_free_item);

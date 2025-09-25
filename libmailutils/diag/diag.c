@@ -184,13 +184,13 @@ void
 mu_diag_funcall (mu_log_level_t level, const char *func,
 		 const char *arg, int err)
 {
+  mu_diag_init ();
+  mu_stream_printf (mu_strerr, "\033s<%d>", level);
+  if (arg)
+    mu_stream_printf (mu_strerr, "%s: ", arg);
+  /* TRANSLATORS: %s stands for function name, in general sense. */
+  mu_stream_printf (mu_strerr, _("%s failed"), func);
   if (err)
-    /* TRANSLATORS: First %s stands for function name, second for its
-       arguments, third one for the actual error message. */
-    mu_diag_output (level, _("%s(%s) failed: %s"), func, mu_prstr (arg),
-		    mu_strerror (err));
-  else
-    /* TRANSLATORS: First %s stands for function name, second for its
-       arguments. */
-    mu_diag_output (level, _("%s(%s) failed"), func, mu_prstr (arg));
+    mu_stream_printf (mu_strerr, ": %s", mu_strerror (err));
+  mu_stream_printf (mu_strerr, "\n");
 }

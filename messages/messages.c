@@ -108,8 +108,7 @@ messages_count (const char *box)
   status =  mu_mailbox_open (mbox, MU_STREAM_READ);
   if (status != 0)
     {
-      mu_error (_("could not open mailbox `%s': %s"),
-		box, mu_strerror (status));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_open", box, status);
       return -1;
     }
 

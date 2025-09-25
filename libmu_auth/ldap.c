@@ -172,8 +172,7 @@ _mu_conn_setup (LDAP **pld)
 
       if (ldap_set_option (NULL, LDAP_OPT_DEBUG_LEVEL, &ldap_param.debug)
 	  != LDAP_OPT_SUCCESS )
-	mu_error (_("could not set LDAP_OPT_DEBUG_LEVEL %d"),
-		  ldap_param.debug);
+	mu_error (_("cannot set LDAP_OPT_DEBUG_LEVEL %d"), ldap_param.debug);
     }
 
   if (ldap_param.url)
@@ -203,7 +202,7 @@ _mu_conn_setup (LDAP **pld)
 	      if (ldap_dn2domain (lud->lud_dn, &domain) || !domain)
 		{
 		  mu_error (_("DNS SRV: cannot convert DN=\"%s\" into a domain"),
-			    lud->lud_dn );
+			    lud->lud_dn);
 		  goto dnssrv_free;
 		}
 

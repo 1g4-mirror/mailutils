@@ -792,15 +792,14 @@ util_save_outgoing (mu_message_t msg, char *savefile)
       rc = mu_mailbox_create_default (&outbox, filename);
       if (rc)
 	{
-	  mu_error (_("Cannot create output mailbox `%s': %s"),
-		    filename, mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_create_default",
+			   filename, rc);
 	}
       else
 	{
 	  rc = mu_mailbox_open (outbox, MU_STREAM_WRITE | MU_STREAM_CREAT);
 	  if (rc)
-	    mu_error (_("Cannot open output mailbox `%s': %s"),
-		      filename, mu_strerror (rc));
+	    mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_open", filename, rc);
 	  else
 	    {
 	      rc = mu_mailbox_append_message (outbox, msg);

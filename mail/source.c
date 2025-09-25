@@ -67,7 +67,7 @@ mail_source (int argc, char **argv)
   if (rc)
     {
       if (rc != ENOENT)
-	mu_error(_("Cannot open `%s': %s"), argv[1], strerror (rc));
+	mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", argv[1], rc);
       return 1;
     }
 

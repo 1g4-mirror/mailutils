@@ -56,7 +56,7 @@ _path_append (void *item, void *data)
       rc = mu_list_create (plist);
       if (rc)
 	{
-	  mu_error (_("cannot create list: %s"), mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
 	  exit (1);
 	}
       mu_list_set_destroy_item (*plist, mu_list_free_item);
@@ -68,7 +68,7 @@ _path_append (void *item, void *data)
     rc = mu_list_append (*plist, p);
   if (rc)
     {
-      mu_error (_("can't add directory to path: %s"), mu_strerror (rc));
+      mu_error (_("cannot add directory to path: %s"), mu_strerror (rc));
       exit (1);
     }
   return 0;
@@ -118,7 +118,7 @@ _add_path (const char *arg, void *data)
       int rc = mu_list_create (plist);
       if (rc)
 	{
-	  mu_error (_("cannot create list: %s"), mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
 	  exit (1);
 	}
       mu_list_set_destroy_item (*plist, mu_list_free_item);

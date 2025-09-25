@@ -238,13 +238,14 @@ attlist_attach_file (mu_list_t *attlist_ptr,
 
   if (fd >= 0)
     {
+      mu_asprintf (&id, "fd %d", fd);
       rc = mu_fd_stream_create (&stream, NULL, fd, MU_STREAM_READ);
       if (rc)
 	{
-	  mu_error (_("can't open descriptor %d: %s"), fd, mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_fd_stream_create", id, rc);
+	  free (id);
 	  return 1;
 	}
-      mu_asprintf (&id, "fd %d", fd);
       if (fd == 0)
 	{
 	  mu_stream_destroy (&mu_strin);
@@ -285,8 +286,11 @@ attlist_attach_file (mu_list_t *attlist_ptr,
 
       if (rc)
 	{
-	  mu_error (_("can't open file %s: %s"),
-		    realname, mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR,
+			   S_ISREG (st.st_mode)
+			   ? "mu_mapfile_stream_create"
+			   : "mu_file_stream_create",
+			   realname, rc);
 	  return 1;
 	}
       mu_asprintf (&id, "\"%s\"", realname);
@@ -532,7 +536,7 @@ saveatt (void *item, void *data)
 			     aptr->filename);
   if (rc)
     {
-      mu_error (_("can't create attachment %s: %s"),
+      mu_error (_("cannot create attachment %s: %s"),
 		aptr->id, mu_strerror (rc));
       return 1;
     }
@@ -1062,7 +1066,7 @@ save_dead_message_env (compose_env_t *env)
 				  MU_STREAM_CREAT|MU_STREAM_WRITE);
       if (rc)
 	{
-	  mu_error (_("Cannot open file %s: %s"), name, strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", name, rc);
 	  return 1;
 	}
       if (mailvar_is_true (mailvar_name_appenddeadletter))
@@ -1113,7 +1117,7 @@ save_dead_message (mu_message_t msg)
 				  MU_STREAM_CREAT|MU_STREAM_WRITE);
       if (rc)
 	{
-	  mu_error (_("Cannot open file %s: %s"), name, strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", name, rc);
 	  return 1;
 	}
       if (mailvar_is_true (mailvar_name_appenddeadletter))
@@ -1279,7 +1283,7 @@ mail_compose_send (compose_env_t *env, int save_to)
   rc = mu_temp_stream_create (&env->compstr, 0);
   if (rc)
     {
-      mu_error (_("Cannot open temporary file: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_temp_stream_create", NULL, rc);
       return 1;
     }
 

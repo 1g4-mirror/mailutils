@@ -211,7 +211,7 @@ mimetypes_scanner_open (yyscan_t scanner, const char *name)
 
   if (stat (name, &st))
     {
-      mu_error (_("cannot stat `%s': %s"), name, mu_strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "stat", name, errno);
       return -1;
     }
   
@@ -226,7 +226,7 @@ mimetypes_scanner_open (yyscan_t scanner, const char *name)
   fp = fopen (name, "r");
   if (!fp)
     {
-      mu_error (_("cannot open `%s': %s"), name, mu_strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "fopen", name, errno);
       free (filename);
       return -1;
     }

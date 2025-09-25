@@ -298,7 +298,7 @@ vlist   : value
 	    int rc = mu_list_create (&$$);
 	    if (rc)
 	      {
-		mu_error (_("cannot create list: %s"), mu_strerror (rc));
+		mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
 		abort ();
 	      }
 	    mu_list_append ($$, config_value_dup (&$1)); /* FIXME */

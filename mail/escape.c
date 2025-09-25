@@ -158,7 +158,7 @@ escape_sign (int argc MU_ARG_UNUSED, char **argv, compose_env_t *env)
 
 	  rc = mu_file_stream_create (&signstr, name, MU_STREAM_READ);
 	  if (rc)
-	    mu_error (_("Cannot open %s: %s"), name, mu_strerror (rc));
+	    mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", name, rc);
 	  else
 	    {
 	      mu_printf (_("Reading %s\n"), name);
@@ -230,7 +230,7 @@ escape_deadletter (int argc MU_ARG_UNUSED, char **argv MU_ARG_UNUSED,
   int rc = mu_file_stream_create (&str, name, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("Cannot open file %s: %s"), name, strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", name, rc);
       return 1;
     }
   verbose_copy (env->compstr, str, name, NULL);
@@ -503,7 +503,7 @@ escape_read (int argc, char **argv, compose_env_t *env MU_ARG_UNUSED)
   rc = mu_file_stream_create (&instr, filename, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("Cannot open %s: %s"), filename, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", filename, rc);
       free (filename);
       return 1;
     }
@@ -553,8 +553,8 @@ escape_write (int argc, char **argv, compose_env_t *env)
 			      MU_STREAM_WRITE|MU_STREAM_CREAT);
   if (rc)
     {
-      mu_error (_("Cannot open %s for writing: %s"),
-		  filename, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create",
+		       filename, rc);
       free (filename);
       return 1;
     }
@@ -637,7 +637,7 @@ escape_pipe (int argc, char **argv, compose_env_t *env)
     {
       struct stat st;
       if (fstat (fd, &st))
-	mu_error (_("Cannot stat output file: %s"), mu_strerror (errno));
+	mu_diag_funcall (MU_DIAG_ERROR , "fstat", NULL, errno);
       else
 	osize = st.st_size;
     }
@@ -655,8 +655,7 @@ escape_pipe (int argc, char **argv, compose_env_t *env)
 				MU_STREAM_RDWR | MU_STREAM_SEEK);
       if (rc)
 	{
-	  mu_error (_("Cannot open composition stream: %s"),
-		      mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_fd_stream_create", NULL, rc);
 	  close (fd);
 	}
       else

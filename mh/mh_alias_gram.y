@@ -40,7 +40,7 @@ list_create_or_die (void)
   status = mu_list_create (&list);
   if (status)
     {
-      mu_error (_("can't create list: %s"), mu_strerror (status));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, status);
       exit (1);
     }
   return list;

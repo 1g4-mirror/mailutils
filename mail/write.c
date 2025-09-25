@@ -74,7 +74,7 @@ mail_write (int argc, char **argv)
 			      MU_STREAM_APPEND|MU_STREAM_CREAT);
   if (rc)
     {
-      mu_error (_("can't open %s: %s"), filename, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", filename, rc);
       free (filename);
       msgset_free (msglist);
       return 1;

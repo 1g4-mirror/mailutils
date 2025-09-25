@@ -1969,7 +1969,7 @@ copy_header_to_stream (mu_message_t msg, mu_stream_t stream)
   mu_stream_unref (str);
   if (rc)
     {
-      mu_error (_("cannot open filter stream: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_filter_create", "HEADER", rc);
       exit (1);
     }
   rc = mu_stream_copy (stream, flt, 0, NULL);
@@ -2770,13 +2770,13 @@ mhn_compose (void)
 
   rc = mu_rename_file (input_file, backup, MU_COPY_OVERWRITE);
   if (rc)
-    mu_error (_("can't rename %s to backup file %s: %s"),
+    mu_error (_("cannot rename %s to backup file %s: %s"),
 	      input_file, backup, mu_strerror (rc));
   else
     {
       rc = mu_rename_file (name, input_file, 0);
       if (rc)
-	mu_error (_("can't rename %s to %s: %s"),
+	mu_error (_("cannot rename %s to %s: %s"),
 		  name, input_file, mu_strerror (rc));
     }
 

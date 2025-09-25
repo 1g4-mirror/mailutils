@@ -384,7 +384,7 @@ create_filter (char *cmd, int outfd, int *infd)
 	dup2 (outfd, 1);
 
       execvp (argv[0], argv);
-      mu_error (_("cannot execute `%s': %s"), cmd, mu_strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "execvp", cmd, errno);
       _exit (127);
     }
 

@@ -555,8 +555,8 @@ frm_scan (char *mailbox_name, frm_select_t fun, size_t *total)
     *total = 0;
   else if (status != 0)
     {
-      mu_error (_("could not open mailbox `%s': %s"),
-		mu_url_to_string (url), mu_strerror (status));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_open",
+		       mu_url_to_string (url), status);
       mu_mailbox_destroy (&mbox);
       exit (3);
     }

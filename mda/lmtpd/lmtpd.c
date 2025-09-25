@@ -557,8 +557,7 @@ cfun_data (mu_stream_t iostr, char *arg)
 			 MU_STREAM_READ|MU_STREAM_WRTHRU);
   if (rc)
     {
-      mda_error (_("unable to open filter: %s"),
-		    mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_filter_create", "CRLFDOT", rc);
       lmtp_reply (iostr, "450", "4.1.0", "Temporary failure, try again later");
       return 1;
     }

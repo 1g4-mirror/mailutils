@@ -1080,7 +1080,8 @@ com_append (int argc, char **argv)
 			      MU_STREAM_READ|MU_STREAM_SEEK);
   if (rc)
     {
-      mu_error (_("cannot open file %s: %s"), argv[i + 1], mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create",
+		       argv[i + 1], rc);
       return 0;
     }
 

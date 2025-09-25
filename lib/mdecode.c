@@ -170,7 +170,7 @@ charset_setup (mu_stream_t *pstr, mu_content_type_t ct, char const *charset)
 				   (char**) argv);
       if (rc)
 	{
-	  mu_error (_("can't convert from charset %s to %s: %s"),
+	  mu_error (_("cannot convert from charset %s to %s: %s"),
 		    param->value, charset, mu_strerror (rc));
 	  return rc;
 	}

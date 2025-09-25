@@ -985,8 +985,7 @@ mh_read_formfile (char const *name, char **pformat)
   
   if (stat (file_name, &st))
     {
-      mu_error (_("cannot stat format file %s: %s"), file_name,
-		strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "stat", file_name, errno);
       free (file_name);
       return -1;
     }

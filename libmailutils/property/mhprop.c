@@ -117,7 +117,7 @@ _mh_prop_read_stream (mu_header_t *phdr, mu_stream_t stream)
 			      MU_FILTER_DECODE, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("cannot open filter stream: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_filter_create_args", argv[0], rc);
       return rc;
     }
 

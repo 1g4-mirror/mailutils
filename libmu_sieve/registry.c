@@ -114,7 +114,7 @@ mu_sieve_registry_add (mu_sieve_machine_t mach, const char *name)
   int rc = mu_i_sv_registry_add (mach, name, &reg);
   if (rc)
     {
-      mu_sieve_error (mach, _("can't add to sieve registry: %s"),
+      mu_sieve_error (mach, _("cannot add to sieve registry: %s"),
 		      mu_strerror (rc));
       mu_sieve_abort (mach);
     }

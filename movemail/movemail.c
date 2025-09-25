@@ -1053,7 +1053,7 @@ movemail_sync_all (void)
   rc = mu_mailbox_messages_count (source, &end);
   if (rc)
     {
-      mu_error (_("%s: can't get number of messages: %s"),
+      mu_error (_("%s: cannot get number of messages: %s"),
 		source_name, mu_strerror (rc));
       exit (1);
     }
@@ -1274,13 +1274,13 @@ sync_prop_open (struct sync_prop *prop)
 	{
 	  if (mkdir (dir, 0700))
 	    {
-	      mu_error (_("can't stat %s: %s"), dir, mu_strerror (errno));
+	      mu_error (_("cannot create %s: %s"), dir, mu_strerror (errno));
 	      exit (1);
 	    }
 	}
       else
 	{
-	  mu_error (_("can't stat %s: %s"), dir, mu_strerror (errno));
+	  mu_diag_funcall (MU_DIAG_ERROR, "stat", dir, errno);
 	  exit (1);
 	}
     }
@@ -1316,7 +1316,7 @@ sync_prop_open (struct sync_prop *prop)
 
   if ((rc = mu_locker_lock (prop->lck)) != 0)
     {
-      mu_error (_("can't lock %s: %s"), statefile, mu_strerror (rc));
+      mu_error (_("cannot lock %s: %s"), statefile, mu_strerror (rc));
       exit (1);
     }
 
@@ -1324,7 +1324,7 @@ sync_prop_open (struct sync_prop *prop)
   if (fd == -1)
     {
       mu_locker_unlock (prop->lck);
-      mu_error (_("can't open %s: %s"), prop->filename, mu_strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "open", prop->filename, errno);
       exit (1);
     }
 
@@ -1349,13 +1349,13 @@ movemail_sync_uidnext (void)
 
   if ((rc = mu_mailbox_uidvalidity (source, &uidvalidity)) != 0)
     {
-      mu_error (_("%s: can't get uidvalidity: %s"), source_name,
+      mu_error (_("%s: cannot get uidvalidity: %s"), source_name,
 		mu_strerror (rc));
       exit (1);
     }
   if ((rc = mu_mailbox_uidnext (source, &uidnext)) != 0)
     {
-      mu_error (_("%s: can't get uidnext: %s"), source_name,
+      mu_error (_("%s: cannot get uidnext: %s"), source_name,
 		mu_strerror (rc));
       exit (1);
     }
@@ -1406,7 +1406,7 @@ movemail_sync_uidnext (void)
   rc = mu_mailbox_messages_count (source, &uidstop);
   if (rc)
     {
-      mu_error (_("%s: can't get number of messages: %s"),
+      mu_error (_("%s: cannot get number of messages: %s"),
 		source_name, mu_strerror (rc));
       sync_prop_close (&prop);
       exit (1);

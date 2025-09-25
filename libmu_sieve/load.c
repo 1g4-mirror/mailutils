@@ -77,7 +77,7 @@ load_module (mu_sieve_machine_t mach, const char *name)
 	{
 	  lt_dlclose (handle);
 	  handle = NULL;
-	  mu_sieve_error (mach, _("can't load %s: required symbol \"init\" not found"), name);
+	  mu_sieve_error (mach, _("cannot load %s: required symbol \"init\" not found"), name);
 	}
     }
   else
@@ -126,7 +126,7 @@ _add_load_dir (void *item, void *unused)
 {
   if (lt_dladdsearchdir (item))
     {
-      mu_error (_("can't add dynamic library search directory: %s"),
+      mu_error (_("cannot add dynamic library search directory: %s"),
 		lt_dlerror ());
       return MU_ERR_FAILURE;
     }

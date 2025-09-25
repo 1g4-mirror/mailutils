@@ -79,7 +79,7 @@ tempdb (mu_sieve_machine_t mach, mu_url_t url, mu_dbm_file_t *pdb)
   if ((rc = mu_url_sget_path (url, &path)) != 0)
     {
       mu_sieve_error (mach,
-		      _("%s: can't get pathname from url: %s"),
+		      _("%s: cannot get pathname from url: %s"),
 		      mu_url_to_string (url),
 		      mu_strerror (rc));
       return 1;
@@ -88,7 +88,7 @@ tempdb (mu_sieve_machine_t mach, mu_url_t url, mu_dbm_file_t *pdb)
   if ((rc = mu_tempfile (NULL, 0, &tempfd, &tempname)) != 0)
     {
       mu_sieve_error (mach,
-		      _("can't create temporary file: %s"),
+		      _("cannot create temporary file: %s"),
 		      mu_strerror (rc));
       return 1;
     }
@@ -99,7 +99,7 @@ tempdb (mu_sieve_machine_t mach, mu_url_t url, mu_dbm_file_t *pdb)
       if (rc)
 	{
 	  mu_sieve_error (mach,
-			  _("can't create temporary file stream: %s"),
+			  _("cannot create temporary file stream: %s"),
 			  mu_strerror (rc));
 	  mu_stream_destroy (&src);
 	  close (tempfd);
@@ -123,7 +123,7 @@ tempdb (mu_sieve_machine_t mach, mu_url_t url, mu_dbm_file_t *pdb)
   else
     {
       mu_sieve_error (mach,
-		      _("%s: can't create file stream: %s"),
+		      _("%s: cannot create file stream: %s"),
 		      path, mu_strerror (rc));
       close (tempfd);
       goto err;
@@ -244,7 +244,7 @@ sieve_test_uidnew (mu_sieve_machine_t mach)
   if ((rc = mu_message_get_uid (msg, &uid)) != 0)
     {
       mu_sieve_error (mach,
-		      _("%lu: can't get message uid: %s"),
+		      _("%lu: cannot get message uid: %s"),
 		      (unsigned long) mu_sieve_get_message_num (mach),
 		      mu_strerror (rc));
       mu_sieve_abort (mach);
@@ -264,7 +264,7 @@ sieve_test_uidnew (mu_sieve_machine_t mach)
       if ((rc = mu_mailbox_get_url (mbx, &url)) != 0)
 	{
 	  mu_sieve_error (mach,
-			  _("can't get mailbox url: %s"),
+			  _("cannot get mailbox url: %s"),
 			  mu_strerror (rc));
 	  mu_sieve_abort (mach);
 	}

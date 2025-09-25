@@ -333,8 +333,7 @@ flush_stream (struct burst_stream *bs, char *buf, size_t size)
     {
       if ((rc = mu_temp_stream_create (&bs->stream, 0))) 
 	{
-	  mu_error (_("Cannot open temporary file: %s"),
-		    mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_temp_stream_create", NULL, rc);
 	  exit (1);
 	}
       mu_stream_printf (bs->stream, "X-Burst-Part: %lu %lu %02x\n",
@@ -603,8 +602,7 @@ msg_copy (size_t num, const char *file)
 				   file,
 				   MU_STREAM_WRITE|MU_STREAM_CREAT))) 
     {
-      mu_error (_("Cannot open output file `%s': %s"),
-		file, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", file, rc);
       exit (1);
     }
 

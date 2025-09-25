@@ -246,9 +246,7 @@ ident_decrypt (const char *file, const char *name)
   fd = open (file, O_RDONLY);
   if (fd < 0)
     {
-      mu_diag_output (MU_DIAG_ERROR,
-		      _("cannot open file %s: %s"),
-		      file, mu_strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "open", file, errno);
       return NULL;
     }
 
@@ -331,8 +329,7 @@ do_preauth_ident (struct sockaddr *clt_sa, struct sockaddr *srv_sa)
   rc = mu_tcp_stream_create (&stream, hostaddr, ident_port, MU_STREAM_RDWR);
   if (rc)
     {
-      mu_diag_output (MU_DIAG_INFO, _("cannot create TCP stream: %s"),
-		      mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_INFO, "mu_tcp_stream_create", NULL, rc);
       return NULL;
     }
 
@@ -466,7 +463,8 @@ do_preauth_program (struct sockaddr *pcs, struct sockaddr *sa)
   mu_wordsplit_free (&ws);
   if (rc)
     {
-      mu_error (_("cannot open input pipe from %s"), preauth_program);
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_command_stream_create",
+		       preauth_program, rc);
       return NULL;
     }
   rc = mu_stream_getline (str, &buf, &size, &n);

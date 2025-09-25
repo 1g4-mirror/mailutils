@@ -100,7 +100,7 @@ push_source (const char *name, int fail)
   if (stat (filename, &st))
     {
       if (fail)
-	mu_error (_("can't stat `%s': %s"), filename, strerror (errno));
+	mu_diag_funcall (MU_DIAG_ERROR, "stat", filename, errno);
       free (filename);
       return 1;
     }
@@ -127,7 +127,7 @@ push_source (const char *name, int fail)
   fp = fopen (filename, "r");
   if (!fp)
     {
-      mu_error (_("can't open `%s': %s"), filename, strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "fopen", filename, errno);
       free (filename);
       return 1;
     }
@@ -144,8 +144,7 @@ push_source (const char *name, int fail)
 	  fp = popen (filename, "r");
 	  if (!fp)
 	    {
-	      mu_error (_("can't execute `%s': %s"),
-			filename, strerror (errno));
+	      mu_diag_funcall (MU_DIAG_ERROR, "popen", filename, errno);
 	      free (filename);
 	      return 1;
 	    }

@@ -57,15 +57,13 @@ make_interdir (const char *name, int delim, int perms)
 	    {
 	      if (mkdir (namebuf, perms))
 		{
-		  mu_error (_("cannot create directory %s: %s"), namebuf,
-			    mu_strerror (errno));
+		  mu_diag_funcall (MU_DIAG_ERROR, "mkdir", namebuf, errno);
 		  rc = 1;
 		}
 	    }
 	  else
 	    {
-	      mu_error (_("cannot stat file %s: %s"),
-			namebuf, mu_strerror (errno));
+	      mu_diag_funcall (MU_DIAG_ERROR, "stat", namebuf, errno);
 	      rc = 1;
 	    }
 	}

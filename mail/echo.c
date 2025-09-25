@@ -41,7 +41,7 @@ echo_runcmd (char **ret, const char *str, size_t len, char **argv, void *closure
   rc = mu_prog_stream_create (&ps, argv[0], i, argv, 0, NULL, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("Can't run %s: %s"), argv[0], mu_strerror (rc));
+      mu_error (_("Cannot run %s: %s"), argv[0], mu_strerror (rc));
       return MU_WRDSE_USERERR;
     }
 

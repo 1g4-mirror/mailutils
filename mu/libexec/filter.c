@@ -143,7 +143,8 @@ main (int argc, char **argv)
       mu_stream_unref (prev_stream);
       if (rc)
 	{
-	  mu_error (_("cannot open filter stream: %s"), mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_filter_create_args",
+			   fltname, rc);
 	  return 1;
 	}
       prev_stream = flt;

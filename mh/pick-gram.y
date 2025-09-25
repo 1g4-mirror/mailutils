@@ -249,7 +249,7 @@ pick_add_token (mu_list_t *list, int tok, char const *val)
   
   if (!*list && (rc = mu_list_create (list)))
     {
-      mu_error(_("cannot create list: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
       exit (1);
     }
   tp = mu_alloc (sizeof (*tp));

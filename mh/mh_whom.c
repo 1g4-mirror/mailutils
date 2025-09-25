@@ -33,7 +33,7 @@ addrcp (mu_list_t *list, char *addr, int isbcc)
   p->isbcc = isbcc;
   if (!*list && (rc = mu_list_create (list)))
     {
-      mu_error (_("cannot create list: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
       exit (1);
     }
   mu_list_append (*list, p);
@@ -224,7 +224,7 @@ read_header (mu_stream_t stream)
 			 MU_FILTER_DECODE, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("cannot open filter stream: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_filter_create", "HEADER", rc);
       exit (1);
     }
 
@@ -340,7 +340,7 @@ mh_whom_message (mu_message_t msg, int check)
 
   rc = mu_message_get_header (msg, &hdr);
   if (rc)
-    mu_error (_("can't get headers: %s"), mu_strerror (rc));
+    mu_error (_("cannot get headers: %s"), mu_strerror (rc));
   else
     {
       rc = mh_whom_header (hdr);

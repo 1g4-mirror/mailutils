@@ -40,7 +40,7 @@ mail_pipe (int argc, char **argv)
   rc = mu_command_stream_create (&outstr, cmd, MU_STREAM_WRITE);
   if (rc)
     {
-      mu_error (_("cannot open `%s': %s"), cmd, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_command_stream_create", cmd, rc);
       return 1;
     }
 

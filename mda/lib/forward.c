@@ -103,8 +103,7 @@ forward_mailer_create (mu_mailer_t *pmailer)
 	{
 	  const char *url = NULL;
 	  mu_mailer_get_url_default (&url);
-	  mu_error (_("Opening mailer `%s' failed: %s"),
-		    url, mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_mailer_open", url, rc);
 	  mu_mailer_destroy (pmailer);
 	  return 1;
 	}
@@ -160,8 +159,7 @@ process_forward (mu_message_t msg, char *filename, const char *myname)
   rc = mu_file_stream_create (&file, filename, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("%s: cannot open forward file: %s"),
-		filename, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", filename, rc);
       return mda_forward_error;
     }
 
@@ -232,8 +230,7 @@ mda_forward (mu_message_t msg, struct mu_auth_data *auth)
 	  else if (!S_ISDIR (st.st_mode))
 	    mu_error (_("%s: not a directory"), auth->dir);
 	  else
-	    mu_error (_("%s: cannot stat directory: %s"),
-		      auth->dir, mu_strerror (errno));
+	    mu_diag_funcall (MU_DIAG_ERROR, "stat", auth->dir, errno);
 	  return mda_forward_none;
 	}
       filename = mu_make_file_name (auth->dir, forward_file);

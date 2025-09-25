@@ -507,7 +507,7 @@ quit (struct mh_whatnow_env *wh, int argc, char **argv, int *status)
 	      int rc;
 	      rc = mu_rename_file (wh->file, wh->draftfile, MU_COPY_OVERWRITE);
 	      if (rc)
-		mu_error (_("can't rename %s to %s: %s"),
+		mu_error (_("cannot rename %s to %s: %s"),
 			  wh->file, wh->draftfile, mu_strerror (rc));
 	    }
 	}

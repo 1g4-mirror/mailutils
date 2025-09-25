@@ -114,8 +114,7 @@ dbm_retrieve_quota (char *name, mu_off_t *quota)
   rc = mu_dbm_open (db, MU_STREAM_READ, 0600);
   if (rc)
     {
-      mu_error (_("cannot open file %s: %s"),
-		quotadbname, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_dbm_open", quotadbname, rc);
       mu_dbm_destroy (&db);
       return RETR_FAILURE;
     }
@@ -139,7 +138,7 @@ dbm_retrieve_quota (char *name, mu_off_t *quota)
 	}
       else if (rc)
 	{
-	  mu_error (_("can't fetch data: %s"), mu_dbm_strerror (db));
+	  mu_error (_("cannot fetch data: %s"), mu_dbm_strerror (db));
 	  mu_dbm_destroy (&db);
 	  return RETR_FAILURE;
 	}

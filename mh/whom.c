@@ -89,7 +89,7 @@ main (int argc, char **argv)
       rc = mu_mailbox_get_message (mbox, msgno, &msg);
       if (rc)
 	{
-	  mu_error (_("can't read message: %s"), mu_strerror (rc));
+	  mu_error (_("cannot read message: %s"), mu_strerror (rc));
 	  exit (1);
 	}
       rc = mh_whom_message (msg, check_recipients);

@@ -220,7 +220,8 @@ display_file (const char *file, const char *type)
 	  status = mu_file_stream_create (&str, file, MU_STREAM_READ);
 	  if (status)
 	    {
-	      mu_error (_("Cannot open `%s': %s"), file, mu_strerror (status));
+	      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create",
+			       file, status);
 	    }
 	  else
 	    {

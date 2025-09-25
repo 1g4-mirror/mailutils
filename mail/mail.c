@@ -629,8 +629,8 @@ main (int argc, char **argv)
 	    {
 	      mu_url_t url = NULL;
 	      mu_mailbox_get_url (mbox, &url);
-	      mu_error (_("Cannot open mailbox %s: %s"),
-			mu_url_to_string (url), mu_strerror (rc));
+	      mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_open",
+			       mu_url_to_string (url), rc);
 	      mu_mailbox_destroy (&mbox);
 	    }
 	}

@@ -354,8 +354,7 @@ mh_makedir (const char *p)
     {
       rc = mkdir (p, perm);
       if (rc)
-	mu_error (_("cannot create directory %s: %s"),
-		  p, strerror (errno));
+	mu_diag_funcall (MU_DIAG_ERROR, "mkdir", p, errno);
     }
 
   umask (save_umask);
@@ -724,8 +723,7 @@ mh_file_copy (const char *from, const char *to)
 
   if ((rc = mu_file_stream_create (&out, to, MU_STREAM_RDWR|MU_STREAM_CREAT)))
     {
-      mu_error (_("cannot open output file `%s': %s"),
-		to, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", to, rc);
       mu_stream_destroy (&in);
       return 1;
     }
@@ -735,7 +733,8 @@ mh_file_copy (const char *from, const char *to)
   mu_stream_unref (in);
   if (rc)
     {
-      mu_error (_("cannot open filter stream: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_filter_create",
+		       "INLINE-COMMENT", rc);
       mu_stream_destroy (&out);
       return 1;
     }
@@ -864,7 +863,7 @@ mh_real_install (char *name, int automode)
 			      MU_STREAM_WRITE | MU_STREAM_CREAT);
   if (rc)
     {
-      mu_error (_("cannot open file %s: %s"), name, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", name, rc);
       exit (1);
     }
   mu_stream_printf (profile, "Path: %s\n", mhdir);

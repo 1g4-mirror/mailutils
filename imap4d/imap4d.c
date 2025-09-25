@@ -608,8 +608,7 @@ mu_get_user_groups (const char *user, mu_list_t retain, mu_list_t *pgrouplist)
       rc = mu_list_create (pgrouplist);
       if (rc)
 	{
-	  mu_error(_("%s: cannot create list: %s"),
-		   "mu_get_user_groups", mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
 	  return rc;
 	}
     }
@@ -629,10 +628,8 @@ mu_get_user_groups (const char *user, mu_list_t retain, mu_list_t *pgrouplist)
 	      
 	    /* FIXME: Avoid duplicating gids */
 	    rc = mu_list_append (list, (void*) (intptr_t) gr->gr_gid);
-	    if (rc) 
-	      mu_error(_("%s: cannot append to list: %s"),
-		       "mu_get_user_groups",
-		       mu_strerror (rc));
+	    if (rc)
+	      mu_diag_funcall (MU_DIAG_ERROR, "mu_list_append", NULL, rc);
 	    break;
 	  }
     }
@@ -674,7 +671,7 @@ imap4d_session_setup0 ()
   rc = mu_homedir_assert (real_homedir, auth_data->uid, auth_data->gid);
   if (rc)
     {
-      mu_error (_("can't set up user home directory %s: %s"), real_homedir,
+      mu_error (_("cannot set up user home directory %s: %s"), real_homedir,
 		mu_strerror (rc));
       free (real_homedir);
       return 1;
@@ -693,7 +690,7 @@ imap4d_session_setup0 ()
 	  rc = mu_list_create (&groups);
 	  if (rc)
 	    {
-	      mu_error(_("cannot create list: %s"), mu_strerror (rc));
+	      mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
 	      free (real_homedir);
 	      return 1;
 	    }
@@ -713,7 +710,7 @@ imap4d_session_setup0 ()
 	  mu_list_destroy (&groups);
 	  if (rc)
 	    {
-	      mu_error (_("can't switch to user %s privileges: %s"),
+	      mu_error (_("cannot switch to user %s privileges: %s"),
 			auth_data->name, mu_strerror (rc));
 	      free (real_homedir);
 	      return 1;

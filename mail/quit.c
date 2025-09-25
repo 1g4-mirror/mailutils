@@ -158,8 +158,8 @@ mail_mbox_commit (void)
 					     MU_STREAM_WRITE | MU_STREAM_CREAT))
 		  != 0)
 		{
-		  mu_error (_("Cannot open mailbox %s: %s"), name,
-                              mu_strerror (status));
+		  mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_open",
+				   name, status);
 		  return 1;
 		}
 	    }

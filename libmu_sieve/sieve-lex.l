@@ -146,7 +146,7 @@ push_source (const char *name)
         
   if (stat (name, &st))
     {
-      mu_error (_("cannot stat `%s': %s"), name, strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "stat", name, errno);
       mu_i_sv_error (mu_sieve_machine);
       return 1;
     }
@@ -177,7 +177,7 @@ push_source (const char *name)
   rc = mu_file_stream_create (&stream, name, MU_STREAM_READ);
   if (rc)
     {
-      mu_error (_("cannot open file `%s': %s"), name, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", name, rc);
       mu_i_sv_error (mu_sieve_machine);
       return 1;
     }

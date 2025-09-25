@@ -47,8 +47,8 @@ mh_comp_draft (const char *formfile, const char *draftfile)
 				       draftfile,
 				       MU_STREAM_WRITE|MU_STREAM_CREAT)))
 	{
-	  mu_error (_("cannot open output file \"%s\": %s"),
-		    draftfile, mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create",
+			   draftfile, rc);
 	  exit (1);
 	}
       

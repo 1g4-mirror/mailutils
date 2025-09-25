@@ -134,7 +134,7 @@ compile_wildcard (mu_sieve_machine_t mach, mu_sieve_string_t *pattern,
   rc = mu_glob_compile (preg, str, flags);
   if (rc)
     {
-      mu_sieve_error (mach, _("can't compile pattern"));
+      mu_sieve_error (mach, _("cannot compile pattern"));
       mu_sieve_abort (mach);
     }
   pattern->rx = preg;

@@ -258,7 +258,7 @@ mda_filter_message (mu_message_t msg, struct mu_auth_data *auth)
       rc = mu_homedir_assert (auth->dir, auth->uid, auth->gid);
       if (rc)
 	{
-	  mda_error (_("can't set up user home directory %s: %s"),
+	  mda_error (_("cannot set up user home directory %s: %s"),
 		     auth->dir, mu_strerror (errno));
 	  mda_switch_user_id (auth, 0);
 	  return MDA_FILTER_FAILURE;
@@ -272,7 +272,7 @@ mda_filter_message (mu_message_t msg, struct mu_auth_data *auth)
 
       if (chdir (auth->dir))
 	{
-	  mda_error (_("can't change to directory %s: %s"),
+	  mda_error (_("cannot change to directory %s: %s"),
 		     auth->dir, mu_strerror (errno));
 	  mda_switch_user_id (auth, 0);
 	  return MDA_FILTER_FAILURE;

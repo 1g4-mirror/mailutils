@@ -203,8 +203,7 @@ checkdraft (const char *name)
   
   if (stat (name, &st))
     {
-      mu_error (_("unable to stat draft file %s: %s"), name,
-		mu_strerror (errno));
+      mu_diag_funcall (MU_DIAG_ERROR, "stat", name, errno);
       return 1;
     }
   return 0;

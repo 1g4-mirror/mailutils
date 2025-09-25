@@ -485,8 +485,8 @@ action_create (void)
       rc = mu_file_stream_create (&in, input_name, MU_STREAM_READ);
       if (rc)
 	{
-	  mu_error (_("cannot open file %s: %s"),
-		    input_name, mu_strerror (rc));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create",
+			   input_name, rc);
 	  return 1;
 	}
     }

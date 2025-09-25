@@ -113,7 +113,7 @@ mu_mysql_connect (mu_sql_connection_t conn)
 		      WRDSF_NOVAR | WRDSF_NOCMD | WRDSF_QUOTE | WRDSF_DELIM |
 		      WRDSF_WS))
       {
-	mu_error (_("can't parse MySQL parameter line %s: %s"),
+	mu_error (_("cannot parse MySQL parameter line %s: %s"),
 		  conn->param, mu_wordsplit_strerror (&ws));
       }
     else

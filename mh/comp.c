@@ -107,8 +107,7 @@ copy_message (mu_mailbox_t mbox, size_t n, const char *file)
   if ((rc = mu_file_stream_create (&out,
 				   file, MU_STREAM_RDWR|MU_STREAM_CREAT)))
     {
-      mu_error (_("cannot open output file \"%s\": %s"),
-		file, mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_file_stream_create", file, rc);
       mu_stream_destroy (&in);
       return rc;
     }

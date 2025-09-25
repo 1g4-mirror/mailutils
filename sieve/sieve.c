@@ -70,7 +70,7 @@ sieve_setenv (void *item, void *data)
   mu_sieve_machine_t mach = data;
   int rc = mu_sieve_set_environ (mach, str, str + strlen (str) + 1);
   if (rc)
-    mu_error (_("can't set environment item %s: %s"),
+    mu_error (_("cannot set environment item %s: %s"),
 	      str, mu_strerror (rc));
   return 0;
 }

@@ -353,7 +353,7 @@ mu_cfg_parse_file (mu_cfg_tree_t **return_tree, const char *file, int flags)
   if (stat (full_name, &st))
     {
       if (errno != ENOENT)
-	mu_error (_("cannot stat `%s': %s"), full_name, mu_strerror (errno));
+	mu_diag_funcall (MU_DIAG_ERROR, "stat", full_name, errno);
       else if (flags & MU_CF_VERBOSE)
 	mu_diag_output (MU_DIAG_INFO, _("configuration file %s doesn't exist"),
 			full_name);

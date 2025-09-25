@@ -579,7 +579,7 @@ add_header (void *item, void *data)
   if (rc)
     {
       mu_sieve_error (hc->mach,
-		      _("%lu: can't add header \"%s\": %s"),
+		      _("%lu: cannot add header \"%s\": %s"),
 		      (unsigned long) mu_sieve_get_message_num (hc->mach),
 		      str, mu_strerror (rc));
       return 0;
@@ -591,7 +591,7 @@ add_header (void *item, void *data)
   
   if (rc)
     mu_sieve_error (hc->mach,
-		    _("%lu: can't add header \"%s\": %s"),
+		    _("%lu: cannot add header \"%s\": %s"),
 		    (unsigned long) mu_sieve_get_message_num (hc->mach),
 		    str, mu_strerror (rc));
   return 0;
