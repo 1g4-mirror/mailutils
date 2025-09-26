@@ -21,9 +21,10 @@
 #include "readmsg.h"
 #include <fnmatch.h>
 #include <regex.h>
-#include "mailutils/cli.h"
-#include "mailutils/mu_auth.h"
-#include "mailutils/alloc.h"
+#include <mailutils/cli.h>
+#include <mailutils/mu_auth.h>
+#include <mailutils/alloc.h>
+#include <mailutils/cstr.h>
 #include "mu_umaxtostr.h"
 #include "muaux.h"
 
@@ -492,8 +493,8 @@ main (int argc, char **argv)
   if (status != 0)
     {
       if (mailbox_name)
-	mu_error (_("could not create mailbox `%s': %s"),
-		  mailbox_name,
+	mu_error (_("could not create mailbox %s: %s"),
+		  mu_quotename (mailbox_name),
 		  mu_strerror(status));
       else
 	mu_error (_("could not create default mailbox: %s"),

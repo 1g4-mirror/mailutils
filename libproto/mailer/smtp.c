@@ -132,7 +132,7 @@ smtp_mailer_add_auth_mech (struct _smtp_mailer *smtp_mailer, const char *str)
 
   ws.ws_delim = ",";
   if (mu_wordsplit (str, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_DELIM|MU_WRDSF_WS))
-    mu_error (_("cannot split line `%s': %s"), str,
+    mu_error (_("cannot split line %s: %s"), mu_quotename (str),
 	      mu_wordsplit_strerror (&ws));
   else
     {

@@ -37,6 +37,7 @@
 #include <mailutils/sys/stream.h>
 #include <mailutils/sys/prog_stream.h>
 #include <mailutils/util.h>
+#include <mailutils/cstr.h>
 
 static mu_list_t prog_stream_list;
 
@@ -684,7 +685,7 @@ mu_command_stream_create (mu_stream_t *pstream, const char *command,
   ws.ws_comment = "#";
   if (mu_wordsplit (command, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_COMMENT))
     {
-      mu_error (_("cannot split line `%s': %s"), command,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (command),
 		mu_wordsplit_strerror (&ws));
       return errno;
     }

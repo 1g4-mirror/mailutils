@@ -204,8 +204,8 @@ deliver_to_mailbox (mu_mailbox_t mbox, mu_message_t msg,
 
       if (status)
 	{
-	  mda_error (_("cannot lock mailbox `%s': %s"), path,
-		        mu_strerror (status));
+	  mda_error (_("cannot lock mailbox %s: %s"), mu_quotename (path),
+		     mu_strerror (status));
 	  return EX_TEMPFAIL;
 	}
     }

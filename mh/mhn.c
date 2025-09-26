@@ -111,7 +111,7 @@ split_args (const char *argstr, size_t len, size_t *pargc, char ***pargv)
 			(MU_WRDSF_DEFFLAGS & ~MU_WRDSF_QUOTE) |
 			MU_WRDSF_DELIM | MU_WRDSF_WS))
     {
-      mu_error (_("cannot split line `%s': %s"), argstr,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (argstr),
 		mu_wordsplit_strerror (&ws));
       *pargc = 0;
       *pargv = NULL;
@@ -1300,7 +1300,8 @@ mhn_run_command (mu_message_t msg, msg_part_t part,
       ws.ws_comment = "#";
       if (mu_wordsplit (cmd, &ws, MU_WRDSF_DEFFLAGS | MU_WRDSF_COMMENT))
 	{
-	  mu_error (_("cannot parse command line `%s': %s"), cmd,
+	  mu_error (_("cannot parse command line %s: %s"),
+		    mu_quotename (cmd),
 		    mu_wordsplit_strerror (&ws));
 	  return ENOSYS;
 	}
@@ -1625,7 +1626,7 @@ store_handler (mu_message_t msg, msg_part_t part, char *type, char *encoding,
 	ws.ws_comment = "#";
 	if (mu_wordsplit (name, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_COMMENT))
 	  {
-	    mu_error (_("cannot split line `%s': %s"), name,
+	    mu_error (_("cannot split line %s: %s"), mu_quotename (name),
 		      mu_wordsplit_strerror (&ws));
 	    break;
 	  }
@@ -2777,7 +2778,8 @@ mhn_compose (void)
       rc = mu_rename_file (name, input_file, 0);
       if (rc)
 	mu_error (_("cannot rename %s to %s: %s"),
-		  name, input_file, mu_strerror (rc));
+		  mu_quotename_n (0, name),
+		  mu_quotename_n (1, input_file), mu_strerror (rc));
     }
 
   free (name);

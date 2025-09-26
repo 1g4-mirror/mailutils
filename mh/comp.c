@@ -119,8 +119,8 @@ copy_message (mu_mailbox_t mbox, size_t n, const char *file)
   
   if (rc)
     {
-      mu_error (_("error copying to \"%s\": %s"),
-		file, mu_strerror (rc));
+      mu_error (_("error copying to %s: %s"),
+		mu_quotename (file), mu_strerror (rc));
     }
   return rc;
 }

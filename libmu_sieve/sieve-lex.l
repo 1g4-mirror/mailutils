@@ -162,13 +162,14 @@ push_source (const char *name)
       if (ctx->prev)
 	{
 	  mu_diag_at_locus_range (MU_LOG_ERROR, &ctx->incl_range,
-				  _("`%s' already included here"),
-				  name);
+				  _("%s already included here"),
+				  mu_quotename (name));
 	  mu_i_sv_error (mu_sieve_machine);
 	}
       else
 	{
-	  mu_error (_("`%s' already included at top level"), name);
+	  mu_error (_("%s already included at top level"),
+		    mu_quotename (name));
 	  mu_i_sv_error (mu_sieve_machine);
 	}	  
       return 1;

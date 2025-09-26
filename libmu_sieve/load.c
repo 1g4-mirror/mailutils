@@ -77,7 +77,7 @@ load_module (mu_sieve_machine_t mach, const char *name)
 	{
 	  lt_dlclose (handle);
 	  handle = NULL;
-	  mu_sieve_error (mach, _("cannot load %s: required symbol \"init\" not found"), name);
+	  mu_sieve_error (mach, _("cannot load %s: required symbol 'init' not found"), name);
 	}
     }
   else

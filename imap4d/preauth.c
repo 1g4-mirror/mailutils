@@ -351,15 +351,15 @@ do_preauth_ident (struct sockaddr *clt_sa, struct sockaddr *srv_sa)
   name = ident_extract_username (mu_str_stripws (buf));
   if (!name)
     mu_diag_output (MU_DIAG_INFO,
-		    _("malformed IDENT response: `%s', from %s:%d"),
-		    buf, hostaddr, ident_port);
+		    _("malformed IDENT response: %s, from %s:%d"),
+		    mu_quotename (buf), hostaddr, ident_port);
   else if (is_des_p (name))
     {
       if (!ident_keyfile)
 	{
 	  mu_diag_output (MU_DIAG_ERROR,
 			  _("keyfile not specified in config; "
-			    "use `ident-keyfile FILE'"));
+			    "use 'ident-keyfile FILE'"));
 	  name = NULL;
 	}
       else
@@ -448,14 +448,15 @@ do_preauth_program (struct sockaddr *pcs, struct sockaddr *sa)
 		    MU_WRDSF_NOSPLIT | MU_WRDSF_NOCMD |
 		    MU_WRDSF_GETVAR | MU_WRDSF_CLOSURE))
     {
-      mu_error (_("cannot expand line `%s': %s"), preauth_program,
+      mu_error (_("cannot expand line %s: %s"), mu_quotename (preauth_program),
 		mu_wordsplit_strerror (&ws));
       return NULL;
     }
   else if (ws.ws_wordc == 0)
     {
       mu_wordsplit_free (&ws);
-      mu_error (_("`%s' expands to an empty line"), preauth_program);
+      mu_error (_("%s expands to an empty line"),
+		mu_quotename (preauth_program));
       return NULL;
     }
 
@@ -471,7 +472,7 @@ do_preauth_program (struct sockaddr *pcs, struct sockaddr *sa)
   mu_stream_destroy (&str);
   if (rc)
     {
-      mu_error (_("read from `%s' failed"), preauth_program);
+      mu_error (_("read from %s failed"), mu_quotename (preauth_program));
     }
   else
     {

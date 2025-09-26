@@ -70,7 +70,7 @@ retrieve_next_header (struct header_closure *hc, char *name, char **pval)
 			    MU_WRDSF_WS|
 			    MU_WRDSF_NOVAR|MU_WRDSF_NOCMD))
 	    {
-	      mu_error (_("cannot split line `%s': %s"), value,
+	      mu_error (_("cannot split line %s: %s"), mu_quotename (value),
 			mu_wordsplit_strerror (&ws));
 	      return 1;
 	    }

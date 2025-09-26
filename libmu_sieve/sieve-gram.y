@@ -224,7 +224,7 @@ test         : command
 		 else if (!reg->required)
 		   {
 		     mu_diag_at_locus_range (MU_LOG_ERROR, &$1.idloc,
-					     _("test `%s' has not been required"),
+					     _("test '%s' has not been required"),
 					     $1.ident);
 		     mu_i_sv_error (mu_sieve_machine);
 		   }
@@ -274,7 +274,7 @@ action       : command
 		 else if (!reg->required)
 		   {
 		     mu_diag_at_locus_range (MU_LOG_ERROR, &$1.idloc,
-					     _("action `%s' has not been required"),
+					     _("action '%s' has not been required"),
 					     $1.ident);
 		     mu_i_sv_error (mu_sieve_machine);
 		   }

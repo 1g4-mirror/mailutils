@@ -445,7 +445,9 @@ main (int argc, char **argv)
 	  if (rc)
 	    {
 	      mu_error (_("cannot rename %s to %s: %s"),
-			wh_env.file, wh_env.draftfile, mu_strerror (rc));
+			mu_quotename_n (0, wh_env.file),
+			mu_quotename_n (1, wh_env.draftfile),
+			mu_strerror (rc));
 	      return 1;
 	    }
 	}

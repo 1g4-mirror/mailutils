@@ -41,6 +41,7 @@
 #include <mailutils/stdstream.h>
 #include <mailutils/cidr.h>
 #include <mailutils/yyloc.h>
+#include <mailutils/cstr.h>
 
 int mu_cfg_parser_verbose;
 static mu_list_t /* of mu_cfg_node_t */ parse_node_list; 
@@ -516,8 +517,10 @@ do_include (const char *name, struct mu_cfg_parse_hints *hints,
 	  else
 	    {
 	      mu_diag_at_locus_range (MU_LOG_WARNING, loc,
-				      _("ignoring `include': directory argument is allowed only from the top-level configuration file"));
-
+				      _("ignoring 'include': "
+					"directory argument is allowed "
+					"only in the top-level "
+					"configuration file"));
 	    }
 	}
       else
@@ -590,7 +593,8 @@ mu_cfg_tree_postprocess (mu_cfg_tree_t *tree, struct mu_cfg_parse_hints *hints)
 		  else
 		    {
 		      mu_diag_at_locus_range (MU_LOG_ERROR, &node->locus,
-					      _("argument to `program' is not a string"));
+					      _("argument to 'program' "
+						"is not a string"));
 		      mu_cfg_error_count++;
 		      mu_iterator_ctl (itr, mu_itrctl_delete, NULL);
 		    }
@@ -598,7 +602,9 @@ mu_cfg_tree_postprocess (mu_cfg_tree_t *tree, struct mu_cfg_parse_hints *hints)
 	      else
 		{
 		  mu_diag_at_locus_range (MU_LOG_WARNING, &node->locus,
-					  _("ignoring `program' block: not located in top-level configuration file"));
+					  _("ignoring 'program' block: "
+					    "not located in top-level "
+					    "configuration file"));
 		}
 	    }
 	}
@@ -622,7 +628,7 @@ mu_cfg_tree_postprocess (mu_cfg_tree_t *tree, struct mu_cfg_parse_hints *hints)
 	  else
 	    {
 	      mu_diag_at_locus_range (MU_LOG_ERROR, &node->locus,
-				_("argument to `include' is not a string"));
+				_("argument to 'include' is not a string"));
 	      mu_cfg_error_count++;
 	    }
 	  
@@ -892,7 +898,7 @@ parse_param (struct scan_tree_data *sdata, const mu_cfg_node_t *node)
   if (!param)
     {
       mu_diag_at_locus_range (MU_LOG_ERROR, &node->locus,
-			      _("unknown keyword `%s'"),
+			      _("unknown keyword: %s"),
 			      node->tag);
       mu_cfg_error_count++;
       return 1;
@@ -986,7 +992,7 @@ _scan_tree_helper (const mu_cfg_node_t *node, void *data)
 	  if (mu_cfg_parser_verbose)
 	    {
 	      mu_diag_at_locus_range (MU_LOG_WARNING, &node->locus,
-				      _("unknown section `%s'"),
+				      _("unknown section: %s"),
 				      node->tag);
 	    }
 	  return MU_CFG_ITER_SKIP;
@@ -1297,7 +1303,7 @@ split_cfg_path (const char *path, int *pargc, char ***pargv)
       
       if (mu_wordsplit (path, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_DELIM))
 	{
-	  mu_error (_("cannot split line `%s': %s"), path,
+	  mu_error (_("cannot split line %s: %s"), mu_quotename (path),
 		    mu_wordsplit_strerror (&ws));
 	  mu_wordsplit_free (&ws);
 	  return errno;
@@ -1373,7 +1379,7 @@ parse_label (const char *str)
       if (mu_wordsplit_len (str + 1, len - 2, &ws,
 			    MU_WRDSF_DEFFLAGS|MU_WRDSF_DELIM|MU_WRDSF_WS))
 	{
-	  mu_error (_("cannot split line `%s': %s"), str,
+	  mu_error (_("cannot split line %s: %s"), mu_quotename (str),
 		    mu_wordsplit_strerror (&ws));
 	  return NULL;
 	}
@@ -1395,7 +1401,7 @@ parse_label (const char *str)
     {      
       if (mu_wordsplit (str, &ws, MU_WRDSF_DEFFLAGS))
 	{
-	  mu_error (_("cannot split line `%s': %s"), str,
+	  mu_error (_("cannot split line %s: %s"), mu_quotename (str),
 		    mu_wordsplit_strerror (&ws));
 	  return NULL;
 	}

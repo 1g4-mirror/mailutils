@@ -42,6 +42,7 @@
 #include <mailutils/stream.h>
 #include <mailutils/stdstream.h>  
 #include <mailutils/yyloc.h>
+#include <mailutils/cstr.h>
 #include "parser.h"
 
 void _mu_line_begin (void);
@@ -371,14 +372,15 @@ mu_cfg_parse_file (mu_cfg_tree_t **return_tree, const char *file, int flags)
   fp = fopen (full_name, "r");
   if (!fp)
     {
-      mu_error (_("cannot open config file `%s': %s"), full_name,
+      mu_error (_("cannot open config file %s: %s"), mu_quotename (full_name),
 		mu_strerror (errno));
       free (full_name);
       return errno;
     }
 
   if (flags & MU_CF_VERBOSE)
-    mu_diag_output (MU_DIAG_INFO, _("parsing file `%s'"), full_name);
+    mu_diag_output (MU_DIAG_INFO, _("parsing file %s"),
+		    mu_quotename (full_name));
 
   mu_cfg_set_lex_debug ();
 
@@ -390,7 +392,8 @@ mu_cfg_parse_file (mu_cfg_tree_t **return_tree, const char *file, int flags)
   rc = mu_cfg_parse (return_tree);
   fclose (fp);
   if (flags & MU_CF_VERBOSE)
-    mu_diag_output (MU_DIAG_INFO, _("finished parsing file `%s'"), full_name);
+    mu_diag_output (MU_DIAG_INFO, _("finished parsing file %s"),
+		    mu_quotename (full_name));
   free (full_name); 
   mu_linetrack_destroy (&trk);
   mu_stream_ioctl (mu_strerr, MU_IOCTL_LOGSTREAM,

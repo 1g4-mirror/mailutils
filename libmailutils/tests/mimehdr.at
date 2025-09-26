@@ -274,7 +274,7 @@ MIMEHDR_FAIL([empty input],[mimehdr15],
 [],
 [],
 [],
-[mimehdr: mu_mime_header_parse() failed: Parse error
+[mimehdr: mu_mime_header_parse failed: Parse error
 ])
 
 MIMEHDR([missing semicolon after type],[mimehdr16],

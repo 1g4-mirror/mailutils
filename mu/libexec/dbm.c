@@ -932,7 +932,8 @@ compile_regexes (int argc, char **argv, struct regmatch *match)
 	{
 	  char errbuf[512];
 	  regerror (rc, &regs[i], errbuf, sizeof (errbuf));
-	  mu_error (_("error compiling `%s': %s"), argv[i], errbuf);
+	  mu_error (_("error compiling %s: %s"), mu_quotename (argv[i]),
+		    errbuf);
 	  errors++;
 	}
     }
@@ -1039,7 +1040,7 @@ _set_null (const char *val)
     include_zero = 1;
   else
     {
-      mu_error (_("bad value for `null' directive: %s"), val);
+      mu_error (_("bad value for 'null' directive: %s"), val);
       exit (EX_DATAERR);
     }
   return 0;

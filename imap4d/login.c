@@ -48,7 +48,8 @@ imap4d_login (struct imap4d_session *session,
 
   if (auth_data == NULL)
     {
-      mu_diag_output (MU_DIAG_INFO, _("user `%s' nonexistent"), username);
+      mu_diag_output (MU_DIAG_INFO, _("user %s nonexistent"),
+		      mu_quotename (username));
       return io_completion_response (command, RESP_NO, 
                                      "User name or passwd rejected");
     }

@@ -41,6 +41,7 @@
 #include <mailutils/util.h>
 #include <mailutils/sockaddr.h>
 #include <mailutils/cidr.h>
+#include <mailutils/cstr.h>
 #include <mailutils/stream.h>
 #include <mailutils/stdstream.h>
 
@@ -414,7 +415,7 @@ spawn_prog (const char *cmdline, int *pstatus, struct run_closure *rp)
 
       if (mu_wordsplit (s, &ws, MU_WRDSF_DEFFLAGS))
 	{
-	  mu_error (_("cannot split line `%s': %s"), s,
+	  mu_error (_("cannot split line %s: %s"), mu_quotename (s),
 		    mu_wordsplit_strerror (&ws));
 	  _exit (127);
 	}

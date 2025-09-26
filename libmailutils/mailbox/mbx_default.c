@@ -164,11 +164,13 @@ mu_construct_user_mailbox_url (char **pout, const char *name)
     {
       if (rc == MU_ERR_FAILURE)
 	{
-	  mu_error (_("cannot expand line `%s': %s"), pat, result);
+	  mu_error (_("cannot expand line %s: %s"), mu_quotename (pat),
+		    result);
 	  free (result);
 	}
       else
-	mu_error (_("cannot expand line `%s': %s"), pat, mu_strerror (rc));
+	mu_error (_("cannot expand line %s: %s"), mu_quotename (pat),
+		  mu_strerror (rc));
       return rc;
     }
 

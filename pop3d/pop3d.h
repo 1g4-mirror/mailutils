@@ -24,6 +24,7 @@
 #include <mailutils/stream.h>
 #include <mailutils/io.h>
 #include <mailutils/dbm.h>
+#include <mailutils/cstr.h>
 #include <mu_umaxtostr.h>
 #include <muaux.h>
 

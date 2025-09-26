@@ -60,8 +60,8 @@ mh_comp_draft (const char *formfile, const char *draftfile)
       
       if (rc)
 	{
-	  mu_error (_("error writing to \"%s\": %s"),
-		    draftfile, mu_strerror (rc));
+	  mu_error (_("error writing to %s: %s"),
+		    mu_quotename (draftfile), mu_strerror (rc));
 	  exit (1);
 	}
     }
@@ -83,10 +83,10 @@ check_draft_disposition (struct mh_whatnow_env *wh, int use_draft)
 	disp = DISP_USE;
       else
 	{
-	  printf (ngettext ("Draft \"%s\" exists (%s byte).\n",
-                            "Draft \"%s\" exists (%s bytes).\n",
+	  printf (ngettext ("Draft %s exists (%s byte).\n",
+                            "Draft %s exists (%s bytes).\n",
                             (unsigned long) st.st_size),
-		  wh->draftfile, mu_umaxtostr (0, st.st_size));
+		  mu_quotename (wh->draftfile), mu_umaxtostr (0, st.st_size));
 	  disp = mh_disposition (wh->draftfile);
 	}
     }

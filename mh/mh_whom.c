@@ -68,7 +68,8 @@ mh_alias_expand (const char *str, mu_address_t *paddr, int *incl)
   status = mu_address_create_hint (&addr, str, NULL, 0);
   if (status)
     {
-      mu_error (_("Bad address `%s': %s"), str, mu_strerror (status));
+      mu_error (_("Bad address %s: %s"), mu_quotename (str),
+		mu_strerror (status));
       return 1;
     }
 

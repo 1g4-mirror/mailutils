@@ -162,7 +162,7 @@ static struct mu_option options[] = {
 
   MU_OPTION_GROUP (N_("Date constraint operations")),
   { "datefield", 0, N_("STRING"), MU_OPTION_DEFAULT,
-    N_("search in the named date header field (default is `Date:')"),
+    N_("search in the named date header field (default is 'Date')"),
     mu_c_string, NULL, add_datefield },
   { "after",     0, N_("DATE"), MU_OPTION_DEFAULT,
     N_("match messages after the given date"),

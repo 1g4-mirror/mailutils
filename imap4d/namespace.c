@@ -319,12 +319,13 @@ namespace_translate_name (char const *name,
 	{
 	  if (rc == MU_ERR_FAILURE)
 	    {
-	      mu_error (_("cannot expand line `%s': %s"), res, dir);
+	      mu_error (_("cannot expand line %s: %s"), mu_quotename (res),
+			dir);
 	      free (dir);
 	    }
 	  else
 	    {
-	      mu_error (_("cannot expand line `%s': %s"), res,
+	      mu_error (_("cannot expand line %s: %s"), mu_quotename (res),
 			mu_strerror (rc));
 	    }
 	  free (res);

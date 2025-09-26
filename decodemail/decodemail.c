@@ -232,8 +232,8 @@ main (int argc, char **argv)
       rc = mu_mailbox_create_default (&ombox, ombox_name);
       if (rc != 0)
 	{
-	  mu_error (_("could not create output mailbox `%s': %s"),
-		    ombox_name,
+	  mu_error (_("could not create output mailbox %s: %s"),
+		    mu_quotename (ombox_name),
 		    mu_strerror (rc));
 	  abend (EX_OSERR);
 	}

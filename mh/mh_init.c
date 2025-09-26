@@ -378,7 +378,7 @@ mh_check_folder (const char *pathname, int confirm)
 	{
 	  /* TRANSLATORS: This is a question and will be followed
 	     by question mark on output. */
-	  if (!confirm || mh_getyn (_("Create folder \"%s\""), p))
+	  if (!confirm || mh_getyn (_("Create folder %s"), mu_quotename (p)))
 	    return mh_makedir (p);
 	  else
 	    return 1;
@@ -679,7 +679,7 @@ mh_spawnp (const char *prog, const char *file)
   ws.ws_comment = "#";
   if (mu_wordsplit (prog, &ws, MU_WRDSF_DEFFLAGS | MU_WRDSF_COMMENT))
     {
-      mu_error (_("cannot split line `%s': %s"), prog,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (prog),
 		mu_wordsplit_strerror (&ws));
       return 1;
     }
@@ -716,8 +716,8 @@ mh_file_copy (const char *from, const char *to)
   
   if ((rc = mu_file_stream_create (&in, from, MU_STREAM_READ)))
     {
-      mu_error (_("cannot open input file `%s': %s"),
-		from, mu_strerror (rc));
+      mu_error (_("cannot open input file %s: %s"),
+		mu_quotename (from), mu_strerror (rc));
       return 1;
     }
 
@@ -745,8 +745,10 @@ mh_file_copy (const char *from, const char *to)
   mu_stream_destroy (&out);
 
   if (rc)
-    mu_error (_("error copying file `%s' to `%s': %s"),
-	      from, to, mu_strerror (rc));
+    mu_error (_("error copying file %s to %s: %s"),
+	      mu_quotename_n (0, from),
+	      mu_quotename_n (1, to),
+	      mu_strerror (rc));
   
   return rc;
 }
@@ -825,7 +827,8 @@ mh_real_install (char *name, int automode)
 
       /* TRANSLATORS: This is a question and will be followed
 	 by question mark on output. */
-      if (!mh_getyn_interactive (_("Do you want the standard MH path \"%s\""), mhdir))
+      if (!mh_getyn_interactive (_("Do you want the standard MH path %s"),
+				 mu_quotename (mhdir)))
 	{
 	  int local;
 	  char *p, *buf = NULL;

@@ -525,9 +525,9 @@ sieve_action_redirect (mu_sieve_machine_t mach)
   if (rc)
     {
       mu_sieve_error (mach,
-		      _("%lu: parsing recipient address `%s' failed: %s"),
+		      _("%lu: parsing recipient address %s failed: %s"),
 		      (unsigned long) mu_sieve_get_message_num (mach),
-		      addrstr, mu_strerror (rc));
+		      mu_quotename (addrstr), mu_strerror (rc));
       return 1;
     }
   

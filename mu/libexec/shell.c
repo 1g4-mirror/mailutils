@@ -72,7 +72,7 @@ struct mutool_command default_comtab[] = {
     N_("display this text") },
   { "?",          1, 1, 0, shell_help,
     N_("[COMMAND]"),
-    N_("synonym for `help'") },
+    N_("synonym for 'help'") },
 #ifdef WITH_READLINE
   { "history",    1, 1, 0, shell_history,
     NULL,

@@ -233,8 +233,8 @@ pop3d_apop (char *arg, struct pop3d_session *sess)
   if (password == NULL)
     {
       mu_diag_output (MU_DIAG_INFO,
-		      _("password for `%s' not found in the database"),
-	      user);
+		      _("password for %s not found in the database"),
+		      mu_quotename (user));
       return ERR_BAD_LOGIN;
     }
 
@@ -250,7 +250,8 @@ pop3d_apop (char *arg, struct pop3d_session *sess)
 
   if (strcmp (user_digest, buf))
     {
-      mu_diag_output (MU_DIAG_INFO, _("APOP failed for `%s'"), user);
+      mu_diag_output (MU_DIAG_INFO, _("APOP failed for %s"),
+		      mu_quotename (user));
       return ERR_BAD_LOGIN;
     }
 

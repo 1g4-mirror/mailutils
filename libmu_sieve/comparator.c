@@ -174,8 +174,9 @@ mu_sieve_match_part_checker (mu_sieve_machine_t mach)
 	  if (match)
 	    {
 	      mu_diag_at_locus_range (MU_LOG_ERROR, &t->locus, 
-				_("match type specified twice in call to `%s'"),
-				mach->identifier);
+				      _("match type specified twice"
+					" in call to '%s'"),
+				      mach->identifier);
 	      mu_i_sv_error (mach);
 	      return 1;
 	    }
@@ -211,8 +212,8 @@ mu_sieve_match_part_checker (mu_sieve_machine_t mach)
 	      mu_diag_at_locus_range (MU_LOG_ERROR, &match->locus,
 				/* TRANSLATORS: Do not translate ':count'.
 				   It is the name of a Sieve tag */
-				_("comparator %s is incompatible with "
-				  ":count in call to `%s'"),
+				_("comparator '%s' is incompatible with "
+				  ":count in call to '%s'"),
 				compname,
 				mach->identifier);
 	      mu_i_sv_error (mach);
@@ -246,7 +247,8 @@ mu_sieve_match_part_checker (mu_sieve_machine_t mach)
 	      if (*p)
 		{
 		  mu_diag_at_locus_range (MU_LOG_ERROR, &val->locus, 
-				    _("second argument cannot be converted to number"));
+					  _("second argument cannot"
+					    " be converted to number"));
 		  mu_i_sv_error (mach);
 		  return 1;
 		}
@@ -258,7 +260,8 @@ mu_sieve_match_part_checker (mu_sieve_machine_t mach)
       if (mu_sieve_str_to_relcmp (str, NULL, NULL))
 	{
 	  mu_diag_at_locus_range (MU_LOG_ERROR, &match->locus, 
-			    _("invalid relational match `%s' in call to `%s'"),
+				  _("invalid relational match '%s'"
+				    " in call to '%s'"),
 			    str, mach->identifier);
 	  mu_i_sv_error (mach);
 	  return 1;
@@ -279,12 +282,14 @@ mu_sieve_match_part_checker (mu_sieve_machine_t mach)
 	{
 	  if (match)
 	    mu_diag_at_locus_range (MU_LOG_ERROR, &match->locus, 
-			    _("comparator `%s' is incompatible with match type `%s' in call to `%s'"),
+				    _("comparator '%s' is incompatible"
+				      " with match type '%s' in call to '%s'"),
 				    compname, match->tag,
 				    mach->identifier);
 	  else
 	    mu_diag_at_locus_range (MU_LOG_ERROR, &mach->locus, 
-			    _("comparator `%s' is incompatible with match type `%s' in call to `%s'"),
+				    _("comparator '%s' is incompatible"
+				      " with match type '%s' in call to '%s'"),
 				    compname, "is",
 				    mach->identifier);
 	  mu_i_sv_error (mach);

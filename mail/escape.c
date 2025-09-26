@@ -610,7 +610,8 @@ escape_pipe (int argc, char **argv, compose_env_t *env)
       close (fd);
 
       execvp (argv[1], argv + 1);
-      mu_error (_("Cannot execute `%s': %s"), argv[1], mu_strerror (errno));
+      mu_error (_("Cannot execute %s: %s"), mu_quotename (argv[1]),
+		mu_strerror (errno));
       _exit (127);
     }
 

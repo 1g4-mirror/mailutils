@@ -209,8 +209,8 @@ cb_ifexec (void *data, mu_config_value_t *val)
 
 static struct mu_cfg_param acl_param[] = {
   { "allow", mu_cfg_callback, NULL, 0, cb_allow,
-    /* TRANSLATORS: Don't translate `from'. */
-    N_("Allow connections from this IP address. Optional word `from' is "
+    /* TRANSLATORS: Don't translate 'from'. */
+    N_("Allow connections from this IP address. Optional word 'from' is "
        "allowed between it and its argument. The same holds true for other "
        "actions below."),
     N_("addr: IP") },
@@ -230,7 +230,7 @@ static struct mu_cfg_param acl_param[] = {
   { "ifexec", mu_cfg_callback, NULL, 0, cb_ifexec,
     N_("If a connection from this IP address is requested, execute supplied "
        "program and allow or deny the connection depending on its exit code. "
-       "See `exec' for a description of its arguments."),
+       "See 'exec' for a description of its arguments."),
     N_("addr: IP> <program: string") },
   { NULL }
 };

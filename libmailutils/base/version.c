@@ -44,7 +44,7 @@ static struct mu_conf_option mu_conf_option[] = {
   { "USE_LIBPAM", N_("PAM support") },
 #endif
 #ifdef HAVE_LIBLTDL
-  { "HAVE_LIBLTDL", N_("a portable `dlopen' wrapper library") },
+  { "HAVE_LIBLTDL", N_("a portable 'dlopen' wrapper library") },
 #endif
 #ifdef WITH_BDB2
   { "WITH_BDB2", N_("Berkeley DB v. 2") },

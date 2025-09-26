@@ -116,10 +116,11 @@ push_source (const char *name, int fail)
       mu_error (_("recursive inclusion"));
       if (ctx->prev)
 	mu_diag_at_locus_range (MU_LOG_ERROR, &ctx->incl_range,
-				_("`%s' already included here"),
-				filename);
+				_("%s already included here"),
+				mu_quotename (filename));
       else
-	mu_error (_("`%s' already included at top level"), filename);
+	mu_error (_("%s already included at top level"),
+		  mu_quotename (filename));
       free (filename);
       return 1;
     }

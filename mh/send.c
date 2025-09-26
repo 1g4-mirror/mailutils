@@ -346,7 +346,7 @@ open_mailer ()
   status = mu_mailer_create (&mailer, url);
   if (status)
     {
-      mu_error (_("cannot create mailer `%s'"), url);
+      mu_error (_("cannot create mailer %s"), mu_quotename (url));
       return NULL;
     }
 
@@ -360,7 +360,8 @@ open_mailer ()
   status = mu_mailer_open (mailer, MU_STREAM_RDWR);
   if (status)
     {
-      mu_error (_("cannot open mailer `%s': %s"), url, mu_strerror (status));
+      mu_error (_("cannot open mailer %s: %s"), mu_quotename (url),
+		mu_strerror (status));
       return NULL;
     }
   return mailer;
@@ -448,7 +449,7 @@ fix_fcc (mu_message_t msg)
       if (mu_wordsplit (fcc, &ws,
 			MU_WRDSF_DEFFLAGS | MU_WRDSF_DELIM | MU_WRDSF_WS))
 	{
-	  mu_error (_("cannot split line `%s': %s"), fcc,
+	  mu_error (_("cannot split line %s: %s"), mu_quotename (fcc),
 		    mu_wordsplit_strerror (&ws));
 	}
       else
@@ -565,7 +566,8 @@ backup_file (const char *file_name)
       int rc = mu_rename_file (file_name, new_name, MU_COPY_OVERWRITE);
       if (rc)
 	mu_error (_("cannot rename %s to %s: %s"),
-		  file_name, new_name, mu_strerror (errno));
+		  mu_quotename_n (0, file_name),
+		  mu_quotename_n (1, new_name), mu_strerror (errno));
     }
   free (new_name);
 }

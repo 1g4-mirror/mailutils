@@ -94,8 +94,8 @@ messages_count (const char *box)
   if (status != 0)
     {
       if (box)
-	mu_error (_("could not create mailbox `%s': %s"),
-		  box, mu_strerror (status));
+	mu_error (_("could not create mailbox %s: %s"),
+		  mu_quotename (box), mu_strerror (status));
       else
 	mu_error (_("could not create default mailbox: %s"),
 		  mu_strerror (status));
@@ -115,8 +115,8 @@ messages_count (const char *box)
   status = mu_mailbox_messages_count (mbox, &count);
   if (status != 0)
     {
-      mu_error (_("could not count messages in mailbox `%s': %s"),
-		box, mu_strerror (status));
+      mu_error (_("could not count messages in mailbox %s: %s"),
+		mu_quotename (box), mu_strerror (status));
       return -1;
     }
 
@@ -129,8 +129,8 @@ messages_count (const char *box)
   status = mu_mailbox_close (mbox);
   if (status != 0)
     {
-      mu_error (_("could not close `%s': %s"),
-		box, mu_strerror (status));
+      mu_error (_("could not close %s: %s"),
+		mu_quotename (box), mu_strerror (status));
       return -1;
     }
 

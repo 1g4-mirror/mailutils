@@ -74,8 +74,8 @@ forward_to_email (mu_message_t msg, mu_address_t from,
 
   rc = mu_mailer_send_message (mailer, msg, from, to);
   if (rc)
-    mu_error (_("Sending message to `%s' failed: %s"),
-	      email, mu_strerror (rc));
+    mu_error (_("Sending message to %s failed: %s"),
+	      mu_quotename (email), mu_strerror (rc));
   mu_address_destroy (&to);
   return rc;
 }
@@ -93,8 +93,8 @@ forward_mailer_create (mu_mailer_t *pmailer)
 	{
 	  const char *url = NULL;
 	  mu_mailer_get_url_default (&url);
-	  mu_error (_("Creating mailer `%s' failed: %s"),
-		    url, mu_strerror (rc));
+	  mu_error (_("Creating mailer %s failed: %s"),
+		    mu_quotename (url), mu_strerror (rc));
 	  return 1;
 	}
 

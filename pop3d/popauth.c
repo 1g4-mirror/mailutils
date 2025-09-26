@@ -55,7 +55,7 @@ set_action (struct mu_parseopt *po, struct mu_option *opt, char const *arg)
   if (action != -1)
     {
       mu_parseopt_error (po,
-			 _("You may not specify more than one `-aldp' option"));
+			 _("You may not specify more than one '-aldp' option"));
       exit (po->po_exit_error);
     }
   

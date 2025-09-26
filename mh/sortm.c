@@ -138,7 +138,7 @@ static struct mu_option options[] = {
     mu_c_int, &width },
   MU_OPTION_GROUP (N_("Setting sort keys:")),
   { "datefield",     0, N_("STRING"), MU_OPTION_DEFAULT,
-    N_("sort on the date field (default `Date:')"),
+    N_("sort on the date field (default 'Date')"),
     mu_c_string, NULL, add_datefield },
   { "nodatefield",   0, NULL,       MU_OPTION_DEFAULT,
     N_("don't sort on the date field"),
@@ -213,9 +213,10 @@ addop (char const *field, compfun comp)
   
   if (!oplist)
     {
-      if (mu_list_create (&oplist))
+      int rc;
+      if ((rc = mu_list_create (&oplist)) != 0)
 	{
-	  mu_error (_("cannot create operation list"));
+	  mu_diag_funcall (MU_DIAG_ERROR, "mu_list_create", NULL, rc);
 	  exit (1);
 	}
       mu_list_set_destroy_item (oplist, mu_list_free_item);

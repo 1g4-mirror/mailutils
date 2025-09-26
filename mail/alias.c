@@ -67,7 +67,7 @@ alias_print (char *name)
       al = alias_lookup (name);
       if (!al)
 	{
-	  mu_error (_("\"%s\": not a group"), name);
+	  mu_error (_("%s: not a group"), mu_quotename (name));
 	  return;
 	}
       alias_print_group (name, al);

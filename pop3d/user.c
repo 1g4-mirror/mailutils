@@ -24,14 +24,15 @@ pop3d_begin_session ()
   mu_url_t url = NULL;
   size_t total = 0;
 
-  mu_diag_output (MU_DIAG_INFO, _("POP3 login: user `%s', source %s"),
-		  auth_data->name, auth_data->source);
+  mu_diag_output (MU_DIAG_INFO, _("POP3 login: user %s, source %s"),
+		  mu_quotename (auth_data->name), auth_data->source);
   
   if (check_login_delay (auth_data->name))
     {
       mu_diag_output (MU_DIAG_INFO,
-	      _("user `%s' tried to log in within the minimum allowed delay"),
-	      auth_data->name);
+		      _("user %s tried to log in within the minimum"
+			" allowed delay"),
+		      mu_quotename (auth_data->name));
       state = AUTHORIZATION;
       mu_auth_data_destroy (&auth_data);
       return ERR_LOGIN_DELAY;
@@ -62,10 +63,12 @@ pop3d_begin_session ()
   mu_mailbox_get_url (mbox, &url);
   mu_mailbox_messages_count (mbox, &total);
   mu_diag_output (MU_DIAG_INFO,
-	    ngettext ("user `%s' logged in with mailbox `%s' (%s message)",
-		      "user `%s' logged in with mailbox `%s' (%s messages)",
+	    ngettext ("user %s logged in with mailbox %s (%s message)",
+		      "user %s logged in with mailbox %s (%s messages)",
 		      (unsigned long) total),
-	    username, mu_url_to_string (url), mu_umaxtostr (0, total));
+		  mu_quotename_n (0, username),
+		  mu_quotename_n (1, mu_url_to_string (url)),
+		  mu_umaxtostr (0, total));
 
   return OK;
 }
@@ -113,11 +116,12 @@ pop3d_user (char *arg, struct pop3d_session *sess)
 	  break;
 	case MU_ERR_AUTH_FAILURE:
 	case MU_ERR_NOENT:
-	  mu_diag_output (MU_DIAG_INFO, _("user `%s' nonexistent"), arg);
+	  mu_diag_output (MU_DIAG_INFO, _("user %s nonexistent"),
+			  mu_quotename (arg));
 	  return ERR_BAD_LOGIN;
 	default:
-	  mu_error (_("error getting identity info for user `%s': %s"),
-		    arg, mu_strerror (rc));
+	  mu_error (_("error getting identity info for user %s: %s"),
+		    mu_quotename (arg), mu_strerror (rc));
 	  return ERR_SYS_LOGIN;
 	}
 
@@ -130,18 +134,20 @@ pop3d_user (char *arg, struct pop3d_session *sess)
 	  break;
 	case MU_ERR_AUTH_FAILURE:
 	  mu_diag_output (MU_DIAG_INFO,
-			  _("user `%s': authentication failed"), arg);
+			  _("user %s: authentication failed"),
+			  mu_quotename (arg));
 	  mu_auth_data_destroy (&auth_data);
 	  return ERR_BAD_LOGIN;
 	default:
-	  mu_error (_("error authenticating user `%s': %s"),
-		    arg, mu_strerror (rc));
+	  mu_error (_("error authenticating user %s: %s"),
+		    mu_quotename (arg), mu_strerror (rc));
 	  return ERR_SYS_LOGIN;
 	}
     }
   else if (mu_c_strcasecmp (cmd, "QUIT") == 0)
     {
-      mu_diag_output (MU_DIAG_INFO, _("possible probe of account `%s'"), arg);
+      mu_diag_output (MU_DIAG_INFO, _("possible probe of account %s"),
+		      mu_quotename (arg));
       return pop3d_quit (pass, sess);
     }
   else

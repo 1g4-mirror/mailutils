@@ -69,7 +69,7 @@ augment_argv (int *pargc, char ***pargv)
       
   if (mu_wordsplit (val, &ws, MU_WRDSF_DEFFLAGS))
     {
-      mu_error (_("cannot split line `%s': %s"), val,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (val),
 		mu_wordsplit_strerror (&ws));
       exit (1);
     }

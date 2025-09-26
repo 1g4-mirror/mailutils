@@ -43,6 +43,7 @@
 #include <mailutils/nls.h>
 #include <mailutils/tls.h>
 #include <mailutils/cli.h>
+#include <mailutils/cstr.h>
 #include <mailutils/mu_auth.h>
 
 #define D_DEFAULT "TPt"
@@ -389,8 +390,8 @@ sieve_mailbox (mu_sieve_machine_t mach)
   if ((rc = mu_mailbox_create_default (&mbox, mbox_url)) != 0)
     {
       if (mbox)
-	mu_error (_("could not create mailbox `%s': %s"),
-		  mbox_url, mu_strerror (rc));
+	mu_error (_("could not create mailbox %s: %s"),
+		  mu_quotename (mbox_url), mu_strerror (rc));
       else
 	mu_error (_("could not create default mailbox: %s"),
 		  mu_strerror (rc));
@@ -435,8 +436,8 @@ sieve_mailbox (mu_sieve_machine_t mach)
       if ((e = mu_mailbox_expunge (mbox)) != 0)
 	{
 	  if (mbox)
-	    mu_error (_("expunge on mailbox `%s' failed: %s"),
-		      mbox_url, mu_strerror (e));
+	    mu_error (_("expunge on mailbox %s failed: %s"),
+		      mu_quotename (mbox_url), mu_strerror (e));
 	  else
 	    mu_error (_("expunge on default mailbox failed: %s"),
 		      mu_strerror (e));

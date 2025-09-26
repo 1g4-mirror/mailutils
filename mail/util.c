@@ -804,8 +804,8 @@ util_save_outgoing (mu_message_t msg, char *savefile)
 	    {
 	      rc = mu_mailbox_append_message (outbox, msg);
 	      if (rc)
-		mu_error (_("Cannot append message to `%s': %s"),
-			  filename, mu_strerror (rc));
+		mu_error (_("Cannot append message to %s: %s"),
+			  mu_quotename (filename), mu_strerror (rc));
 	    }
 	      
 	  mu_mailbox_close (outbox);
@@ -994,8 +994,8 @@ util_address_expand_aliases (mu_address_t *paddr)
 	      rc = mu_address_create_hint (&addr, exp, &hint, 0);
 	      if (rc)
 		{
-		  mu_error (_("Cannot parse address `%s': %s"),
-			    exp, mu_strerror (rc));
+		  mu_error (_("Cannot parse address %s: %s"),
+			    mu_quotename (exp), mu_strerror (rc));
 		  free (exp);
 		  continue;
 		}
@@ -1062,8 +1062,8 @@ util_header_expand_aliases (mu_header_t *phdr)
 	    }
 	  else
 	    {
-	      mu_error (_("Cannot parse address `%s': %s"),
-			value, mu_strerror (rc));
+	      mu_error (_("Cannot parse address %s: %s"),
+			mu_quotename (value), mu_strerror (rc));
 	    }
 
 	  if (a)
@@ -1252,7 +1252,8 @@ util_rfc2047_decode (char **value)
   if (rc)
     {
       if (mailvar_is_true (mailvar_name_verbose))
-	mu_error (_("Cannot decode line `%s': %s"), *value, mu_strerror (rc));
+	mu_error (_("Cannot decode line %s: %s"), mu_quotename (*value),
+		  mu_strerror (rc));
     }
   else
     {

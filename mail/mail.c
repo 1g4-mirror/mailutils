@@ -659,7 +659,7 @@ main (int argc, char **argv)
 	    do_and_quit ("from *");
 	  else if (strcmp (mode, "read"))
 	    {
-	      mu_error (_("Unknown mode `%s'"), mode);
+	      mu_error (_("Unknown mode: %s"), mode);
 	      util_do_command (mailvar_name_quit);
 	      return 1;
 	    }

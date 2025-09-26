@@ -721,8 +721,8 @@ imap4d_session_setup0 ()
   util_chdir (real_homedir);
   
   mu_diag_output (MU_DIAG_INFO,
-		  _("user `%s' logged in (source: %s)"), auth_data->name,
-		  auth_data->source);
+		  _("user %s logged in (source: %s)"),
+		  mu_quotename (auth_data->name), auth_data->source);
 
   if (auth_data->quota)
     quota_setup ();
@@ -736,7 +736,8 @@ imap4d_session_setup (char *username)
   auth_data = mu_get_auth_by_name (username);
   if (auth_data == NULL)
     {
-      mu_diag_output (MU_DIAG_INFO, _("user `%s' nonexistent"), username);
+      mu_diag_output (MU_DIAG_INFO, _("user %s nonexistent"),
+		      mu_quotename (username));
       return 1;
     }
   return imap4d_session_setup0 ();
@@ -760,7 +761,7 @@ imap4d_mainloop (int ifd, int ofd, struct imap4d_srv_config *cfg)
 
   if ((signo = setjmp (child_jmp)))
     {
-      mu_diag_output (MU_DIAG_CRIT, _("got signal `%s'"), strsignal (signo));
+      mu_diag_output (MU_DIAG_CRIT, _("got signal %s"), strsignal (signo));
       switch (signo)
 	{
 	case SIGTERM:

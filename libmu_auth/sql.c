@@ -108,7 +108,7 @@ cb_interface (void *data, mu_config_value_t *val)
   mu_sql_module_config.interface = mu_sql_interface_index (val->v.string);
   if (mu_sql_module_config.interface == 0)
     {
-      mu_error (_("unknown SQL interface `%s'"), val->v.string);
+      mu_error (_("unknown SQL interface %s"), mu_quotename (val->v.string));
       return 1;
     }
   return 0;
@@ -204,11 +204,12 @@ mu_sql_expand_query (const char *query, const char *ustr)
     {
       if (rc == MU_ERR_FAILURE)
 	{
-	  mu_error (_("cannot expand line `%s': %s"), query, res);
+	  mu_error (_("cannot expand line %s: %s"), mu_quotename (query), res);
 	  free (res);
 	}
       else
-	mu_error (_("cannot expand line `%s': %s"), query, mu_strerror (rc));
+	mu_error (_("cannot expand line %s: %s"), mu_quotename (query),
+		  mu_strerror (rc));
       return NULL;
     }
   return res;
@@ -225,15 +226,15 @@ get_field (mu_sql_connection_t conn, const char *id, char **ret, int mandatory)
   if (rc)
     {
       if (mandatory || rc != MU_ERR_NOENT)
-	mu_error (_("cannot get SQL field `%s' (`%s'): %s"),
-		  id, name, mu_strerror (rc));
+	mu_error (_("cannot get SQL field '%s' (%s): %s"),
+		  id, mu_quotename (name), mu_strerror (rc));
     }
   else if (!*ret)
     {
       if (mandatory)
 	{
-	  mu_error (_("SQL field `%s' (`%s') has NULL value"),
-		    id, name);
+	  mu_error (_("SQL field '%s' (%s) has NULL value"),
+		    id, mu_quotename (name));
 	  rc = MU_ERR_READ;
 	}
       else

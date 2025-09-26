@@ -138,7 +138,7 @@ struct mu_cfg_param lmtp_cfg_param[] = {
        "or socket://<socket-file-name>"),
     N_("url: string") },
   { "reuse-address", mu_c_bool, &reuse_lmtp_address, 0, NULL,
-    N_("Reuse existing address (LMTP mode).  Default is \"yes\".") },
+    N_("Reuse existing address (LMTP mode).  Default is 'yes'.") },
   { "filter", mu_cfg_section, NULL, 0, NULL,
     N_("Add a message filter") },
   { ".server", mu_cfg_section, NULL, 0, NULL,

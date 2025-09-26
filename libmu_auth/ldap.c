@@ -201,8 +201,8 @@ _mu_conn_setup (LDAP **pld)
 
 	      if (ldap_dn2domain (lud->lud_dn, &domain) || !domain)
 		{
-		  mu_error (_("DNS SRV: cannot convert DN=\"%s\" into a domain"),
-			    lud->lud_dn);
+		  mu_error (_("DNS SRV: cannot convert DN=%s into a domain"),
+			    mu_quotename (lud->lud_dn));
 		  goto dnssrv_free;
 		}
 
@@ -210,14 +210,15 @@ _mu_conn_setup (LDAP **pld)
 	      if (rc)
 		{
 		  mu_error (_("DNS SRV: cannot convert domain=%s into a hostlist"),
-			    domain);
+			    mu_quotename (domain));
 		  goto dnssrv_free;
 		}
 
 	      if (mu_wordsplit (hostlist, &ws, MU_WRDSF_DEFFLAGS))
 		{
-		  mu_error (_("DNS SRV: could not parse hostlist=\"%s\": %s"),
-			    hostlist, mu_wordsplit_strerror (&ws));
+		  mu_error (_("DNS SRV: could not parse hostlist=%s: %s"),
+			    mu_quotename (hostlist),
+			    mu_wordsplit_strerror (&ws));
 		  goto dnssrv_free;
 		}
 
@@ -644,13 +645,13 @@ _mu_ldap_search (LDAP *ld, const char *filter_pat, const char *key,
       free (attrs);
       if (rc == MU_ERR_FAILURE)
 	{
-	  mu_error (_("cannot expand line `%s': %s"), filter_pat,
+	  mu_error (_("cannot expand line %s: %s"), mu_quotename (filter_pat),
 		    filter_str);
 	  free (filter_str);
 	}
       else
 	{
-	  mu_error (_("cannot expand line `%s': %s"), filter_pat,
+	  mu_error (_("cannot expand line %s: %s"), mu_quotename (filter_pat),
 		    mu_strerror (rc));
 	}
       return rc;

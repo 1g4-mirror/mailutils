@@ -257,7 +257,7 @@ sieve_test_uidnew (mu_sieve_machine_t mach)
       if (mbx == NULL)
 	{
 	  mu_sieve_error (mach,
-			  _("no mailbox; use the \":mailbox\" tag"));
+			  _("no mailbox; use the ':mailbox' tag"));
 	  mu_sieve_abort (mach);
 	}
 

@@ -49,6 +49,7 @@
 #include <mailutils/nls.h>
 #include <mailutils/debug.h>
 #include <mailutils/util.h>
+#include <mailutils/cstr.h>
 
 #define S(s) ((s) ? (s) : "(none)")
 #define DEBUG_AUTH(a)                                                         \
@@ -352,7 +353,7 @@ _add_module_list (const char *modlist, int (*fun)(const char *name))
   ws.ws_delim = ":";
   if (mu_wordsplit (modlist, &ws, MU_WRDSF_DEFFLAGS|MU_WRDSF_DELIM))
     {
-      mu_error (_("cannot split line `%s': %s"), modlist,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (modlist),
 		mu_wordsplit_strerror (&ws));
       exit (1);
     }

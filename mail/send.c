@@ -908,8 +908,8 @@ compose_header_set (compose_env_t *env, const char *name,
       status = mu_address_create_hint (&a, value, &hint, 0);
       if (status)
 	{
-	  mu_error (_("Cannot parse address `%s': %s"),
-		    value, mu_strerror (status));
+	  mu_error (_("Cannot parse address %s: %s"),
+		    mu_quotename (value), mu_strerror (status));
 	  return status;
 	}
       util_address_expand_aliases (&a);

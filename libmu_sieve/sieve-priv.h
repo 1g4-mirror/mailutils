@@ -19,6 +19,7 @@
 #include <mailutils/assoc.h>
 #include <mailutils/locus.h>
 #include <mailutils/yyloc.h>
+#include <mailutils/cstr.h>
 #include <setjmp.h>
 #include <string.h>
 #include <regex.h>

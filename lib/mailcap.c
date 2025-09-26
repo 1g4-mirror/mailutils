@@ -262,7 +262,7 @@ confirm_action (struct mime_context *ctx, const char *str)
 					ctx->content_type) == 0)
     return 1;
 
-  printf (_("Run `%s'?"), str);
+  printf (_("Run %s?"), mu_quotename (str));
   fflush (stdout);
 
   p = fgets (repl, sizeof repl, stdin);
@@ -569,7 +569,7 @@ display_stream_mailcap (const char *ident, mu_stream_t stream, mu_header_t hdr,
 		    MU_WRDSF_DELIM|MU_WRDSF_SQUEEZE_DELIMS|
 		    MU_WRDSF_NOVAR|MU_WRDSF_NOCMD))
     {
-      mu_error (_("cannot split line `%s': %s"), mailcap_path,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (mailcap_path),
 		mu_wordsplit_strerror (&ws));
     }
   else

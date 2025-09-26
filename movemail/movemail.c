@@ -27,8 +27,8 @@
 #include <fcntl.h>
 #include <mailutils/mailutils.h>
 #include <mailutils/tls.h>
-#include "mailutils/cli.h"
-#include "mailutils/md5.h"
+#include <mailutils/cli.h>
+#include <mailutils/md5.h>
 #include <muaux.h>
 #ifdef HAVE_TERMIOS_H
 # include <termios.h>
@@ -507,14 +507,15 @@ die (mu_mailbox_t mbox, const char *msg, int status)
 
   mu_mailbox_get_url (mbox, &url);
   if (emacs_mode)
-    mu_error (_("%s:mailbox `%s': %s: %s"),
+    mu_error (_("%s:mailbox %s: %s: %s"),
 	      mu_errname (status),
-	      mu_url_to_string (url),
+	      mu_quotename (mu_url_to_string (url)),
 	      msg,
 	      mu_strerror (status));
   else
-    mu_error (_("mailbox `%s': %s: %s"),
-	      mu_url_to_string (url), msg, mu_strerror (status));
+    mu_error (_("mailbox %s: %s: %s"),
+	      mu_quotename (mu_url_to_string (url)), msg,
+	      mu_strerror (status));
   exit (1);
 }
 
@@ -579,8 +580,8 @@ open_mailbox (mu_mailbox_t *mbx, char *name, int flags, char *passwd)
   if (status)
     {
       if (name)
-	mu_error (_("could not create mailbox `%s': %s"),
-		  name,
+	mu_error (_("could not create mailbox %s: %s"),
+		  mu_quotename (name),
 		  mu_strerror (status));
       else
 	mu_error (_("could not create default mailbox: %s"),
@@ -925,7 +926,8 @@ set_program_id (const char *source_name, const char *dest_name)
 		    MU_WRDSF_NOSPLIT | MU_WRDSF_NOCMD |
 		    MU_WRDSF_GETVAR | MU_WRDSF_CLOSURE))
     {
-      mu_error (_("cannot expand line `%s': %s"), program_id_option,
+      mu_error (_("cannot expand line %s: %s"),
+		mu_quotename (program_id_option),
 		mu_wordsplit_strerror (&ws));
       return;
     }
@@ -1274,7 +1276,7 @@ sync_prop_open (struct sync_prop *prop)
 	{
 	  if (mkdir (dir, 0700))
 	    {
-	      mu_error (_("cannot create %s: %s"), dir, mu_strerror (errno));
+	      mu_diag_funcall (MU_DIAG_ERROR, "mkdir", dir, errno);
 	      exit (1);
 	    }
 	}

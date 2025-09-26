@@ -118,7 +118,7 @@ en
 TESTLIST([pop-null],[],
 [pop],
 [],
-[listop: mu_list_pop() failed: Requested item not found
+[listop: mu_list_pop failed: Requested item not found
 ])
 
 TESTLIST([get],[],

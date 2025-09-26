@@ -1316,7 +1316,7 @@ struct mutool_command imap_comtab[] = {
   { "quit",         1, 1, 0,
     com_logout,
     NULL,
-    N_("same as `logout'") },
+    N_("same as 'logout'") },
   { NULL }
 };
 

@@ -24,6 +24,7 @@
 #include <mailutils/error.h>
 #include <mailutils/errno.h>
 #include <mailutils/nls.h>
+#include <mailutils/cstr.h>
 
 /* Rename file OLDPATH to NEWPATH.  Prefer rename(2), unless OLDPATH
    and NEWPATH reside on different devices.  In the latter case, fall
@@ -63,7 +64,8 @@ mu_rename_file (const char *oldpath, const char *newpath, int flags)
     {
       mu_debug (MU_DEBCAT_STREAM, MU_DEBUG_ERROR,
 		(_("cannot rename %s to %s: %s"),
-		 oldpath, newpath, mu_strerror (errno)));
+		 mu_quotename_n (0, oldpath), mu_quotename_n (1, newpath),
+		 mu_strerror (errno)));
       mu_debug (MU_DEBCAT_STREAM, MU_DEBUG_TRACE1,
 		(_("attempting copy")));
       

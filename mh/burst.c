@@ -663,7 +663,7 @@ main (int argc, char **argv)
   if (eb_min_length == 0)
     eb_min_length = 1;
   
-  VERBOSE ((_("Opening folder `%s'"), mh_current_folder ()));
+  VERBOSE ((_("Opening folder %s"), mu_quotename (mh_current_folder ())));
   mbox = mh_open_folder (mh_current_folder (), MU_STREAM_RDWR);
   mh_msgset_parse (&msgset, mbox, argc, argv, "cur");
 
@@ -671,7 +671,7 @@ main (int argc, char **argv)
     {
       size_t i, count;
       
-      VERBOSE ((_("Opening temporary folder `%s'"), tempfolder));
+      VERBOSE ((_("Opening temporary folder %s"), mu_quotename (tempfolder)));
       tmpbox = mh_open_folder (tempfolder, MU_STREAM_RDWR|MU_STREAM_CREAT);
       VERBOSE ((_("Cleaning up temporary folder")));
       mu_mailbox_messages_count (tmpbox, &count);
@@ -719,10 +719,11 @@ main (int argc, char **argv)
 	
       mu_mailbox_get_url (mbox, &dst_url);
       mu_url_sget_path (dst_url, &dir);
-      VERBOSE ((_("changing to `%s'"), dir));
+      VERBOSE ((_("changing to %s"), mu_quotename (dir)));
       if (chdir (dir))
 	{
-	  mu_error (_("cannot change to `%s': %s"), dir, mu_strerror (errno));
+	  mu_error (_("cannot change to %s: %s"), mu_quotename (dir),
+		    mu_strerror (errno));
 	  exit (1);
 	}
       mu_mailbox_close (mbox);

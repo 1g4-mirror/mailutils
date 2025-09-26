@@ -37,7 +37,7 @@ make_interdir (const char *name, int delim, int perms)
 		    MU_WRDSF_DELIM|MU_WRDSF_SQUEEZE_DELIMS|
 		    MU_WRDSF_NOVAR|MU_WRDSF_NOCMD))
     {
-      mu_error (_("cannot split line `%s': %s"), name,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (name),
 		mu_wordsplit_strerror (&ws));
       free (namebuf);
       return 1;

@@ -43,16 +43,16 @@ open_bulletin_mailbox (mu_mailbox_t *pmbox)
   
   if ((status = mu_mailbox_create (&tmbox, bulletin_mbox_name)) != 0)
     {
-      mu_error (_("cannot create bulletin mailbox `%s': %s"),
-		bulletin_mbox_name, mu_strerror (status));
+      mu_error (_("cannot create bulletin mailbox %s: %s"),
+		mu_quotename (bulletin_mbox_name), mu_strerror (status));
       return 1;
     }
 
   if ((status = mu_mailbox_open (tmbox, MU_STREAM_READ)) != 0)
     {
       mu_mailbox_destroy (&tmbox);
-      mu_error (_("cannot open bulletin mailbox `%s': %s"),
-		bulletin_mbox_name, mu_strerror (status));
+      mu_error (_("cannot open bulletin mailbox %s: %s"),
+		mu_quotename (bulletin_mbox_name), mu_strerror (status));
       return 1;
     }
   if (!pmbox)
@@ -204,8 +204,8 @@ read_bulletin_db (size_t *pnum)
     rc = 0;
   else
     {
-      mu_error (_("wrong bulletin database format for `%s'"),
-		username);
+      mu_error (_("wrong bulletin database format for %s"),
+		mu_quotename (username));
     }
   
   free (buf);

@@ -32,7 +32,7 @@ listing '' '*'
 -f /    0 bar
 renaming bar to baz
 ],
-[fsfolder: mu_folder_rename(bar) failed: File exists
+[fsfolder: bar: mu_folder_rename failed: File exists
 ])
 
 AT_CLEANUP

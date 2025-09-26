@@ -130,7 +130,7 @@ msgset_parser_init (struct msgset_parser *parser, mu_mailbox_t mbox,
 static void
 msgset_abort (const char *arg)
 {
-  mu_error (_("bad message list `%s'"), arg);
+  mu_error (_("bad message list: %s"), arg);
   exit (1);
 }
 
@@ -179,7 +179,7 @@ _expand_sequence (struct msgset_parser *parser, char *term)
 
   if (mu_wordsplit (listp, &ws, MU_WRDSF_DEFFLAGS))
     {
-      mu_error (_("cannot split line `%s': %s"), listp,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (listp),
 		mu_wordsplit_strerror (&ws));
       exit (1);
     }
@@ -648,7 +648,7 @@ mh_msgset_parse_string (mu_msgset_t *msgset, mu_mailbox_t mbox,
   
   if (mu_wordsplit (string, &ws, MU_WRDSF_DEFFLAGS))
     {
-      mu_error (_("cannot split line `%s': %s"), string,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (string),
 		mu_wordsplit_strerror (&ws));
       exit (1);
     }

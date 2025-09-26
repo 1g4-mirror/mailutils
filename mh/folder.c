@@ -470,7 +470,7 @@ get_stack (size_t *pc, char ***pv)
     }
   else if (mu_wordsplit (stack, &ws, MU_WRDSF_DEFFLAGS))
     {
-      mu_error (_("cannot split line `%s': %s"), stack,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (stack),
 		mu_wordsplit_strerror (&ws));
       exit (1);
     }
@@ -617,13 +617,15 @@ pack_rename (struct pack_tab *tab, int reverse)
     }
 
   if (verbose)
-    fprintf (stderr, _("Renaming %s to %s\n"), from, to);
+    fprintf (stderr, _("Renaming %s to %s\n"),
+	     mu_quotename_n (0, from), mu_quotename_n (1, to));
 
   if (!dry_run)
     {
       if ((rc = rename (from, to)))
-	mu_error (_("cannot rename `%s' to `%s': %s"),
-		  from, to, mu_strerror (errno));
+	mu_error (_("cannot rename %s to %s: %s"),
+		  mu_quotename_n (0, from), mu_quotename_n (1, to),
+		  mu_strerror (errno));
     }
   else
     rc = 0;
@@ -663,10 +665,10 @@ roll_back (const char *folder_name, struct pack_tab *pack_tab, size_t i)
   do
     if (pack_rename (pack_tab + i, 1))
       {
-	mu_error (_("CRITICAL ERROR: Folder `%s' left in an inconsistent state, because an error\n"
+	mu_error (_("CRITICAL ERROR: Folder %s left in an inconsistent state, because an error\n"
 		    "occurred while trying to roll back the changes.\n"
 		    "Message range %s-%s has been renamed to %s-%s."),
-		  folder_name,
+		  mu_quotename (folder_name),
 		  mu_umaxtostr (0, pack_tab[0].orig),
                   mu_umaxtostr (1, pack_tab[start].orig),
 		  mu_umaxtostr (2, pack_tab[0].new),
@@ -675,7 +677,7 @@ roll_back (const char *folder_name, struct pack_tab *pack_tab, size_t i)
 	exit (1);
       }
   while (i-- > 0);
-  mu_error (_("folder `%s' restored successfully"), folder_name);
+  mu_error (_("folder %s restored successfully"), mu_quotename (folder_name));
 }
 
 struct fixup_data
@@ -722,7 +724,7 @@ _fixup (const char *name, const char *value, struct fixup_data *fd, int flags)
 
   if (mu_wordsplit (value, &ws, MU_WRDSF_DEFFLAGS))
     {
-      mu_error (_("cannot split line `%s': %s"), value,
+      mu_error (_("cannot split line %s: %s"), mu_quotename (value),
 		mu_wordsplit_strerror (&ws));
       return;
     }
@@ -860,8 +862,8 @@ action_pack (void)
   status = chdir (folder_dir);
   if (status)
     {
-      mu_error (_("cannot change to directory `%s': %s"),
-		folder_dir, mu_strerror (status));
+      mu_error (_("cannot change to %s: %s"),
+		mu_quotename (folder_dir), mu_strerror (status));
       return 1;
     }
 

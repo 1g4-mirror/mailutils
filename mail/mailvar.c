@@ -122,7 +122,7 @@ struct mailvar_symbol mailvar_tab[] =
 	 "screen to compute the threshold") },
     { { mailvar_name_datefield, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
-      N_("get date from the `Date:' header, instead of the envelope") },
+      N_("get date from the 'Date:' header, instead of the envelope") },
     { { mailvar_name_debug, },
       MAILVAR_TYPEMASK (mailvar_type_string) |
 	MAILVAR_TYPEMASK (mailvar_type_boolean),
@@ -155,14 +155,14 @@ struct mailvar_symbol mailvar_tab[] =
       set_folder, init_folder },
     { { mailvar_name_fromfield, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
-      N_("get sender address from the `From:' header, instead of "
+      N_("get sender address from the 'From:' header, instead of "
 	 "the envelope") },
     { { mailvar_name_gnu_last_command, },
       MAILVAR_TYPEMASK (mailvar_type_string) | MAILVAR_RDONLY,
       N_("last executed command line") },
     { { mailvar_name_header, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
-      N_("run the `headers' command after entering interactive mode") },
+      N_("run the 'headers' command after entering interactive mode") },
     { { mailvar_name_headline, },
       MAILVAR_TYPEMASK (mailvar_type_string),
       N_("format string to use for the header summary"),
@@ -278,14 +278,14 @@ struct mailvar_symbol mailvar_tab[] =
       N_("name of the signature file for use with the ~A command") },
     { { mailvar_name_showenvelope, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
-      N_("`print' command includes the SMTP envelope in its output") },
+      N_("'print' command includes the SMTP envelope in its output") },
     { { mailvar_name_showto, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
       N_("if the message was sent by me, print its recipient address "
 	 "in the header summary") },
     { { mailvar_name_toplines, },
       MAILVAR_TYPEMASK (mailvar_type_number),
-      N_("number of lines to be displayed by `top' or `Top'") },
+      N_("number of lines to be displayed by 'top' or 'Top'") },
     { { mailvar_name_variable_pretty_print, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
       N_("print variables with short descriptions") },
@@ -301,7 +301,7 @@ struct mailvar_symbol mailvar_tab[] =
 
     { { mailvar_name_useragent, },
       MAILVAR_TYPEMASK (mailvar_type_boolean),
-      N_("add the `User-Agent' header to the outgoing messages") },
+      N_("add the 'User-Agent' header to the outgoing messages") },
     { { mailvar_name_xmailer, }, MAILVAR_ALIAS },
 
     { { mailvar_name_mime },

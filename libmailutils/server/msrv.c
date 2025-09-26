@@ -45,6 +45,7 @@
 #include <mailutils/sockaddr.h>
 #include <mailutils/url.h>
 #include <mailutils/util.h>
+#include <mailutils/cstr.h>
 
 typedef void (*mu_sig_handler_t) (int);
 
@@ -556,7 +557,8 @@ mu_m_server_begin (mu_m_server_t msrv)
 	break;
 	
       default:
-	mu_error (_("cannot create pidfile `%s': %s"), msrv->pidfile,
+	mu_error (_("cannot create pidfile %s: %s"),
+		  mu_quotename (msrv->pidfile),
 		  mu_strerror (rc));
       }
 
@@ -800,14 +802,15 @@ mu_m_server_parse_url (mu_m_server_t msrv, const char *arg,
   mu_url_destroy (&url_hint);
   if (rc)
     {
-      mu_error (_("cannot parse URL `%s': %s"), arg, mu_strerror (rc));
+      mu_error (_("cannot parse URL %s: %s"), mu_quotename (arg),
+		mu_strerror (rc));
       return rc;
     }
 
   msrv->hints.flags = MU_AH_PASSIVE;
   rc = mu_sockaddr_from_url (psa, url, &msrv->hints);
   if (rc)
-    mu_error (_("cannot create sockaddr for URL `%s': %s"), arg,
+    mu_error (_("cannot create sockaddr for URL %s: %s"), mu_quotename (arg),
 	      mu_strerror (rc));
   mu_url_destroy (&url);
   return rc;

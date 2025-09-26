@@ -97,7 +97,7 @@ mu_cli_capa_extend_settings (char const *name, mu_list_t opts,
   app.found = 0;
   mu_list_foreach (capa_list, capa_extend, &app);
   if (!app.found)
-    mu_error (_("INTERNAL ERROR at %s:%d: unknown standard capability `%s'"),
+    mu_error (_("INTERNAL ERROR at %s:%d: unknown standard capability '%s'"),
 	      __FILE__, __LINE__, name);
 }
 

@@ -210,7 +210,7 @@ index_checker (const char *name, mu_list_t tags, mu_list_t args)
 		        2. locus should be included in t
 	      */
 	      mu_sv_compile_error (&mu_sieve_locus, 
-			      _("index specified twice in call to `%s'"),
+				   _("index specified twice in call to '%s'"),
 				   name);
 	      err = 1;
 	      break;
