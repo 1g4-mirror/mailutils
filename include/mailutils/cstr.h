@@ -23,7 +23,7 @@ extern "C" {
 #endif
 
 # include <mailutils/types.h>
-  
+
 int mu_strlower (char *);
 int mu_strupper (char *);
 
@@ -33,7 +33,7 @@ char *mu_c_strcasestr (const char *haystack, const char *needle);
 
 int mu_string_prefix (char const *str, char const *pfx);
 int mu_string_suffix (char const *str, char const *sfx);
-  
+
 size_t mu_rtrim_class (char *str, int __class);
 size_t mu_rtrim_cset (char *str, const char *cset);
 size_t mu_ltrim_class (char *str, int __class);
@@ -45,7 +45,7 @@ char *mu_str_skip_cset (const char *str, const char *cset);
 char *mu_str_skip_class_comp (const char *str, int __class);
 char *mu_str_skip_cset_comp (const char *str, const char *cset);
 
-char *mu_str_stripws (char *string);  
+char *mu_str_stripws (char *string);
 
 int mu_string_split (const char *string, char *delim, mu_list_t list);
 
@@ -53,6 +53,10 @@ size_t mu_str_count (char const *str, char const *chr, size_t *cnt);
 size_t mu_mem_c_count (char const *str, int c, size_t len);
 size_t mu_mem_8bit_count (char const *str, size_t len);
 
+size_t mu_c_str_escape_length (char const *str, char const *chr);
+ssize_t mu_c_str_escape_buf (char const *str,
+			     char const *chr, char const *xtab,
+			     char *buf, size_t size, char const **endp);
 int mu_c_str_escape (char const *str, char const *chr, char const *xtab,
 		     char **ret_str);
 int mu_c_str_escape_trans (char const *str, char const *trans, char **ret_str);
@@ -66,15 +70,25 @@ int mu_c_str_unescape_trans (char const *str, char const *trans,
 
 int mu_version_string_parse (char const *verstr, int version[3], char **endp);
 int mu_version_string_cmp (char const *a, char const *b, int ignoresuf, int *res);
-  
+
 int mu_str_expand (char **output, char const *input, mu_assoc_t assoc);
 int mu_str_vexpand (char **output, char const *input, ...);
 
 int mu_strtosize (char const *str, char **endp, size_t *ret_val);
 
+/* Number of slots available for use in mu_quotename_n */
+#define MU_QUOTENAME_IDX_MAX 8
+/* Max. length of static buffer.  Strings longer than that will be
+   dynamically allocated. */
+#define MU_QUOTENAME_SIZE_MAX 128
+
+char const *mu_quotename_n (int n, char const *name);
+static inline char const *mu_quotename (char const *name) {
+  return mu_quotename_n (0, name);
+}
+
 #ifdef __cplusplus
 }
 #endif
-  
-#endif
 
+#endif

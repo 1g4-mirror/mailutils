@@ -27,6 +27,7 @@ libstring_la_SOURCES = \
  cstrupper.c\
  expvar.c\
  hexstr.c\
+ quotename.c\
  safefilename.c\
  stpcpy.c\
  str_to_c.c\
