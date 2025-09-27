@@ -1589,7 +1589,6 @@ AC_CONFIG_FILES([
  readmsg/Makefile
  decodemail/Makefile
  mu-aux/Makefile
- mu-aux/mailutils.spec
  sieve/Makefile
  mu/Makefile
  mu/libexec/Makefile

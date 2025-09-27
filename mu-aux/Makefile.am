@@ -16,8 +16,6 @@
 
 EXTRA_DIST = \
  debcat.awk\
- mailutils.spec\
- mailutils.spec.in\
  texify.sed\
  sqlmod.sh\
  generr.awk\
