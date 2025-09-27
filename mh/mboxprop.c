@@ -64,7 +64,7 @@ mh_mailbox_set_cur (mu_mailbox_t mbox, size_t cur)
       mu_diag_funcall (MU_DIAG_ERROR, "mu_mailbox_get_property", NULL, rc);
       exit (1);
     }      
-  rc = mu_property_set_value (prop, "cur", mu_umaxtostr (0, cur), 1);
+  rc = mu_property_set_value (prop, "cur", mu_umaxtostr (cur), 1);
   if (rc)
     {
       mu_diag_funcall (MU_DIAG_ERROR, "mu_property_set_value", NULL, rc);

@@ -682,7 +682,7 @@ _add_to_mesg_list (size_t num, mu_message_t msg, void *data)
     }
 
   mu_message_get_uid (msg, &uid);
-  file_name = mu_make_file_name (path, mu_umaxtostr (0, uid));
+  file_name = mu_make_file_name (path, mu_umaxtostr (uid));
   if (!use_draft)
     {
       if (!mh_usedraft (file_name))

@@ -191,8 +191,9 @@ main (int argc, char **argv)
 		  mu_error (_("only one message at a time!"));
 		  return 1;
 		}
+	      // FIXME: allocate storage?
 	      draftmessage =
-		(char*) mu_umaxtostr (0, mh_msgset_first (msgset, RET_UID));
+		(char*) mu_umaxtostr (mh_msgset_first (msgset, RET_UID));
 	      mu_msgset_free (msgset);
 	      mu_mailbox_destroy (&mbox);
 	    }

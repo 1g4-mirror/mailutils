@@ -54,7 +54,9 @@ pop3d_stat (char *arg, struct pop3d_session *sess)
 	  num++;
 	}
     }
-  pop3d_outf ("+OK %s %s\n", mu_umaxtostr (0, num), mu_umaxtostr (1, tsize));
+  pop3d_outf ("+OK %s %s\n", 
+              mu_umaxtostr_n (0, num), 
+              mu_umaxtostr_n (1, tsize));
 
   return OK;
 }

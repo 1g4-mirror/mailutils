@@ -167,7 +167,7 @@ resolve_msg (size_t num, mu_message_t msg, void *data)
   char *path = data;
   
   mh_message_number (msg, &num);
-  addarg (mh_safe_make_file_name (path, mu_umaxtostr (0, num)));
+  addarg (mh_safe_make_file_name (path, mu_umaxtostr (num)));
 
   return 0;
 }
@@ -175,7 +175,7 @@ resolve_msg (size_t num, mu_message_t msg, void *data)
 static int
 adduid (size_t num, void *data)
 {
-  addarg (mu_umaxtostr (0, num));
+  addarg (mu_umaxtostr (num));
   return 0;
 }
 

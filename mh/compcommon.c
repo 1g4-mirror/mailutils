@@ -86,7 +86,7 @@ check_draft_disposition (struct mh_whatnow_env *wh, int use_draft)
 	  printf (ngettext ("Draft %s exists (%s byte).\n",
                             "Draft %s exists (%s bytes).\n",
                             (unsigned long) st.st_size),
-		  mu_quotename (wh->draftfile), mu_umaxtostr (0, st.st_size));
+		  mu_quotename (wh->draftfile), mu_umaxtostr (st.st_size));
 	  disp = mh_disposition (wh->draftfile);
 	}
     }

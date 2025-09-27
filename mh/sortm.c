@@ -389,8 +389,8 @@ comp0 (size_t na, size_t nb)
   if (verbose > 1)
     fprintf (stderr,
 	     _("comparing messages %s and %s: "),
-	     mu_umaxtostr (0, na),
-	     mu_umaxtostr (1, nb));
+	     mu_umaxtostr_n (0, na),
+	     mu_umaxtostr_n (1, nb));
   return compare_messages (a, b, na, nb);
 }
 
@@ -453,8 +453,8 @@ swap_message (size_t a, size_t b)
   char *path_a, *path_b;
   char *tmp;
   
-  path_a = mh_safe_make_file_name (mbox_path, mu_umaxtostr (0, a));
-  path_b = mh_safe_make_file_name (mbox_path, mu_umaxtostr (1, b));
+  path_a = mh_safe_make_file_name (mbox_path, mu_umaxtostr (a));
+  path_b = mh_safe_make_file_name (mbox_path, mu_umaxtostr (b));
   tmp = mu_tempname (mbox_path);
   rename (path_a, tmp);
   unlink (path_a);
@@ -462,6 +462,8 @@ swap_message (size_t a, size_t b)
   unlink (path_b);
   rename (tmp, path_b);
   free (tmp);
+  free (path_a);
+  free (path_b);
 }
 
 void
@@ -535,8 +537,8 @@ sort (void)
 	      if (verbose)
 		{
 		  fprintf (stderr, "{%s, %s}",
-			   mu_umaxtostr (0, old_num),
-			   mu_umaxtostr (1, new_num));
+			   mu_umaxtostr_n (0, old_num),
+			   mu_umaxtostr_n (1, new_num));
 		}
 	      if (old_num == current_num)
 		{

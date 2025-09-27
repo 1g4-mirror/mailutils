@@ -42,7 +42,7 @@ pop3d_uidl (char *arg, struct pop3d_session *sess)
           if (!pop3d_is_deleted (attr))
             {
               mu_message_get_uidl (msg, uidl, sizeof (uidl), NULL);
-              pop3d_outf ("%s %s\n", mu_umaxtostr (0, mesgno), uidl);
+              pop3d_outf ("%s %s\n", mu_umaxtostr (mesgno), uidl);
             }
         }
       pop3d_outf (".\n");
@@ -56,7 +56,7 @@ pop3d_uidl (char *arg, struct pop3d_session *sess)
       if (pop3d_is_deleted (attr))
         return ERR_MESG_DELE;
       mu_message_get_uidl (msg, uidl, sizeof (uidl), NULL);
-      pop3d_outf ("+OK %s %s\n", mu_umaxtostr (0, mesgno), uidl);
+      pop3d_outf ("+OK %s %s\n", mu_umaxtostr (mesgno), uidl);
     }
 
   return OK;

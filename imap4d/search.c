@@ -360,10 +360,10 @@ do_search (struct parsebuf *pb)
 	    {
 	      size_t uid;
 	      mu_message_get_uid (pb->msg, &uid);
-	      io_sendf (" %s", mu_umaxtostr (0, uid));
+	      io_sendf (" %s", mu_umaxtostr (uid));
 	    }
 	  else
-	    io_sendf (" %s", mu_umaxtostr (0, pb->msgno));
+	    io_sendf (" %s", mu_umaxtostr (pb->msgno));
 	}
     }
   io_sendf ("\n");

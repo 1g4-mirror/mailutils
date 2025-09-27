@@ -322,7 +322,7 @@ msg_part_print (msg_part_t p, int max_width)
 	  printf (".");
 	  width++;
 	}
-      width += printf ("%s", mu_umaxtostr (0, p->part[i]));
+      width += printf ("%s", mu_umaxtostr (p->part[i]));
     }
   for (; width < max_width; width++)
     putchar (' ');
@@ -339,7 +339,7 @@ msg_part_format (msg_part_t p)
     {
       if (i > 1)
 	width++;
-      width += strlen (mu_umaxtostr (0, p->part[i]));
+      width += strlen (mu_umaxtostr (p->part[i]));
     }
 
   str = s = mu_alloc (width + 1);
@@ -347,7 +347,7 @@ msg_part_format (msg_part_t p)
     {
       if (i > 1)
 	*s++ = '.';
-      s += sprintf (s, "%s", mu_umaxtostr (0, p->part[i]));
+      s += sprintf (s, "%s", mu_umaxtostr (p->part[i]));
     }
   *s = 0;
   return str;
@@ -366,7 +366,7 @@ msg_part_format_pool (mu_opool_t pool, msg_part_t p)
       if (i > 1)
 	mu_opool_append_char (pool, '.');
 
-      buf = mu_umaxtostr (0, p->part[i]);
+      buf = mu_umaxtostr (p->part[i]);
       len = strlen (buf);
       mu_opool_append (pool, buf, len);
     }
@@ -830,10 +830,8 @@ mhn_store_command (mu_message_t msg, msg_part_t part, const char *name,
 	      if (name)
 		mu_opool_appendz (pool, name);
 	      else
-		{
-                  const char *buf = mu_umaxtostr (0, msg_part_subpart (part, 0));
-		  mu_opool_appendz (pool, buf);
-		}
+		mu_opool_appendz (pool, 
+                                  mu_umaxtostr (msg_part_subpart (part, 0)));
 	      break;
 
 	    case 'P':
@@ -1239,7 +1237,7 @@ show_internal (mu_message_t msg, msg_part_t part, char *encoding,
   if ((rc = mu_message_get_body (msg, &body)))
     {
       mu_error (_("%s: cannot get message body: %s"),
-		mu_umaxtostr (0, msg_part_subpart (part, 0)),
+		mu_umaxtostr (msg_part_subpart (part, 0)),
 		mu_strerror (rc));
       return 0;
     }
@@ -1524,7 +1522,7 @@ store_handler (mu_message_t msg, msg_part_t part, char *type, char *encoding,
   partstr = msg_part_format (part);
   /* Set prefix for diagnostic purposes */
   if (!prefix)
-    prefix = mu_umaxtostr (0, msg_part_subpart (part, 0));
+    prefix = mu_umaxtostr (msg_part_subpart (part, 0));
   out = NULL;
   rc = 0;
   switch (dest)

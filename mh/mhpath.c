@@ -27,7 +27,7 @@ mhpath (size_t num, mu_message_t msg, void *data)
   size_t uid;
   
   mh_message_number (msg, &uid);
-  printf ("%s/%s\n", (char*) data, mu_umaxtostr (0, uid));
+  printf ("%s/%s\n", (char*) data, mu_umaxtostr (uid));
   return 0;
 }
 
@@ -85,7 +85,7 @@ main (int argc, char **argv)
       
       mu_mailbox_get_message (mbox, total, &msg);
       mh_message_number (msg, &num);
-      printf ("%s/%s\n", mhdir, mu_umaxtostr (0, num + 1));
+      printf ("%s/%s\n", mhdir, mu_umaxtostr (num + 1));
       exit (0);
     }
       

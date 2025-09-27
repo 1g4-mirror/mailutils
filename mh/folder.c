@@ -298,7 +298,7 @@ _scan (const char *name, size_t depth, size_t skip_prefix_len)
   
   if (info.cur)
     {
-      p = mh_safe_make_file_name (name, mu_umaxtostr (0, info.cur));
+      p = mh_safe_make_file_name (name, mu_umaxtostr (info.cur));
       if (stat (p, &st) < 0 || !S_ISREG (st.st_mode))
 	info.cur = 0;
       free (p);
@@ -602,8 +602,8 @@ pack_rename (struct pack_tab *tab, int reverse)
   const char *s2;
   const char *from, *to;
   
-  s1 = mu_umaxtostr (0, tab->orig);
-  s2 = mu_umaxtostr (1, tab->new);
+  s1 = mu_umaxtostr_n (0, tab->orig);
+  s2 = mu_umaxtostr_n (1, tab->new);
 
   if (!reverse)
     {
@@ -669,10 +669,10 @@ roll_back (const char *folder_name, struct pack_tab *pack_tab, size_t i)
 		    "occurred while trying to roll back the changes.\n"
 		    "Message range %s-%s has been renamed to %s-%s."),
 		  mu_quotename (folder_name),
-		  mu_umaxtostr (0, pack_tab[0].orig),
-                  mu_umaxtostr (1, pack_tab[start].orig),
-		  mu_umaxtostr (2, pack_tab[0].new),
-                  mu_umaxtostr (3, pack_tab[start].new));
+		  mu_umaxtostr_n (0, pack_tab[0].orig),
+                  mu_umaxtostr_n (1, pack_tab[start].orig),
+		  mu_umaxtostr_n (2, pack_tab[0].new),
+                  mu_umaxtostr_n (3, pack_tab[start].new));
 	mu_error (_("You will have to fix it manually."));
 	exit (1);
       }
@@ -839,7 +839,7 @@ action_pack (void)
     fprintf (stderr, ngettext ("%s message number collected.\n",
 			       "%s message numbers collected.\n",
 			       (unsigned long) count),
-	     mu_umaxtostr (0, count));
+	     mu_umaxtostr (count));
   
   mu_mailbox_close (mbox);
   mu_mailbox_destroy (&mbox);

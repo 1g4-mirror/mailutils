@@ -107,7 +107,7 @@ write_popbull_file (size_t num)
   fp = fopen (filename, "w");
   if (fp)
     {
-      fprintf (fp, "%s\n", mu_umaxtostr (0, num));
+      fprintf (fp, "%s\n", mu_umaxtostr (num));
       fclose (fp);
       rc = 0;
     }
@@ -251,7 +251,7 @@ write_bulletin_db (size_t num)
 
   key.mu_dptr = username;
   key.mu_dsize = strlen (username);
-  p = mu_umaxtostr (0, num);
+  p = mu_umaxtostr (num);
   data.mu_dptr = (char *) p;
   data.mu_dsize = strlen (p);
 

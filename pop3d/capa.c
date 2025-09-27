@@ -148,7 +148,7 @@ pop3d_session_init (struct pop3d_session *session)
   /* This can be implemented by setting an header field on the message.  */
   pop3d_append_capa_string (session, "EXPIRE",
 			    (expire == EXPIRE_NEVER) ?
-			    "NEVER" : mu_umaxtostr (0, expire));
+			    "NEVER" : mu_umaxtostr (expire));
 
   pop3d_append_capa_func (session, NULL, capa_user);
   pop3d_append_capa_func (session, "STLS", capa_stls);

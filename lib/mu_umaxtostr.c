@@ -18,42 +18,16 @@
 #if HAVE_CONFIG_H
 # include <config.h>
 #endif
-
-#include <stdlib.h>
-#include <mailutils/errno.h>
-#include <mailutils/error.h>
+#include <inttostr.h>
 #include <mu_umaxtostr.h>
 
-static char **buffer_pool;
-static size_t buffer_size;
-#define BUFFER_SIZE_INIT 4
-#define BUFFER_SIZE_INCR 4
-
-static char *
-get_buffer (unsigned slot)
-{
-  if (!buffer_pool)
-    {
-      buffer_size = BUFFER_SIZE_INIT;
-      buffer_pool = calloc (buffer_size, sizeof *buffer_pool);
-    }
-  else if (slot >= buffer_size)
-    {
-      buffer_size += (slot + BUFFER_SIZE_INCR - 1) / BUFFER_SIZE_INCR;
-      buffer_pool = realloc (buffer_pool, buffer_size * sizeof *buffer_pool);
-    }
-  if (!buffer_pool)
-    return NULL;
-  if (buffer_pool[slot] == NULL)
-    buffer_pool[slot] = malloc (UINTMAX_STRSIZE_BOUND);
-  return buffer_pool[slot];
-}
+#define UINTMAX_STRSIZE_BOUND INT_BUFSIZE_BOUND (uintmax_t)
+static char buffer_pool[MU_UMAXTOSTR_IDX_MAX][UINTMAX_STRSIZE_BOUND];
 
 const char *
-mu_umaxtostr (unsigned slot, uintmax_t val)
+mu_umaxtostr_n (int n, uintmax_t val)
 {
-  char *s = get_buffer (slot);
-  if (!s)
-    return mu_strerror(ENOMEM);
-  return umaxtostr (val, s);
+  if (n < 0 || n >= MU_UMAXTOSTR_IDX_MAX)
+    return "INTERNAL ERROR: bad mu_umaxtostr index; please report!";
+  return umaxtostr (val, buffer_pool[n]);
 }

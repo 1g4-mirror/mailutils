@@ -215,7 +215,7 @@ pick_message (size_t num, mu_message_t msg, void *data)
     {
       mh_message_number (msg, &num);
       if (list)
-	printf ("%s\n", mu_umaxtostr (0, num));
+	printf ("%s\n", mu_umaxtostr (num));
       if (picked_message_uids)
 	mu_msgset_add_range (picked_message_uids, num, num, MU_MSGSET_UID);
     }

@@ -524,8 +524,8 @@ burst (size_t num, mu_message_t msg, void *data)
       VERBOSE((ngettext ("%s message exploded from digest %s",
 			 "%s messages exploded from digest %s",
 			 (unsigned long) map.count),
-	       mu_umaxtostr (0, map.count),
-	       mu_umaxtostr (1, num)));
+	       mu_umaxtostr_n (0, map.count),
+	       mu_umaxtostr_n (1, num)));
       if (inplace)
 	{
 	  mu_opool_append (pool, &map, sizeof map);
@@ -533,7 +533,7 @@ burst (size_t num, mu_message_t msg, void *data)
 	}
     }
   else if (!quiet)
-    mu_error (_("message %s not in digest format"), mu_umaxtostr (0, num));
+    mu_error (_("message %s not in digest format"), mu_umaxtostr (num));
   return 0;
 }
 
@@ -563,8 +563,8 @@ _rename (size_t msgno, void *data)
       const char *from;
       const char *to;
 
-      from = mu_umaxtostr (0, msgno);
-      to   = mu_umaxtostr (1, rp->lastuid);
+      from = mu_umaxtostr_n (0, msgno);
+      to   = mu_umaxtostr_n (1, rp->lastuid);
       --rp->lastuid;
 
       VERBOSE((_("message %s becomes message %s"), from, to));
@@ -639,10 +639,10 @@ finalize_inplace (size_t lastuid)
       /* FIXME: toc handling */
       for (j = 0; j < burst_map[i].count; j++)
 	{
-	  const char *to = mu_umaxtostr (0, burst_map[i].msgno + 1 + j);
+	  const char *to = mu_umaxtostr_n (0, burst_map[i].msgno + 1 + j);
 	  VERBOSE((_("message %s of digest %s becomes message %s"),
-		   mu_umaxtostr (1, j + 1),
-		   mu_umaxtostr (2, burst_map[i].msgno), to));
+		   mu_umaxtostr_n (1, j + 1),
+		   mu_umaxtostr_n (2, burst_map[i].msgno), to));
 	  msg_copy (burst_map[i].first + j, to);
 	}
     }
@@ -706,7 +706,7 @@ main (int argc, char **argv)
       mu_mailbox_uidnext (mbox, &next_uid);
       for (i = 0, last_uid = next_uid-1; i < burst_count; i++)
 	last_uid += burst_map[i].count;
-      VERBOSE ((_("Estimated last UID: %s"), mu_umaxtostr (0, last_uid)));
+      VERBOSE ((_("Estimated last UID: %s"), mu_umaxtostr (last_uid)));
 
       rc = mu_msgset_create (&ms, mbox, MU_MSGSET_NUM);
       if (rc)

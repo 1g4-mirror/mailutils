@@ -405,7 +405,7 @@ preauth_getvar (char **ret, const char *name, size_t nlen, void *data)
   else if (SEQ ("client_port", name, nlen))
     {
       if (clos->s_clt && clos->s_clt->sin_family == AF_INET)
-        s = mu_umaxtostr (0, ntohs (clos->s_clt->sin_port));
+        s = mu_umaxtostr (ntohs (clos->s_clt->sin_port));
     }
   else if (SEQ ("server_address", name, nlen))
     {
@@ -415,7 +415,7 @@ preauth_getvar (char **ret, const char *name, size_t nlen, void *data)
   else if (SEQ ("server_port", name, nlen))
     {
       if (clos->s_srv && clos->s_srv->sin_family == AF_INET)
-        s = mu_umaxtostr (0, ntohs (clos->s_srv->sin_port));
+        s = mu_umaxtostr (ntohs (clos->s_srv->sin_port));
     }
   
   if (s)

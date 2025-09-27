@@ -210,7 +210,7 @@ make_draft (mu_mailbox_t mbox, int disp, struct mh_whatnow_env *wh)
   if (rc)
     {
       mu_error (_("cannot read message %s: %s"),
-		mu_umaxtostr (0, msgno),
+		mu_umaxtostr (msgno),
 		mu_strerror (rc));
       exit (1);
     }
@@ -273,7 +273,7 @@ make_draft (mu_mailbox_t mbox, int disp, struct mh_whatnow_env *wh)
     mu_mailbox_get_url (mbox, &url);
     mh_message_number (msg, &num);
     msgname = mh_safe_make_file_name (mu_url_to_string (url), 
-                                      mu_umaxtostr (0, num));
+                                      mu_umaxtostr (num));
     p = strchr (msgname, ':');
     if (!p)
       wh->msg = msgname;

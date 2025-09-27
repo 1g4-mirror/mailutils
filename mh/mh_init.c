@@ -1095,7 +1095,7 @@ mh_draft_message (const char *name, const char *msgspec, char **pname)
 	  exit (1);
 	}
       mu_mailbox_get_property (mbox, &prop);
-      mu_property_set_value (prop, "cur", mu_umaxtostr (0, uid), 1);
+      mu_property_set_value (prop, "cur", mu_umaxtostr (uid), 1);
     }
   else
     {

@@ -68,7 +68,7 @@ pop3d_begin_session ()
 		      (unsigned long) total),
 		  mu_quotename_n (0, username),
 		  mu_quotename_n (1, mu_url_to_string (url)),
-		  mu_umaxtostr (0, total));
+		  mu_umaxtostr (total));
 
   return OK;
 }
