@@ -63,7 +63,7 @@ mu_quotename_n (int n, char const *name)
   char const *end;
   size_t len;
 
-  if (n < 0 || n > MU_QUOTENAME_IDX_MAX)
+  if (n < 0 || n >= MU_QUOTENAME_IDX_MAX)
     return "INTERNAL ERROR: bad quotename index; please report!";
 
   q = quotetab + n;
