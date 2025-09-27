@@ -28,9 +28,6 @@ AC_CONFIG_MACRO_DIR([m4])
 # Enable silent rules by default:
 AM_SILENT_RULES([yes])
 
-dnl Autobuild stuff
-AB_INIT
-
 dnl Library versioning
 AC_SUBST(VI_CURRENT,  9)
 AC_SUBST(VI_REVISION, 0)
