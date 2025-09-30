@@ -273,10 +273,7 @@ io_untagged_response (int rc, const char *format, ...)
 	   during initialization. */
 	return 0;
       mu_diag_output (MU_DIAG_ERROR,
-		      /* TRANSLATORS: %s is replaced with the untagged response
-			 name, followed by a space character. */
-		      _("iostream is NULL while trying to send the %suntagged response"),
-		      sc2string (rc));
+		      _("iostream is NULL while trying to send untagged response"));
       exit (EX_SOFTWARE);
     }
   
