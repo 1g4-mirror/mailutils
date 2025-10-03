@@ -31,7 +31,7 @@ print_stream_envelope (mu_stream_t str, msgset_t *mspec, mu_message_t msg,
   status = mu_message_get_envelope (msg, &env);
   if (status)
     {
-      mu_error (_("%lu: Cannot get envelope"),
+      mu_error (_("%lu: cannot get envelope"),
 		(unsigned long) msgset_msgno (mspec));
     }
   else

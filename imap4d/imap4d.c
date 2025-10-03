@@ -556,7 +556,7 @@ static struct mu_cfg_param imap4d_cfg_param[] = {
     N_("DEPRECATED.  Use homedir.mode instead."),
     N_("mode: octal") },
   { "retain-groups", mu_cfg_callback, &user_retain_groups, 0, cb_group,
-    N_("Retain these supplementary groups when switching to user privileges"),
+    N_("Retain these supplementary groups when switching to user privileges."),
     N_("groups: list of string") },
   { "tls", mu_cfg_section, &global_tls_conf },
   { "tls-mode", mu_cfg_callback,

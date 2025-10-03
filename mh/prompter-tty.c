@@ -120,7 +120,7 @@ prompter_init ()
   rc = tcgetattr (MU_STDOUT_FD, &tios);
   if (rc)
     {
-      mu_error (_("tcgetattr failed: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "tcgetattr", NULL, rc);
       exit (1);
     }
   else
@@ -137,7 +137,7 @@ prompter_done ()
 #if HAVE_TCGETATTR
   int rc = tcsetattr (MU_STDOUT_FD, TCSANOW, &tios);
   if (rc)
-    mu_error (_("tcsetattr failed: %s"), mu_strerror (rc));
+    mu_diag_funcall (MU_DIAG_ERROR, "tcsetattr", NULL, rc);
 #endif
 }
 
@@ -152,7 +152,7 @@ prompter_set_erase (const char *keyseq)
   t.c_cc[VERASE] = decode_key (keyseq);
   rc = tcsetattr (MU_STDOUT_FD, TCSANOW, &t);
   if (rc)
-    mu_error (_("tcsetattr failed: %s"), mu_strerror (rc));
+    mu_diag_funcall (MU_DIAG_ERROR, "tcsetattr", NULL, rc);
 #endif
 }
 
@@ -167,7 +167,7 @@ prompter_set_kill (const char *keyseq)
   t.c_cc[VKILL] = decode_key (keyseq);
   rc = tcsetattr (MU_STDOUT_FD, TCSANOW, &t);
   if (rc)
-    mu_error (_("tcsetattr failed: %s"), mu_strerror (rc));
+    mu_diag_funcall (MU_DIAG_ERROR, "tcsetattr", NULL, rc);
 #endif
 }
 

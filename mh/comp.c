@@ -48,7 +48,7 @@ set_file (struct mu_parseopt *po, struct mu_option *opt, char const *arg)
 
 static struct mu_option options[] = {
   { "build",        0, NULL, MU_OPTION_DEFAULT,
-    N_("build the draft and quit immediately."),
+    N_("build the draft and quit immediately"),
     mu_c_bool, &build_only },
   { "draftfolder",  0, N_("FOLDER"), MU_OPTION_DEFAULT,
     N_("specify the folder for message drafts"),

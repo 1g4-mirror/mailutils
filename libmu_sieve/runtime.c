@@ -301,7 +301,8 @@ mu_sieve_mailbox (mu_sieve_machine_t mach, mu_mailbox_t mbox)
   mach->msgno = 0;
   rc = mu_mailbox_scan (mbox, 1, &total);
   if (rc)
-    mu_sieve_error (mach, _("mu_mailbox_scan: %s"), mu_strerror (errno));
+    mu_sieve_error (mach, _("%s failed: %s"), "mu_mailbox_scan",
+		    mu_strerror (errno));
 
   mu_observable_detach (observable, observer);
   mu_observer_destroy (&observer, mach);

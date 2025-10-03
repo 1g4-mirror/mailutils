@@ -451,7 +451,7 @@ quote0 (msgset_t *mspec, mu_message_t mesg, void *data)
 
   if (rc)
     {
-      mu_error (_("get_streamref error: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "get_streamref", NULL, rc);
       return rc;
     }
 

@@ -97,8 +97,7 @@ static struct mu_cfg_param mu_ldap_param[] = {
     N_("Set LDAP debugging level.") },
   { "field-map", mu_cfg_callback, NULL, 0, cb_field_map,
     N_("Set a field-map for parsing LDAP replies.  The map is a "
-       "column-separated list of definitions.  Each definition has the "
-       "following form:\n"
+       "list of definitions, each of which has the following form:\n"
        "   <name: string>=<attr: string>\n"
        "where <name> is one of the following: name, passwd, uid, gid, "
        "gecos, dir, shell, mailbox, quota, and <attr> is the name of "

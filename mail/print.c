@@ -92,7 +92,7 @@ mail_print_msg (msgset_t *mspec, mu_message_t mesg, void *data)
 
   if (status)
     {
-      mu_error (_("get_stream error: %s"), mu_strerror (status));
+      mu_diag_funcall (MU_DIAG_ERROR, "get_stream", NULL, status);
       mu_stream_unref (out);
       return 0;
     }

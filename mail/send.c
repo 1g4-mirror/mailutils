@@ -268,8 +268,7 @@ attlist_attach_file (mu_list_t *attlist_ptr,
 	    }
 	  else
 	    {
-	      mu_error (_("%s: cannot stat: %s"), realname,
-			mu_strerror (errno));
+	      mu_diag_funcall (MU_DIAG_ERROR, "stat", realname, errno);
 	      return 1;
 	    }
 	}
@@ -1013,13 +1012,13 @@ fill_body (mu_message_t msg, mu_stream_t instr)
   rc = mu_message_get_body (msg, &body);
   if (rc)
     {
-      mu_error (_("cannot get message body: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_message_get_body", NULL, rc);
       return 1;
     }
   rc = mu_body_get_streamref (body, &stream);
   if (rc)
     {
-      mu_error (_("cannot get body: %s"), mu_strerror (rc));
+      mu_diag_funcall (MU_DIAG_ERROR, "mu_body_get_streamref", NULL, rc);
       return 1;
     }
 
