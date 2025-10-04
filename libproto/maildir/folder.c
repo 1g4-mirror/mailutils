@@ -42,18 +42,20 @@ subdir_exists (const char *name, int subdir)
 {
   struct stat st;
   char *s;
-
+  int res;
+  
   s = mu_make_file_name (name, mu_maildir_subdir_name (subdir));
   if (!s)
     return ENOMEM; /* FIXME: error message */
   
   if (stat (s, &st) < 0)
-    return errno;
-
-  free (s);
+    res = errno;
+  else if (!S_ISDIR (st.st_mode))
+    res = ENOTDIR;
+  else
+    res = 0;
   
-  if (!S_ISDIR (st.st_mode))
-    return ENOTDIR;
+  free (s);
 
   return 0;
 }

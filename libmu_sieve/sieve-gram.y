@@ -229,6 +229,7 @@ test         : command
 		     mu_i_sv_error (mu_sieve_machine);
 		   }
 
+		 free ($1.ident);
 		 $$ = node_alloc (mu_sieve_node_test, &@1);
 		 $$->v.command.reg = reg;
 		 $$->v.command.argstart = $1.first;
@@ -279,6 +280,7 @@ action       : command
 		     mu_i_sv_error (mu_sieve_machine);
 		   }
 
+		 free ($1.ident);
 		 $$ = node_alloc(mu_sieve_node_action, &@1);
 		 $$->v.command.reg = reg;
 		 $$->v.command.argstart = $1.first;
@@ -886,6 +888,8 @@ node_replace (struct mu_sieve_node *node, struct mu_sieve_node *repl)
 	  break;
 
 	case mu_sieve_node_not:
+	case mu_sieve_node_allof:
+	case mu_sieve_node_anyof:
 	  if (repl == copy.v.node)
 	    copy.v.node = NULL;
 	  break;
@@ -920,8 +924,9 @@ node_replace (struct mu_sieve_node *node, struct mu_sieve_node *repl)
   else
     node->type = mu_sieve_node_noop;
 
-  if (node_descr[node->type].free_fn)
-    node_descr[node->type].free_fn (&copy);
+  if (node_descr[copy.type].free_fn)
+    node_descr[copy.type].free_fn (&copy);
+  free (repl);
 }
 
 static void
@@ -1452,6 +1457,7 @@ mu_sieve_machine_destroy (mu_sieve_machine_t *pmach)
 {
   mu_sieve_machine_t mach = *pmach;
 
+  mu_assoc_destroy (&mach->exenv);
   mu_i_sv_free_stringspace (mach);
   mu_sieve_free (mach, mach->stringspace);
   mu_stream_destroy (&mach->errstream);

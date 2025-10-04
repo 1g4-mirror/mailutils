@@ -207,6 +207,7 @@ mu_sieve_set_environ (mu_sieve_machine_t mach, char const *name,
           int rc = mu_assoc_create (&mach->exenv, 0);
 	  if (rc)
 	    return rc;
+	  mu_assoc_set_destroy_item (mach->exenv, mu_list_free_item);
 	}
       rc = mu_assoc_install_ref (mach->exenv, name, &pptr);
       if (rc == 0 || rc == MU_ERR_EXISTS)

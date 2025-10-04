@@ -268,7 +268,10 @@ false   return FALSE;
 true    return TRUE;
          /* Identifiers */
 {IDENT}  { ident (yytext); return IDENT; } 
-:{IDENT} { ident (yytext + 1); return TAG; }
+:{IDENT} { line_begin ();
+           line_add (yytext + 1, yyleng - 1);
+           line_finish ();
+           return TAG; }
          /* Numbers */
 0[0-7]*{SIZESUF}*                     { return number (); }
 0x[0-9a-fA-F][0-9a-fA-F]+{SIZESUF}*   { return number (); }
