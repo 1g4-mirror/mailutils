@@ -12,7 +12,7 @@
    Lesser General Public License for more details.
 
    You should have received a copy of the GNU Lesser General
-   Public License along with this library.  If not, see 
+   Public License along with this library.  If not, see
    <http://www.gnu.org/licenses/>. */
 
 #if HAVE_CONFIG_H
@@ -36,7 +36,7 @@ exp_getvar (char **ret, const char *vptr, size_t vlen, void *data)
   int rc;
   char *varname, *s = NULL;
   mu_assoc_t assoc = data;
-  
+
   if (mu_assoc_is_empty (assoc))
     return MU_WRDSE_UNDEF;
 
@@ -54,7 +54,7 @@ exp_getvar (char **ret, const char *vptr, size_t vlen, void *data)
     case 0:
       rc = MU_WRDSE_OK;
       break;
-      
+
     case MU_ERR_NOENT:
       rc = MU_WRDSE_UNDEF;
       break;
@@ -110,9 +110,9 @@ exp_domainpart (int argc, char **argv, char **result)
   s = strdup (s);
   if (!s)
     return MU_WRDSE_NOSPACE;
-  
+
   *result = s;
-  
+
   return MU_WRDSE_OK;
 }
 
@@ -125,7 +125,7 @@ exp_shell (char **ret, char const *str, size_t len, void *closure)
   char *buffer = NULL;
   size_t bufsize = 0;
   size_t buflen = 0;
-  
+
   cmd = malloc (len + 1);
   if (!cmd)
     return MU_WRDSE_NOSPACE;
@@ -150,7 +150,7 @@ exp_shell (char **ret, char const *str, size_t len, void *closure)
       if (buflen == bufsize)
 	{
 	  char *p;
-	  
+
 	  if (bufsize == 0)
 	    bufsize = 80;
 	  else
@@ -178,7 +178,7 @@ exp_shell (char **ret, char const *str, size_t len, void *closure)
   free (cmd);
 
   *ret = buffer;
-  return MU_WRDSE_OK;  
+  return MU_WRDSE_OK;
 }
 
 struct exp_command
@@ -236,7 +236,7 @@ exp_runcmd (char **ret, const char *str, size_t len, char **argv, void *closure)
 	  len--;
 	  str++;
 	}
-      
+
       if (len == 0)
 	{
 	  if (mu_asprintf (ret, _("%s: bad number of arguments"), argv[0]))
@@ -245,7 +245,7 @@ exp_runcmd (char **ret, const char *str, size_t len, char **argv, void *closure)
 	}
       return exp_shell (ret, str, len, closure);
     }
-  
+
   cmd = findcom (argv[0]);
   if (!cmd)
     {
@@ -253,7 +253,7 @@ exp_runcmd (char **ret, const char *str, size_t len, char **argv, void *closure)
 	return MU_WRDSE_NOSPACE;
       return MU_WRDSE_USERERR;
     }
-  
+
   for (argc = 0; argv[argc]; argc++)
     ;
 
@@ -274,22 +274,23 @@ exp_runcmd (char **ret, const char *str, size_t len, char **argv, void *closure)
 
   if (rc == MU_WRDSE_OK || rc == MU_WRDSE_USERERR)
     *ret = result;
-  
+
   return rc;
 }
-  
+
 int
-mu_str_expand (char **output, char const *input, mu_assoc_t assoc)
+mu_str_expand_unquote (char **output, char const *input, int unquote,
+		       mu_assoc_t assoc)
 {
   struct mu_wordsplit ws;
   int rc = 0;
-  
+
   ws.ws_getvar = exp_getvar;
   ws.ws_command = exp_runcmd;
   ws.ws_closure = assoc;
 
   if (mu_wordsplit (input, &ws,
-		    MU_WRDSF_NOSPLIT | WRDSF_QUOTE |
+		    MU_WRDSF_NOSPLIT | (unquote ? WRDSF_QUOTE : 0) |
 		    MU_WRDSF_GETVAR | MU_WRDSF_CLOSURE))
     {
       if (ws.ws_errno == MU_WRDSE_NOSPACE)
@@ -321,20 +322,18 @@ mu_str_expand (char **output, char const *input, mu_assoc_t assoc)
   return rc;
 }
 
-int
-mu_str_vexpand (char **output, char const *input, ...)
+static int
+va_vexpand_unquote (char **output, char const *input, int unquote, va_list ap)
 {
   int rc;
   mu_assoc_t assoc;
   char *p[2];
   int i;
-  va_list ap;
-  
+
   rc = mu_assoc_create (&assoc, 0);
   if (rc)
     return rc;
 
-  va_start (ap, input);
   i = 0;
   while ((p[i] = va_arg (ap, char *)) != NULL)
     {
@@ -349,9 +348,30 @@ mu_str_vexpand (char **output, char const *input, ...)
 	}
       i = (i + 1) % 2;
     }
-  va_end (ap);
 
-  rc = mu_str_expand (output, input, assoc);
+  rc = mu_str_expand_unquote (output, input, unquote, assoc);
   mu_assoc_destroy (&assoc);
+  return rc;
+}
+
+int
+mu_str_vexpand_unquote (char **output, char const *input, int unquote, ...)
+{
+  va_list ap;
+  int rc;
+  va_start (ap, unquote);
+  rc = va_vexpand_unquote (output, input, unquote, ap);
+  va_end (ap);
+  return rc;
+}
+
+int
+mu_str_vexpand (char **output, char const *input, ...)
+{
+  va_list ap;
+  int rc;
+  va_start (ap, input);
+  rc = va_vexpand_unquote (output, input, 0, ap);
+  va_end (ap);
   return rc;
 }

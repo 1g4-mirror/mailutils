@@ -564,7 +564,7 @@ fill_auth_data (LDAP *ld, LDAPMessage *msg, mu_assoc_t symtab,
 	    {
 	      char *val;
 
-	      if ((rc = mu_str_expand (&val, attr, symtab)) != 0)
+	      if ((rc = mu_str_expand_unquote (&val, attr, 1, symtab)) != 0)
 		return rc;
 	      if ((rc = mu_assoc_install (symtab, key, val)) != 0)
 		{
