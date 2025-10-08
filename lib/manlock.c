@@ -238,8 +238,9 @@ void
 manlock_cfg_init ()
 {
   struct mu_cfg_section *section;
-  mu_create_canned_section ("mandatory-locking", &section);
-  mu_cfg_section_add_params (section, manlock_param);
+  mu_create_canned_section_ext ("mandatory-locking", DEFAULT_TEXT_DOMAIN,
+				&section);
+  mu_cfg_section_add_params_ext (section, manlock_param, DEFAULT_TEXT_DOMAIN);
 }
 
 int

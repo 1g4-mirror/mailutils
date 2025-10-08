@@ -1004,19 +1004,24 @@ void
 mu_m_server_cfg_init (mu_m_server_t srv, struct mu_cfg_param *app_param)
 {
   struct mu_cfg_section *section;
-  if (mu_create_canned_section ("server", &section) == 0)
+  if (mu_create_canned_section_ext ("server", DEFAULT_TEXT_DOMAIN,
+				    &section) == 0)
     {
       section->parser = server_section_parser;
       section->label = N_("ipaddr[:port]");
-      mu_cfg_section_add_params (section, server_cfg_param);
+      mu_cfg_section_add_params_ext (section, server_cfg_param,
+				     DEFAULT_TEXT_DOMAIN);
       if (srv->deftype == MU_IP_TCP)
-	mu_cfg_section_add_params (section, server_tcp_param);
+	mu_cfg_section_add_params_ext (section, server_tcp_param,
+				       DEFAULT_TEXT_DOMAIN);
       if (app_param)
 	mu_cfg_section_add_params (section, app_param);
     }
-  if (mu_create_canned_section (".server", &section) == 0)
+  if (mu_create_canned_section_ext (".server", DEFAULT_TEXT_DOMAIN,
+				    &section) == 0)
     {
-      mu_cfg_section_add_params (section, dot_server_cfg_param);
+      mu_cfg_section_add_params_ext (section, dot_server_cfg_param,
+				     DEFAULT_TEXT_DOMAIN);
     }
 }
 

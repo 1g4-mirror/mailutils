@@ -161,10 +161,12 @@ mda_error (const char *fmt, ...)
 #endif
 
 static struct mu_cli_capa mda_cli_capa[] = {
-  { "forward", NULL, mda_forward_cfg },
-  { "deliver", mda_deliver_options, mda_deliver_cfg },
-  { "quota", NULL, mda_mailquota_cfg },
-  { "script", mda_script_options, mda_script_cfg },
+  { "forward", NULL, mda_forward_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "deliver", mda_deliver_options, mda_deliver_cfg, NULL, NULL,
+  DEFAULT_TEXT_DOMAIN},
+  { "quota", NULL, mda_mailquota_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "script", mda_script_options, mda_script_cfg, NULL, NULL,
+    DEFAULT_TEXT_DOMAIN },
   { NULL }
 };
 

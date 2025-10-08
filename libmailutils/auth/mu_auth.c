@@ -513,7 +513,8 @@ do_extend (void *item, void *data)
     mu_list_append (set->commits, mod->commit);
   if (mod->parser || mod->cfg)
     mu_config_root_register_section (NULL, mod->name, NULL,
-				     mod->parser, mod->cfg);
+				     mod->parser, mod->cfg,
+				     DEFAULT_TEXT_DOMAIN);
   return 0;
 }
 

@@ -50,7 +50,8 @@ alloc_section_tab ()
 }
 
 int
-mu_create_canned_section (char *name, struct mu_cfg_section **psection)
+mu_create_canned_section_ext (char *name, char const *domain,
+			      struct mu_cfg_section **psection)
 {
   int rc;
   struct mu_cfg_cont **pcont;
@@ -59,6 +60,7 @@ mu_create_canned_section (char *name, struct mu_cfg_section **psection)
   if (rc == 0)
     {
       mu_config_create_container (pcont, mu_cfg_cont_section);
+      (*pcont)->domain = domain;
       *psection = &(*pcont)->v.section;
       (*psection)->ident = name;
     }
@@ -68,7 +70,8 @@ mu_create_canned_section (char *name, struct mu_cfg_section **psection)
 }
 
 int
-mu_create_canned_param (char *name, struct mu_cfg_param **pparam)
+mu_create_canned_param_ext (char *name, char const *domain,
+			    struct mu_cfg_param **pparam)
 {
   int rc;
   struct mu_cfg_cont **pcont;
@@ -77,6 +80,7 @@ mu_create_canned_param (char *name, struct mu_cfg_param **pparam)
   if (rc == 0)
     {
       mu_config_create_container (pcont, mu_cfg_cont_param);
+      (*pcont)->domain = domain;
       *pparam = &(*pcont)->v.param;
       (*pparam)->ident = name;
     }
@@ -159,7 +163,8 @@ dup_container (struct mu_cfg_cont **pcont)
   rc = mu_config_create_container (&newcont, oldcont->type);
   if (rc)
     return rc;
-
+  newcont->domain = oldcont->domain;
+  
   dd.cont = newcont;
   switch (oldcont->type)
     {
@@ -259,8 +264,9 @@ mu_cfg_section_add_container (struct mu_cfg_section *sect,
 }
 
 int
-mu_cfg_section_add_params (struct mu_cfg_section *sect,
-			   struct mu_cfg_param *param)
+mu_cfg_section_add_params_ext (struct mu_cfg_section *sect,
+			       struct mu_cfg_param *param,
+			       char const *domain)
 {
   if (!param)
     return 0;
@@ -338,6 +344,7 @@ mu_cfg_section_add_params (struct mu_cfg_section *sect,
 	  rc = mu_config_create_container (&container, mu_cfg_cont_param);
 	  if (rc)
 	    return rc;
+	  container->domain = domain;
 	  container->v.param = *param;
 	}
       mu_cfg_section_add_container (sect, container);
@@ -378,6 +385,7 @@ mu_config_container_register_section (struct mu_cfg_cont **proot,
 				      const char *label,
 				      mu_cfg_section_fp parser,
 				      struct mu_cfg_param *param,
+				      char const *domain,
 				      struct mu_cfg_section **psection)
 {
   int rc;
@@ -428,6 +436,7 @@ mu_config_container_register_section (struct mu_cfg_cont **proot,
       if (!parent->children)
 	mu_list_create (&parent->children);
       mu_config_create_container (&container, mu_cfg_cont_section);
+      container->domain = domain;
       mu_list_append (parent->children, container); 
       s = &container->v.section;
 
@@ -435,13 +444,13 @@ mu_config_container_register_section (struct mu_cfg_cont **proot,
       s->label = s->label_storage = label ? strdup (label) : NULL;
       s->parser = parser;
       s->children = NULL;
-      mu_cfg_section_add_params (s, param);
+      mu_cfg_section_add_params_ext (s, param, domain);
       if (psection)
 	*psection = s;
     }
   else
     {
-      mu_cfg_section_add_params (parent, param);
+      mu_cfg_section_add_params_ext (parent, param, domain);
       /* FIXME: */
       if (!parent->parser)
 	parent->parser = parser;
@@ -456,12 +465,14 @@ mu_config_root_register_section (const char *parent_path,
 				 const char *ident,
 				 const char *label,
 				 mu_cfg_section_fp parser,
-				 struct mu_cfg_param *param)
+				 struct mu_cfg_param *param,
+				 char const *domain)
 {
   int rc = mu_config_container_register_section (&root_container,
 						 parent_path,
 						 ident, label,
-						 parser, param, NULL);
+						 parser, param,
+						 domain, NULL);
   if (rc == 0)
     {
       mu_onexit (destroy_root_container, NULL);
@@ -471,10 +482,11 @@ mu_config_root_register_section (const char *parent_path,
 
 int
 mu_config_register_plain_section (const char *parent_path, const char *ident,
-				  struct mu_cfg_param *params)
+				  struct mu_cfg_param *params,
+				  char const *domain)
 {
   return mu_config_root_register_section (parent_path, ident, NULL, NULL,
-					  params);
+					  params, domain);
 }
 
 struct mu_cfg_cont *
@@ -490,7 +502,7 @@ mu_build_container (struct mu_cfg_param *param)
 {
   struct mu_cfg_cont *cont = mu_config_clone_root_container ();
   mu_config_container_register_section (&cont, NULL, NULL, NULL, NULL,
-					param, NULL);
+					param, NULL, NULL);
   return cont;
 }
 

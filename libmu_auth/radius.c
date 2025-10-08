@@ -214,9 +214,9 @@ static struct mu_cfg_param mu_radius_param[] = {
 };
 
 struct mu_cli_capa mu_cli_capa_radius = {
-  "radius",
-  NULL,
-  mu_radius_param
+  .name = "radius",
+  .cfg = mu_radius_param,
+  .domain =   DEFAULT_TEXT_DOMAIN
 };
 
 /* Assume radius support is needed if any of the above requests is

@@ -206,11 +206,11 @@ struct mu_option mu_common_options[] = {
   /*  MU_OPTION_GROUP(N_("Common options")),*/
   { "program-name",   0,  N_("NAME"),    MU_OPTION_IMMEDIATE|MU_OPTION_HIDDEN,
     N_("set program name"),
-    mu_c_string, NULL, change_progname },
+    mu_c_string, NULL, change_progname, NULL, DEFAULT_TEXT_DOMAIN },
   { "HANG",           0,  N_("SECONDS"),
     MU_OPTION_IMMEDIATE|MU_OPTION_ARG_OPTIONAL|MU_OPTION_HIDDEN,
     N_("wait this number of seconds before startup"),
-    mu_c_string, NULL, hangproc, "3600" },
+    mu_c_string, NULL, hangproc, "3600", DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
@@ -220,13 +220,13 @@ struct mu_option mu_common_options[] = {
 
 /* Option group header */
 static struct mu_option mu_config_option_header =
-  MU_OPTION_GROUP (N_("Configuration handling"));
+  MU_OPTION_GROUP_EXT (N_("Configuration handling"), DEFAULT_TEXT_DOMAIN);
 
 /* Disables site-wide configuration file */
 static struct mu_option mu_site_config_options[] = {
   { "no-site-config", 0,  NULL,        MU_OPTION_IMMEDIATE,
     N_("do not load site-wide configuration file"),
-    mu_c_string, NULL, no_site_config },
+    mu_c_string, NULL, no_site_config, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };  
 
@@ -234,7 +234,7 @@ static struct mu_option mu_site_config_options[] = {
 static struct mu_option mu_user_config_options[] = {
   { "no-user-config", 0,  NULL,        MU_OPTION_IMMEDIATE,
     N_("do not load user configuration file"),
-    mu_c_string, NULL, no_user_config },
+    mu_c_string, NULL, no_user_config, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
@@ -252,7 +252,7 @@ static struct mu_option mu_user_config_options[] = {
 static struct mu_option mu_no_config_option = {
   "no-config", 0,  NULL,        MU_OPTION_IMMEDIATE,
   N_("do not load site and user configuration files"),
-  mu_c_string, NULL, no_config
+  mu_c_string, NULL, no_config, NULL, DEFAULT_TEXT_DOMAIN
 };
 
 /* These options are always available for utilities that use at least
@@ -260,20 +260,20 @@ static struct mu_option mu_no_config_option = {
 static struct mu_option mu_config_lint_options[] = {
   { "config-verbose", 0,  NULL,        MU_OPTION_IMMEDIATE,
     N_("verbosely log parsing of the configuration files"),
-    mu_c_string, NULL, config_verbose },
+    mu_c_string, NULL, config_verbose, NULL, DEFAULT_TEXT_DOMAIN },
   { "config-lint",    0,  NULL,        MU_OPTION_IMMEDIATE,
     N_("check configuration file syntax and exit"),
-    mu_c_string, NULL, config_lint },
+    mu_c_string, NULL, config_lint, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END  
 };
 
 static struct mu_option mu_config_override_options[] = {
   { "config-file",    0,  N_("FILE"),  MU_OPTION_IMMEDIATE,
     N_("load this configuration file; implies --no-config"),
-    mu_c_string, NULL, config_file },
+    mu_c_string, NULL, config_file, NULL, DEFAULT_TEXT_DOMAIN },
   { "set",            0,  N_("PARAM=VALUE"), MU_OPTION_IMMEDIATE,
     N_("set configuration parameter"),
-    mu_c_string, NULL, param_set },
+    mu_c_string, NULL, param_set, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END  
 };
 
@@ -329,11 +329,15 @@ show_config_help (struct mu_parseopt *po, struct mu_option *opt,
 
   cont = mu_config_clone_root_container ();
   mu_config_container_register_section (&cont, NULL, NULL, NULL, NULL,
-					dummy_include_param, NULL);
+					dummy_include_param,
+					DEFAULT_TEXT_DOMAIN,
+					NULL);
   if (dp->setup)
     {
       mu_config_container_register_section (&cont, NULL, NULL, NULL, NULL,
-					    dp->setup->cfg, NULL);
+					    dp->setup->cfg,
+					    dp->setup->domain,
+					    NULL);
     }
   
   mu_cfg_format_container (stream, cont);
@@ -347,14 +351,14 @@ static struct mu_option mu_extra_help_options[] = {
   MU_OPTION_GROUP (N_("Informational options")),
   { "show-config-options",   0,  NULL,  MU_OPTION_IMMEDIATE,
     N_("show compilation options"),
-    mu_c_string, NULL, show_comp_defaults },
+    mu_c_string, NULL, show_comp_defaults, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
 static struct mu_option mu_config_help_options[] = {
   { "config-help",           0,  NULL,  MU_OPTION_IMMEDIATE,
     N_("show configuration file summary"),
-    mu_c_string, NULL, show_config_help },
+    mu_c_string, NULL, show_config_help, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
@@ -411,7 +415,10 @@ init_options (mu_opool_t pool,
   if (setup->optv)
     {
       for (i = 0; setup->optv[i]; i++)
-	mu_list_append (oplist, setup->optv[i]);
+	{
+	  setup->optv[i]->opt_domain = setup->domain;
+	  mu_list_append (oplist, setup->optv[i]);
+	}
     }
 
   mu_list_create (&comlist);

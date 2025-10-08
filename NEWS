@@ -1,4 +1,4 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-09-30
+GNU mailutils NEWS -- history of user-visible changes. 2025-10-08
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
@@ -104,6 +104,13 @@ In this field map, "dir" and "mailbox" are immediate values.
 
 This affects statements whose arguments are colon- or comma-delimited
 strings, e.g. ldap.field-map.
+
+** Library: fix localized help output
+
+Help entries now use the correct translation domain.  The bug
+originally reported and discussed in
+https://mail.gnu.org.ua/mailman/listarchive/bug-mailfromd/2018-04/msg00027.html
+
 
 Version 3.20, 2025-07-30
 

@@ -38,19 +38,23 @@ struct mu_parseopt;
 
 struct mu_option
 {
-  char *opt_long;         /* Long option name */
-  int opt_short;          /* Short option character */
-  char *opt_arg;          /* Argument name */
-  int opt_flags;          /* Flags (see above) */  
-  char *opt_doc;          /* Human-readable documentation */
-  mu_c_type_t opt_type;   /* Option type */
-  void *opt_ptr;          /* Data pointer */
+  char *opt_long;         /* Long option name. */
+  int opt_short;          /* Short option character or option code. */
+  char *opt_arg;          /* Argument name. */
+  int opt_flags;          /* Flags (see above). */
+  char *opt_doc;          /* Human-readable documentation. */
+  mu_c_type_t opt_type;   /* Option type. */
+  void *opt_ptr;          /* Data pointer. */
   void (*opt_set) (struct mu_parseopt *, struct mu_option *, char const *);
-                          /* Function to set the option */
-  char const *opt_default;/* Default value */
+                          /* Function to set the option. */
+  char const *opt_default;/* Default value. */
+
+  char const *opt_domain; /* Translation domain; used internally. */
 };
 
-#define MU_OPTION_GROUP(text) { NULL, 0, NULL, 0, text }
+#define MU_OPTION_GROUP_EXT(text, domain) \
+  { NULL, 0, NULL, 0, text, MU_OPTION_DEFAULT, NULL, NULL, NULL, domain }
+#define MU_OPTION_GROUP(text) MU_OPTION_GROUP_EXT(text, NULL)
 #define MU_OPTION_END { NULL, 0, NULL, 0, NULL }
 
 #define MU_OPTION_IS_END(opt)					\

@@ -49,6 +49,7 @@ mu_cli_capa_register (struct mu_cli_capa *capa)
   cp->cfg = capa->cfg;
   cp->parser = capa->parser;
   cp->commit = capa->commit;
+  cp->domain = capa->domain;
   if (!capa_list)
     {
       mu_list_create (&capa_list);
@@ -81,7 +82,7 @@ capa_extend (void *item, void *data)
         mu_list_append (ap->commits, cp->commit);
       if (cp->parser || cp->cfg)
         mu_config_root_register_section (NULL, cp->name, NULL,
-				         cp->parser, cp->cfg);
+				         cp->parser, cp->cfg, cp->domain);
     }
   return 0;
 }

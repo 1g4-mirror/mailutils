@@ -103,7 +103,7 @@ static struct mu_cfg_param logging_cfg[] = {
 static struct mu_option logging_option[] = {
   { "log-facility", 0, N_("FACILITY"), MU_OPTION_DEFAULT,
     N_("output logs to syslog FACILITY"),
-    mu_c_int, &mu_log_facility, cli_log_facility },
+    mu_c_int, &mu_log_facility, cli_log_facility, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
@@ -130,7 +130,7 @@ cli_mailer (struct mu_parseopt *po, struct mu_option *opt, char const *arg)
 static struct mu_option mailer_option[] = {
   { "mailer", 'M', N_("MAILER"), MU_OPTION_DEFAULT,
     N_("use specified URL as the default mailer"),
-    mu_c_string, NULL, cli_mailer },
+    mu_c_string, NULL, cli_mailer, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
@@ -168,13 +168,13 @@ cli_debug_level (struct mu_parseopt *po, struct mu_option *opt,
 }
 
 static struct mu_option debug_option[] = {
-  MU_OPTION_GROUP (N_("Global debugging settings")),
+  MU_OPTION_GROUP_EXT (N_("Global debugging settings"), DEFAULT_TEXT_DOMAIN),
   { "debug-level", 0, N_("LEVEL"), MU_OPTION_DEFAULT,
     N_("set Mailutils debugging level"),
-    mu_c_string, NULL, cli_debug_level },
+    mu_c_string, NULL, cli_debug_level, NULL, DEFAULT_TEXT_DOMAIN },
   { "debug-line-info", 0, NULL,    MU_OPTION_DEFAULT,
     N_("show source info with debugging messages"),
-    mu_c_bool, &mu_debug_line_info },
+    mu_c_bool, &mu_debug_line_info, NULL, NULL, DEFAULT_TEXT_DOMAIN },
   MU_OPTION_END
 };
 
@@ -731,14 +731,16 @@ static struct mu_cfg_param mu_homedir_param[] = {
  * ************************************************************************* */
 struct mu_cli_capa mu_cli_std_capa[] = {
   { "mailutils" }, /* Dummy */
-  { "logging", logging_option, logging_cfg, NULL, logging_commit },
-  { "mailer",  mailer_option, mailer_cfg, NULL, NULL },
-  { "debug", debug_option, debug_cfg, NULL, NULL },
-  { "mailbox", NULL, mailbox_cfg, NULL, NULL },
-  { "locking", NULL, locking_cfg, NULL, NULL },
-  { "address", NULL, address_cfg, NULL, NULL },
-  { "auth",    NULL, mu_auth_param, mu_auth_section_parser },
-  { "homedir", NULL, mu_homedir_param, NULL },
+  { "logging", logging_option, logging_cfg, NULL, logging_commit,
+    DEFAULT_TEXT_DOMAIN },
+  { "mailer",  mailer_option, mailer_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "debug", debug_option, debug_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "mailbox", NULL, mailbox_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "locking", NULL, locking_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "address", NULL, address_cfg, NULL, NULL, DEFAULT_TEXT_DOMAIN },
+  { "auth",    NULL, mu_auth_param, mu_auth_section_parser, NULL,
+    DEFAULT_TEXT_DOMAIN },
+  { "homedir", NULL, mu_homedir_param, NULL, NULL, DEFAULT_TEXT_DOMAIN },
   { NULL }
 };
 

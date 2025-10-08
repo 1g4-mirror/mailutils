@@ -216,15 +216,16 @@ get_offset (mu_stream_t str, unsigned *offset)
 static void
 print_opt_arg (mu_stream_t str, struct mu_option *opt, int delim)
 {
+  char const *arg = dgettext (opt->opt_domain, opt->opt_arg);
   if (opt->opt_flags & MU_OPTION_ARG_OPTIONAL)
     {
       if (delim == '=')
-	mu_stream_printf (str, "[=%s]", gettext (opt->opt_arg));
+	mu_stream_printf (str, "[=%s]", arg);
       else
-	mu_stream_printf (str, "[%s]", gettext (opt->opt_arg));
+	mu_stream_printf (str, "[%s]", arg);
     }
   else
-    mu_stream_printf (str, "%c%s", delim, gettext (opt->opt_arg));
+    mu_stream_printf (str, "%c%s", delim, arg);
 }
 
 static size_t
@@ -244,7 +245,8 @@ print_option (mu_stream_t str, struct mu_parseopt *po, size_t num,
       if (opt->opt_doc[0])
 	{
 	  set_margin (str, header_col);
-	  mu_stream_printf (str, "%s\n", gettext (opt->opt_doc));
+	  mu_stream_printf (str, "%s\n",
+			    dgettext (opt->opt_domain, opt->opt_doc));
 	}
       return num + 1;
     }
@@ -319,7 +321,7 @@ print_option (mu_stream_t str, struct mu_parseopt *po, size_t num,
     }
 
   set_margin (str, opt_doc_col);
-  mu_stream_printf (str, "%s\n", gettext (opt->opt_doc));
+  mu_stream_printf (str, "%s\n", dgettext (opt->opt_domain, opt->opt_doc));
 
   return next;
 }
@@ -367,7 +369,7 @@ mu_program_help (struct mu_parseopt *po, mu_stream_t outstr)
   if (po->po_prog_doc)
     {
       set_margin (str, 0);
-      mu_stream_printf (str, "%s\n", gettext (po->po_prog_doc));
+      mu_stream_printf (str, "%s\n", dgettext (NULL, po->po_prog_doc));
     }
   mu_stream_printf (str, "\n");
   
@@ -487,7 +489,7 @@ option_summary (struct mu_parseopt *po, mu_stream_t str)
 	  for (i = 0; i < nidx; i++)
 	    {
 	      struct mu_option *opt = optbuf[idxbuf[i]];
-	      const char *arg = gettext (opt->opt_arg);
+	      const char *arg = dgettext (opt->opt_domain, opt->opt_arg);
 	      if (opt->opt_flags & MU_OPTION_ARG_OPTIONAL)
 		mu_stream_printf (str, " [-%c[%s]]", opt->opt_short, arg);
 	      else
@@ -511,7 +513,9 @@ option_summary (struct mu_parseopt *po, mu_stream_t str)
       for (i = 0; i < nidx; i++)
 	{
 	  struct mu_option *opt = optbuf[idxbuf[i]];
-	  const char *arg = opt->opt_arg ? gettext (opt->opt_arg) : NULL;
+	  const char *arg = opt->opt_arg
+	                       ? dgettext (opt->opt_domain, opt->opt_arg)
+	                       : NULL;
 
 	  mu_stream_printf (str, " [%s", po->po_long_opt_start);
 	  if (mu_option_possible_negation (po, opt))
@@ -532,7 +536,7 @@ option_summary (struct mu_parseopt *po, mu_stream_t str)
     }
 
   if (po->po_special_args)
-    mu_stream_printf (str, " %s", gettext (po->po_special_args));
+    mu_stream_printf (str, " %s", dgettext (NULL, po->po_special_args));
   
   free (idxbuf);
 }  
@@ -563,12 +567,13 @@ print_program_usage (struct mu_parseopt *po, int optsum, mu_stream_t str)
 	{
 	  mu_stream_printf (str, "[%s...]", _("OPTION"));
 	  if (po->po_special_args)
-	    mu_stream_printf (str, " %s", gettext (po->po_special_args));
+	    mu_stream_printf (str, " %s",
+			      dgettext (NULL, po->po_special_args));
 	}
 
       if (arg_text)
 	{
-	  mu_stream_printf (str, " %s\n", gettext (arg_text[i]));
+	  mu_stream_printf (str, " %s\n", dgettext (NULL, arg_text[i]));
 	  if (i == 0)
 	    usage_text = _("or: ");
 	  set_margin (str, 2);
