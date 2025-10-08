@@ -57,7 +57,7 @@ subdir_exists (const char *name, int subdir)
   
   free (s);
 
-  return 0;
+  return res;
 }
 
 static int
