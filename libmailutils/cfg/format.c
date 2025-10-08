@@ -360,11 +360,10 @@ format_param (mu_stream_t stream, struct mu_cfg_param *param, int level)
 		      param->ident,
 		      gettext (param->argname));
   else if (MU_CFG_IS_LIST (param->type))
-    mu_stream_printf (stream, "%s <%s: list of %s>;\n",
+    mu_stream_printf (stream, "%s <%s: (%s, ...)>;\n",
 		      param->ident,
-		      gettext (param->argname ?
-			       param->argname : N_("arg")),
-	gettext (mu_c_type_string (MU_CFG_TYPE (param->type))));
+		      gettext (param->argname ? param->argname : N_("arg")),
+		      gettext (mu_c_type_string (MU_CFG_TYPE (param->type))));
   else
     mu_stream_printf (stream, "%s <%s: %s>;\n",
 		      param->ident,

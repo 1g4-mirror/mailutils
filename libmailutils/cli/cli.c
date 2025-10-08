@@ -308,21 +308,21 @@ show_config_help (struct mu_parseopt *po, struct mu_option *opt,
   mu_stdio_stream_create (&stream, MU_STDOUT_FD, 0);
 
   mu_asprintf (&comment,
-	       "Configuration file structure for %s utility.",
+	       gettext ("Configuration file structure for %s utility."),
 	       po->po_prog_name);
   mu_cfg_format_docstring (stream, comment, 0);
   free (comment);
   
   mu_asprintf (&comment,
-	       "For use in global configuration file (%s), enclose it "
-	       "in `program %s { ... };",
+	       gettext ("For use in global configuration file (%s), "
+			"enclose it in 'program %s { ... };'"),
 	       mu_site_config_file (),
 	       po->po_prog_name);		   
   mu_cfg_format_docstring (stream, comment, 0);
   free (comment);
 
   /* FIXME: %s should be replaced by the canonical utility name */
-  mu_asprintf (&comment, "For more information, use `info %s'.",
+  mu_asprintf (&comment, gettext ("For more information, use 'info %s'."),
 	       po->po_prog_name);
   mu_cfg_format_docstring (stream, comment, 0);
   free (comment);
