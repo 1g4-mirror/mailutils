@@ -670,7 +670,7 @@ mu_address_contains_email (mu_address_t addr, const char *email)
 }
 
 static int
-mu_list_copy (mu_address_t dst, mu_address_t src)
+_address_copy (mu_address_t dst, mu_address_t src)
 {
   /* FIXME: How about:
     if (src->printable)
@@ -692,16 +692,46 @@ mu_list_copy (mu_address_t dst, mu_address_t src)
   return 0;
 }  
 
+static mu_address_t
+first_address_dup (mu_address_t src)
+{
+  mu_address_t dst = calloc (1, sizeof (*dst));
+  if (dst && _address_copy (dst, src))
+    {
+      mu_address_destroy (&dst);
+      return NULL;
+    }
+  return dst;
+}
+
 mu_address_t
 mu_address_dup (mu_address_t src)
 {
-  mu_address_t dst = calloc (1, sizeof (*dst));
+  mu_address_t head = NULL, tail = NULL;
 
-  if (!dst)
-    return NULL;
-  if (mu_list_copy (dst, src))
-    mu_address_destroy (&dst);
-  return dst;
+  while (src)
+    {
+      mu_address_t dst = calloc (1, sizeof (*dst));
+      if (!dst)
+	{
+	  mu_address_destroy (&head);
+	  return NULL;
+	}
+
+      if (tail)
+	tail->next = dst;
+      else
+	head = dst;
+      tail = dst;
+      
+      if (_address_copy (dst, src))
+	{
+	  mu_address_destroy (&head);
+	  return NULL;
+	}
+      src = src->next;
+    }
+  return head;
 }
 
 int
@@ -717,41 +747,26 @@ mu_address_union (mu_address_t *a, mu_address_t b)
       *a = mu_address_dup (b);
       if (!*a)
 	return ENOMEM;
-      last = *a;
-      b = b->next;
+      return 0;
     }
-  else
+
+  if ((*a)->printable)
     {
-      if ((*a)->printable)
-	{
-	  free ((*a)->printable);
-	  (*a)->printable = NULL;
-	}
-      for (last = *a; last->next; last = last->next)
-	;
+      free ((*a)->printable);
+      (*a)->printable = NULL;
     }
+  for (last = *a; last->next; last = last->next)
+    ;
 
   for (; b; b = b->next)
     if (!mu_address_contains_email (*a, b->email))
       {
-	if (last->email)
-	  {
-	    mu_address_t next = mu_address_dup (b);
-	    if (!next)
-	      return ENOMEM;
-	    last->next = next;
-	    last = next;
-	  }
-	else
-	  {
-	    int rc = mu_list_copy (last, b);
-	    if (rc)
-	      {
-		_address_free (last);
-		memset (last, 0, sizeof (*last));
-		return rc;
-	      }
-	  }
+	mu_address_t next = first_address_dup (b);
+	if (!next)
+	  return ENOMEM;
+	last->next = next;
+	last = next;
       }
+
   return 0;
 }
