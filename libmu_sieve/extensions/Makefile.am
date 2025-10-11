@@ -22,10 +22,12 @@ mod_LTLIBRARIES = \
  pipe.la\
  spamd.la\
  timestamp.la\
- uidnew.la\
  vacation.la
 AM_CPPFLAGS = $(MU_APP_COMMON_INCLUDES)
 AM_LDFLAGS = -module -avoid-version -no-undefined -rpath '$(moddir)'
 LIBS = ../libmu_sieve.la
 
-uidnew_la_LIBADD = ${top_builddir}/libmu_dbm/libmu_dbm.la
+if MU_COND_DBM
+  mod_LTLIBRARIES += uidnew.la
+  uidnew_la_LIBADD = ${top_builddir}/libmu_dbm/libmu_dbm.la
+endif
