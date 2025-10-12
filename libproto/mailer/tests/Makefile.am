@@ -16,7 +16,7 @@
 
 include $(top_srcdir)/testsuite/testsuite.am
 
-noinst_PROGRAMS = sends sendm smtpsend
+noinst_PROGRAMS = sends sendm smtpsend mboxapnd
 AM_CPPFLAGS = $(MU_LIB_COMMON_INCLUDES)
 LDADD = \
  $(MU_LIB_MAILER)\
@@ -25,6 +25,8 @@ LDADD = \
  $(MU_LIB_MAILUTILS)
 
 TESTSUITE_AT += \
+ mboxapnd.at\
  smtp-msg.at\
  smtp-str.at\
+ smtp-url.at\
  seqsend.at

@@ -598,7 +598,7 @@ which uniquely identifies the mailbox.  The syntax for @acronym{URL}
 is:
 
 @example
-@var{type}:[//[@var{user}:@var{password}@@]@var{host}[:@var{port}]]@var{path}[?@var{query}][;@var{params}]
+@var{type}:[//[@var{user}:@var{password}@@]@var{host}[:@var{port}]]@var{path}[;@var{params}][?@var{query}]
 @end example
 
 The square brackets do not appear in a @acronym{URL}, instead they are
@@ -823,11 +823,21 @@ smtp://smith:guessme;auth=cram-md5,digest-md5@@localhost
 Optional @var{params} is a semicolon-separated list of additional
 parameters.  Valid parameters are:
 
-@table @asis
+@table @code
+@kwindex auth
+@item auth=@var{mechlist}
+Same as the @code{auth} parameter used in credentials part.  See above
+for a discussion.
+
 @kwindex domain
 @item domain=@var{string}
 Append @samp{@@@var{string}} to those recipient addresses that lack
 the domain part.
+
+@kwindex ehlo
+@item ehlo=@var{host}
+Sets hostname to be used as argument to the SMTP EHLO command.
+Default is to use current hostname.
 
 @kwindex from
 @item from=@var{addr}
@@ -841,13 +851,31 @@ Disable ESMTP authentication.
 @item notls
 Disable TLS.
 
+@item read-recipients
+Read recipients from the message headers, even if @code{to} parameter
+is also given.  In the latter case, the effective list of recipients
+is constructed by appending addresses obtained from the message to the
+list of addresses from the @code{to} parameter.
+
+The headers from which recipient addresses will be read are @samp{To},
+@samp{Cc}, and @samp{Bcc}.  This list can be modified using the
+@code{recipient-headers} parameter.
+
 @item recipient-headers[=@var{name}[,@var{name}...]]
-Use the supplied header names to determine recipient addresses.
-When no values are supplied, disables header scanning.
+Use the supplied header names to determine recipient addresses,
+instead of the default @samp{To}, @samp{Cc}, @samp{Bcc}.  These
+headers will be consulted if no explicit recipient is supplied using
+the @code{to} parameter, or if the @code{read-recipients} parameter is
+specified.
+
+If no values are supplied, this parameter disables header scanning.
+In this case recipients must be supplied explicitly (see @code{to}
+parameter below).
 
 @kwindex strip-domain
 @item strip-domain
-Strip domain part from all recipient addresses.
+Strip domain part from all recipient addresses.  This is intended to
+be used together with @code{domain} (see above).
 
 @kwindex to
 @item to=@var{addr}[,@var{addr}...]

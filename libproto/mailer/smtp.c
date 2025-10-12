@@ -31,6 +31,7 @@
 #include <unistd.h>
 #include <netinet/in.h>
 
+#include <mailutils/argcv.h>
 #include <mailutils/nls.h>
 #include <mailutils/address.h>
 #include <mailutils/wordsplit.h>
@@ -117,9 +118,13 @@ struct _smtp_mailer
 {
   mu_mailer_t     mailer;
   mu_smtp_t       smtp;
-
-  mu_address_t    rcpt_to;
-  mu_address_t    rcpt_bcc;
+  int             strip_domain; /* Strip domain part from
+				   recipients' emails. */
+  char const      *add_domain;  /* Add this domain to emails with missing
+				   domain part. */
+  char           **rcpt_hdr;    /* NULL-terminated list of headers to read
+				   recipients from. */
+  mu_address_t    rcpt;
 
   enum mailer_tls tls;
   int auth:1;
@@ -153,6 +158,8 @@ smtp_mailer_add_auth_mech (struct _smtp_mailer *smtp_mailer, const char *str)
 # define DFLAUTH 0
 #endif
 
+static char default_rcpt_hdr[] = "to,cc,bcc";
+
 /* Create the mu_smtp_t object and initialize the _smtp_mailer in
    accordance with the URL of the mailer.  This initialization cannot
    be done in _mailer_smtp_init, because at that stage mailer->url is
@@ -166,6 +173,7 @@ _mailer_smtp_init_late (mu_mailer_t mailer)
   int rc;
   size_t parmc = 0;
   char **parmv = NULL;
+  char const *rcpt_hdr = NULL;
 
   if (smp->smtp)
     return 0;
@@ -194,8 +202,10 @@ _mailer_smtp_init_late (mu_mailer_t mailer)
 
   if (mu_url_sget_auth (mailer->url, &auth) == 0)
     smtp_mailer_add_auth_mech (smp, auth);
+
+  rcpt_hdr = default_rcpt_hdr;
   
-  /* Additional information is supplied in the arguments */
+  /* Additional information is supplied via parameters. */
   if (mu_url_sget_fvpairs (mailer->url, &parmc, &parmv) == 0)
     {
       size_t i;
@@ -208,11 +218,48 @@ _mailer_smtp_init_late (mu_mailer_t mailer)
 	    smp->auth = 0;
 	  else if (strncmp (parmv[i], "auth=", 5) == 0)
 	    smtp_mailer_add_auth_mech (smp, parmv[i] + 5);
+	  else if (strncmp (parmv[i], "ehlo=", 5) == 0)
+	    mu_smtp_set_param (smp->smtp, MU_SMTP_PARAM_DOMAIN, parmv[i] + 5);
+	  else if (strcmp (parmv[i], "strip-domain") == 0)
+	    smp->strip_domain = 1;
 	  else if (strncmp (parmv[i], "domain=", 7) == 0)
-	    mu_smtp_set_param (smp->smtp, MU_SMTP_PARAM_DOMAIN, parmv[i] + 7);
-	  
-	  /* unrecognized arguments silently ignored */
+	    smp->add_domain = parmv[i] + 7;
+	  else if (strcmp (parmv[i], "recipient-headers") == 0)
+	    rcpt_hdr = NULL;
+	  else if (strncmp (parmv[i], "recipient-headers=", 18) == 0)
+	    rcpt_hdr = parmv[i] + 18;
+	  else if (strcmp (parmv[i], "read-recipients") == 0)
+	    {
+	      mu_property_t property = NULL;
+	      mu_mailer_get_property (smp->mailer, &property);
+	      mu_property_set (property, "READ_RECIPIENTS");
+	    }
+	  else if (strcmp (parmv[i], "from") == 0 ||
+		   strcmp (parmv[i], "to") == 0)
+	    /* handled elsewhere */;
+	  else
+	    mu_debug (MU_DEBCAT_MAILER, MU_DEBUG_ERROR,
+		      ("unhandled parameter in SMTP URL: %s", parmv[i]));
 	}
+
+      if (rcpt_hdr)
+	{
+	  int rc;
+	  size_t n;
+	  struct mu_wordsplit ws;
+	  ws.ws_delim = ",";
+	  rc = mu_wordsplit (rcpt_hdr, &ws,
+			     MU_WRDSF_DELIM|WRDSF_NOCMD|WRDSF_NOVAR);
+	  if (rc)
+	    rc = errno;
+	  else if (wordsplit_get_words (&ws, &n, &smp->rcpt_hdr))
+	    rc = ENOMEM;
+	  mu_wordsplit_free (&ws);
+	  if (rc)
+	    return rc;
+	}
+      else
+	smp->rcpt_hdr = NULL;
     }
 
   return 0;
@@ -324,10 +371,10 @@ smtp_destroy (mu_mailer_t mailer)
 {
   struct _smtp_mailer *smp = mailer->data;
   
-  mu_address_destroy (&smp->rcpt_to);
-  mu_address_destroy (&smp->rcpt_bcc);
+  mu_address_destroy (&smp->rcpt);
   mu_smtp_destroy (&smp->smtp);
-
+  if (smp->rcpt_hdr)
+    mu_argv_free (smp->rcpt_hdr);
   free (smp);
 
   mailer->data = NULL;
@@ -347,18 +394,52 @@ smtp_close (mu_mailer_t mailer)
 }
 
 
+static int
+smp_change_domain (struct _smtp_mailer *smp, mu_address_t addr)
+{
+  size_t domlen;
+
+  if (smp->add_domain)
+    domlen = strlen (smp->add_domain);
+  else if (!smp->strip_domain)
+    return 0;
+
+  while (addr)
+    {
+      char *p;
+      if (smp->strip_domain)
+	{
+	  p = strchr (addr->email, '@');
+	  if (p)
+	    *p = 0;
+	}
+      if (smp->add_domain && !strchr (addr->email, '@'))
+	{
+	  p = realloc (addr->email, strlen (addr->email) + domlen + 2);
+	  if (!p)
+	    return ENOMEM;
+	  strcat (strcat (p, "@"), smp->add_domain);
+	  addr->email = p;
+	}
+      addr = addr->next;
+    }
+  return 0;
+}
+
 int
-smtp_address_add (mu_address_t *paddr, const char *value)
+smtp_address_add (struct _smtp_mailer *smp, mu_address_t *paddr,
+		  const char *value)
 {
   mu_address_t addr = NULL;
-  int status;
+  int rc;
 
-  status = mu_address_create (&addr, value);
-  if (status)
-    return status;
-  status = mu_address_union (paddr, addr);
+  if ((rc = mu_address_create (&addr, value)) == 0)
+    {
+      if ((rc = smp_change_domain (smp, addr)) == 0)
+	rc = mu_address_union (paddr, addr);
+    }
   mu_address_destroy (&addr);
-  return status;
+  return rc;
 }
 
 static int
@@ -374,7 +455,7 @@ _smtp_property_is_set (struct _smtp_mailer *smp, const char *name)
 static int
 _smtp_set_rcpt (struct _smtp_mailer *smp, mu_message_t msg, mu_address_t to)
 {
-  int             status = 0;
+  int status = 0;
 
   /* Get RCPT_TO from TO, or the message. */
 
@@ -387,74 +468,44 @@ _smtp_set_rcpt (struct _smtp_mailer *smp, mu_message_t msg, mu_address_t to)
 		    ("mu_mailer_send_message(): explicit to not valid"));
 	  return status;
 	}
-      smp->rcpt_to = mu_address_dup (to);
-      if (!smp->rcpt_to)
+      smp->rcpt = mu_address_dup (to);
+      if (!smp->rcpt)
         return ENOMEM;
 
       if (status)
 	return status;
     }
 
-  if (!to || _smtp_property_is_set (smp, "READ_RECIPIENTS"))
+  if ((!to || _smtp_property_is_set (smp, "READ_RECIPIENTS")) && smp->rcpt_hdr)
     {
-      mu_header_t     header;
-      
+      mu_header_t header;
+      const char *value;
+      size_t i;
+
       if ((status = mu_message_get_header (msg, &header)))
 	return status;
 
-      do
+      for (i = 0; smp->rcpt_hdr[i]; i++)
 	{
-	  const char      *value;
-	  
-	  status = mu_header_sget_value (header, MU_HEADER_TO, &value);
+	  status = mu_header_sget_value (header, smp->rcpt_hdr[i], &value);
 	  if (status == 0)
-	    smtp_address_add (&smp->rcpt_to, value);
+	    smtp_address_add (smp, &smp->rcpt, value);
 	  else if (status != MU_ERR_NOENT)
 	    break;
-
-	  status = mu_header_sget_value (header, MU_HEADER_CC, &value);
-	  if (status == 0)
-	    smtp_address_add (&smp->rcpt_to, value);
-	  else if (status != MU_ERR_NOENT)
-	    break;
-
-	  status = mu_header_sget_value (header, MU_HEADER_BCC, &value);
-	  if (status == 0)
-	    smtp_address_add (&smp->rcpt_bcc, value);
-	  else if (status != MU_ERR_NOENT)
-	    break;
-
-	  if (smp->rcpt_to && (status = mu_mailer_check_to (smp->rcpt_to)))
-	    break;
-
-	  if (smp->rcpt_bcc && (status = mu_mailer_check_to (smp->rcpt_bcc)))
-	    break;
+	  else
+	    status = 0;
 	}
-      while (0);
+      if (status == 0)
+	{
+	  if (!smp->rcpt)
+	    status = MU_ERR_MAILER_NO_RCPT_TO;
+	  else
+	    status = mu_mailer_check_to (smp->rcpt);
+	}
     }
 
   if (status)
-    {
-      mu_address_destroy (&smp->rcpt_to);
-      mu_address_destroy (&smp->rcpt_bcc);
-    }
-  else
-    {
-      size_t rcpt_cnt, bcc_cnt;
-      
-      if (smp->rcpt_to)
-	mu_address_get_count (smp->rcpt_to, &rcpt_cnt);
-      else
-        rcpt_cnt = 0;
-
-      if (smp->rcpt_bcc)
-	mu_address_get_count (smp->rcpt_bcc, &bcc_cnt);
-      else
-        bcc_cnt = 0;
-
-      if (rcpt_cnt + bcc_cnt == 0)
-	status = MU_ERR_MAILER_NO_RCPT_TO;
-    }
+    mu_address_destroy (&smp->rcpt);
 
   return status;
 }
@@ -544,14 +595,7 @@ smtp_send_message (mu_mailer_t mailer, mu_message_t msg,
       return status;
     }
 
-  status = _rcpt_to_addr (smtp, smp->rcpt_to, &count);
-  if (status && count == 0)
-    {
-      if (status == MU_ERR_REPLY)
-	mu_smtp_rset (smtp);
-      return status;
-    }
-  status = _rcpt_to_addr (smtp, smp->rcpt_bcc, &count);
+  status = _rcpt_to_addr (smtp, smp->rcpt, &count);
   if (status && count == 0)
     {
       if (status == MU_ERR_REPLY)
@@ -559,7 +603,7 @@ smtp_send_message (mu_mailer_t mailer, mu_message_t msg,
       return status;
     }
 
-  if (mu_header_sget_value (header, MU_HEADER_BCC, NULL) == 0||
+  if (mu_header_sget_value (header, MU_HEADER_BCC, NULL) == 0 ||
       mu_header_sget_value (header, MU_HEADER_FCC, NULL) == 0)
     {
       mu_iterator_t itr;
@@ -603,8 +647,7 @@ smtp_send_message (mu_mailer_t mailer, mu_message_t msg,
       status = mu_smtp_send_stream (smtp, str);
       mu_stream_destroy (&str);
     }
-  mu_address_destroy (&smp->rcpt_to);
-  mu_address_destroy (&smp->rcpt_bcc);
+  mu_address_destroy (&smp->rcpt);
   if (status == 0)
     {
       status = mu_smtp_dot (smtp);

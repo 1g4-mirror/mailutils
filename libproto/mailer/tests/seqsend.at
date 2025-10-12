@@ -1,4 +1,4 @@
-# GNU Mailutils -- a suite of utilities for electronic mail
+# GNU Mailutils -- a suite of utilities for electronic mail  -*- autotest -*-
 # Copyright (C) 2019-2025 Free Software Foundation, Inc.
 #
 # This library is free software; you can redistribute it and/or modify
@@ -65,37 +65,11 @@ test message
 
 ]])
 
-AT_CHECK([
-p=`$abs_top_builddir/testsuite/mockmta -d mta.diag`
-test $? -eq 0 || AT_SKIP_TEST
-set -- $p
-# $1 - port, $2 - pid
-sends "smtp://127.0.0.1:$1;domain=localhost" msg gray@example.org root@example.org wheel@example.com
-ec=$?
-kill $2 >/dev/null 2>&1
-if test $ec -eq 0; then
-  cat mta.diag
-fi
-exit $ec
-],
-[0],
-[expout])
+SEND_CHECK([sendm "smtp://127.0.0.1:$1;ehlo=localhost" msg dnl
+ gray@example.org root@example.org wheel@example.com],[expout])
 
-AT_CHECK([
-p=`$abs_top_builddir/testsuite/mockmta -d mta.diag`
-test $? -eq 0 || AT_SKIP_TEST
-set -- $p
-# $1 - port, $2 - pid
-sendm "smtp://127.0.0.1:$1;domain=localhost" msg gray@example.org root@example.org wheel@example.com
-ec=$?
-kill $2 >/dev/null 2>&1
-if test $ec -eq 0; then
-  cat mta.diag
-fi
-exit $ec
-],
-[0],
-[expout])
+SEND_CHECK([sendm "smtp://127.0.0.1:$1;ehlo=localhost" msg dnl
+ gray@example.org root@example.org wheel@example.com],[expout])
 
 AT_CLEANUP
 
