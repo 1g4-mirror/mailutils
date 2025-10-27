@@ -949,6 +949,32 @@ Treats @var{string} as an email address and returns the part following
 the @samp{@@} sign.  If there is no @samp{@@} sign, returns empty string.
 @end deffn
 
+@deffn {Command} localuser @var{string}
+If @var{string} is an email address with user and detail subparts in
+its localpart, this function returns the user name.  Otherwise, it is
+equivalent to @code{localpart}:
+
+@example
+@group
+$(localuser "smith+lists@@example.com") @result{} "smith"
+$(localuser "smith@@example.com") @result{} "smith"
+@end group
+@end example
+@end deffn
+
+@deffn {Command} detail @var{string}
+If @var{string} is an email address with user and detail subparts in
+its localpart, this function returns the detail part.  If no detail part
+is present, it returns an empty string:
+
+@example
+@group
+$(localuser "smith+lists@@example.com") @result{} "lists"
+$(localuser "smith@@example.com") @result{} ""
+@end group
+@end example
+@end deffn
+
 @deffn {Command} shell @var{cmd} @var{args}
 Runs the shell command @var{cmd} with the given arguments.  Returns
 the standard output from the command.  The command is invoked

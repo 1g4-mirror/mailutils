@@ -1,4 +1,4 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-10-11
+GNU mailutils NEWS -- history of user-visible changes. 2025-10-27
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
@@ -57,6 +57,21 @@ Additionally, the following constructs are supported:
    ${variable:|word1|word2}
       Expand to word1 if variable is set and not empty, and to
       word2 otherwise.
+
+* New commands in string expansions
+
+All statements that allow for variable expansion can now use the
+following commands:
+
+   localuser
+      If argument is an email address with user and detail subparts in
+      its localpart, this function returns the user name.  Otherwise, it
+      is equivalent to localpart.
+
+   detail
+      If argument is an email address with user and detail subparts in
+      its localpart, this function returns the detail part.  If no detail
+      part is present, it returns an empty string.
 
 * Changes in ldap.field_map configuration statement
 
