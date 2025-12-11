@@ -52,6 +52,10 @@
 #include <radius/radius.h>
 #include <radius/debug.h>
 
+#if GRAD_VERSION_MAJOR > 1 || (GRAD_VERSION_MAJOR == 1 && GRAD_VERSION_MINOR > 6)
+# define grad_free free
+#endif
+
 static int radius_auth_enabled;
 
 static int MU_User_Name;

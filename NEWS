@@ -1,9 +1,9 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-10-27
+GNU mailutils NEWS -- history of user-visible changes. 2025-12-11
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
 
-Version 3.20.93 (git)
+Version 3.21, 2025-12-11d
 
 * Optionally create intermediate directories when creating mailboxes.
 
@@ -80,7 +80,7 @@ associations.  Now, apart from attribute names, it's values can
 store arbitrary strings.  These are so called "immediate values".
 
 If the value after the equals sign begins with a letter, it is taken
-as LDAP attribute name.  Otherwise, it is an immediate value.  It is
+as an LDAP attribute name.  Otherwise, it is an immediate value.  It is
 expanded as described in subsection 3.2.2 "Configuration Variables" of
 the documentation, and the resulting value is used as the attribute
 value.  Expansion occurs after all LDAP attribute names have been
@@ -122,7 +122,7 @@ strings, e.g. ldap.field-map.
 
 ** Library: fix localized help output
 
-Help entries now use the correct translation domain.  The bug
+Help entries now use the correct translation domain.  The bug was
 originally reported and discussed in
 https://mail.gnu.org.ua/mailman/listarchive/bug-mailfromd/2018-04/msg00027.html
 
