@@ -1801,7 +1801,7 @@ maildir_msg_finish_delivery (struct _amd_data *amd, struct _amd_message *amm,
 {
   struct _maildir_data *md = (struct _maildir_data *)amd;
   struct _maildir_message *msg = (struct _maildir_message *) amm;
-  int flags;
+  int flags = 0;
   int rc;
   int src_fd = -1, dst_fd = -1;
   struct string_buffer sb = STRING_BUFFER_INITIALIZER;

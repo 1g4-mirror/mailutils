@@ -1106,7 +1106,10 @@ mh_draft_message (const char *name, const char *msgspec, char **pname)
       argv[1] = NULL;
       mh_msgset_parse (&msgset, mbox, 1, argv, "cur");
       if (!mh_msgset_single_message (msgset))
-	mu_error (_("only one message at a time!"));
+	{
+	  mu_error (_("only one message at a time!"));
+	  exit (1);
+	}
       else
 	uid = mh_msgset_first (msgset, RET_UID);
       mu_msgset_free (msgset);

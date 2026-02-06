@@ -266,7 +266,7 @@ int
 mh_whom_header (mu_header_t hdr)
 {
   size_t count = 0;
-  int rc;
+  int rc = 0;
   const char *val;
 
   mh_read_aliases ();
