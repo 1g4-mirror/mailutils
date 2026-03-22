@@ -76,7 +76,7 @@ main (int argc, char **argv)
       mu_error (_("cannot find node: %s"), path);
       return 1;
     }
-
+  mu_cfg_tree_unlink_node (tree, node);
   mu_cfg_tree_create (&temp_tree);
   mu_cfg_tree_add_node (temp_tree, node);
   rc = mu_cfg_tree_reduce (temp_tree, NULL, acl_cfg_param, NULL);

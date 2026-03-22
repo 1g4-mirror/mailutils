@@ -1205,6 +1205,16 @@ mu_cfg_tree_add_nodelist (mu_cfg_tree_t *tree, mu_list_t nodelist)
   mu_list_append_list (tree->nodes, nodelist);
 }
 
+void
+mu_cfg_tree_unlink_node (mu_cfg_tree_t *tree, mu_cfg_node_t *node)
+{
+  mu_cfg_node_t *parent = node->parent;
+  if (parent)
+    mu_list_remove_nd (parent->nodes, node);
+  else
+    mu_list_remove_nd (tree->nodes, node);
+  node->parent = NULL;
+}
 
 /* Return 1 if configuration value A equals B */
 int
