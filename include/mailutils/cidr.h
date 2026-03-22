@@ -51,8 +51,6 @@ int mu_cidr_to_sockaddr (struct mu_cidr *, struct sockaddr **sa);
 
 int mu_cidr_match (struct mu_cidr *a, struct mu_cidr *b);
 
-int _mu_inaddr_to_bytes (int af, void *buf, unsigned char *bytes);
-
 #ifdef __cplusplus
 }
 #endif

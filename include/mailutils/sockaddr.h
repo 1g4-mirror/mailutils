@@ -80,6 +80,7 @@ int mu_sockaddr_from_socket (struct mu_sockaddr **retval, int fd);
 
 int mu_str_is_ipv4 (const char *addr);
 int mu_str_is_ipv6 (const char *addr);
+int mu_str_is_ipv4mapped (const char *addr);
 int mu_str_is_ipaddr (const char *addr);
 
 int mu_sockaddr_get_port (struct mu_sockaddr *sa, int *port);

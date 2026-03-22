@@ -22,6 +22,7 @@
 #include <string.h>
 #include <mailutils/sockaddr.h>
 #include <mailutils/cctype.h>
+#include <mailutils/cstr.h>
 
 int 
 mu_str_is_ipv4 (const char *addr)
@@ -77,12 +78,23 @@ mu_str_is_ipv6 (const char *addr)
   return (col_count == 7 || dcol);
 }
 
+#define PFXSTR_IPV4_MAPPED "::ffff:"
+#define PFXLEN_IPV4_MAPPED (sizeof PFXSTR_IPV4_MAPPED - 1)
+
+int
+mu_str_is_ipv4mapped (const char *addr)
+{
+  return strlen(addr) > PFXLEN_IPV4_MAPPED
+    && mu_c_strncasecmp (PFXSTR_IPV4_MAPPED, addr, PFXLEN_IPV4_MAPPED) == 0
+    && mu_str_is_ipv4 (addr + PFXLEN_IPV4_MAPPED);
+}
+
 int
 mu_str_is_ipaddr (const char *addr)
 {
   if (strchr (addr, '.'))
-    return mu_str_is_ipv4(addr);
+    return mu_str_is_ipv4 (addr);
   else if (strchr (addr, ':'))
-    return mu_str_is_ipv6(addr);
+    return mu_str_is_ipv6 (addr) || mu_str_is_ipv4mapped (addr);
   return 0;
 }

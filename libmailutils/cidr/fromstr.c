@@ -53,13 +53,7 @@ mu_cidr_from_string (struct mu_cidr *pcidr, const char *str)
   struct mu_cidr cidr;
   char *p;
   size_t len;
-  union
-  {
-    struct in_addr in;
-#ifdef MAILUTILS_IPV6
-    struct in6_addr in6;
-#endif
-  } inaddr;
+  struct addrinfo hints, *res;
   
   p = strchr (str, '/');
   if (p)
@@ -73,26 +67,18 @@ mu_cidr_from_string (struct mu_cidr *pcidr, const char *str)
   memcpy (ipbuf, str, len);
   ipbuf[len] = 0;
 
-  if (mu_str_is_ipv4 (ipbuf))
-    cidr.family = AF_INET;
-#ifdef MAILUTILS_IPV6
-  else if (mu_str_is_ipv6 (ipbuf))
-    cidr.family = AF_INET6;
-#endif
-  else
-    return MU_ERR_FAMILY;
+  memset (&hints, 0, sizeof (hints));
+  hints.ai_family = AF_UNSPEC;
+  hints.ai_flags = AI_NUMERICHOST;
 
-  rc = inet_pton (cidr.family, ipbuf, &inaddr);
-  if (rc == -1)
-    return MU_ERR_FAMILY;
-  else if (rc == 0)
-    return MU_ERR_NONAME;
-  else if (rc != 1)
+  rc = getaddrinfo (ipbuf, NULL, &hints, &res);
+  if (rc)
     return MU_ERR_FAILURE;
 
-  cidr.len = _mu_inaddr_to_bytes (cidr.family, &inaddr, cidr.address);
-  if (cidr.len == 0)
-    return MU_ERR_FAMILY;
+  rc = mu_cidr_from_sockaddr (&cidr, res->ai_addr);
+  freeaddrinfo (res);
+  if (rc)
+    return rc;
 
   if (p)
     {
@@ -104,24 +90,20 @@ mu_cidr_from_string (struct mu_cidr *pcidr, const char *str)
       masklen = strtoul (p, &end, 10);
       if (*end == 0)
 	masklen_to_netmask (cidr.netmask, cidr.len, masklen);
-      else if ((cidr.family == AF_INET && mu_str_is_ipv4 (p))
-#ifdef MAILUTILS_IPV6
-	       || (cidr.family == AF_INET6 && mu_str_is_ipv6 (ipbuf))
-#endif
-	       )
-	{
-	  rc = inet_pton (cidr.family, p, &inaddr);
-	  if (rc == -1)
-	    return MU_ERR_FAMILY;
-	  else if (rc == 0)
-	    return MU_ERR_NONAME;
-	  else if (rc != 1)
-	    return MU_ERR_FAILURE;
-
-	  _mu_inaddr_to_bytes (cidr.family, &inaddr, cidr.netmask);
-	}
       else
-	return MU_ERR_FAMILY;
+	{
+	  struct mu_cidr c;
+	  rc = getaddrinfo (p, NULL, &hints, &res);
+	  if (rc)
+	    return MU_ERR_FAILURE;
+	  rc = mu_cidr_from_sockaddr (&c, res->ai_addr);
+	  freeaddrinfo (res);
+	  if (rc)
+	    return rc;
+	  if (cidr.family != c.family)
+	    return MU_ERR_FAMILY;
+	  memcpy (cidr.netmask, c.address, c.len);
+	}
     }
   else
     masklen_to_netmask (cidr.netmask, cidr.len, cidr.len * 8);
