@@ -82,7 +82,7 @@ mu_mem_8bit_count (char const *str, size_t len)
 {
   size_t n = 0;
   while (len--)
-    if (*str & 0xf0)
+    if (*str++ & 0x80)
       n++;
   return n;
 }
