@@ -1,7 +1,15 @@
-GNU mailutils NEWS -- history of user-visible changes. 2025-12-11
+GNU mailutils NEWS -- history of user-visible changes. 2026-04-06
 See the end of file for copying conditions.
 
 Please send mailutils bug reports to <bug-mailutils@gnu.org>.
+
+Version 3.21.90 (git)
+
+* mail utility: encode 8-bit header values prior to sending.
+
+* Support for IPv4 mapped to IPv6.
+
+* Bugfixes.
 
 Version 3.21, 2025-12-11
 
