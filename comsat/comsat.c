@@ -612,7 +612,7 @@ main (int argc, char **argv)
 	  mu_error (_("cannot determine user name"));
 	  exit (EXIT_FAILURE);
 	}
-      user = pw->pw_name;
+      user = mu_strdup (pw->pw_name);
 
       if (biffrc[0] == '.' && (biffrc[1] == '/' ||
 			       (biffrc[1] == '.' && biffrc[2] == '/')))
@@ -627,7 +627,7 @@ main (int argc, char **argv)
 	  mu_normalize_path (biffrc);
 	  free (cwd);
 	}
-      
+
       notify_user (user, test_mode, argv[0], argv[1]);
       exit (0);
     }
