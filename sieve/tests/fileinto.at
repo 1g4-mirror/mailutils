@@ -1,5 +1,5 @@
 # This file is part of GNU Mailutils. -*- Autotest -*-
-# Copyright (C) 2025 Free Software Foundation, Inc.
+# Copyright (C) 2025-2026 Free Software Foundation, Inc.
 #
 # GNU Mailutils is free software; you can redistribute it and/or
 # modify it under the terms of the GNU General Public License as
@@ -60,7 +60,7 @@ FILEINTO on msg uid 2: delivering into a/b/file
 FILEINTO on msg uid 3: delivering into a/b/file
 ])
 
-AT_CHECK([ls -l a/b/file | cut -f 1 -d ' '],
+AT_CHECK([ls -l a/b/file | cut -b 1-10],
 [0],
 [-rw--w-r--
 ])
