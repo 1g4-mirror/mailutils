@@ -36,3 +36,13 @@ fltst base64 encode write nl < $abs_top_srcdir/libmailutils/tests/Encode],
 [expout])
 
 AT_CLEANUP
+
+AT_SETUP([mu_base64_encode])
+AT_KEYWORDS([base64 base64e base64ew encode mu_base64_encode])
+AT_CHECK([cat $abs_top_srcdir/libmailutils/tests/Decode | tr -d '\n' > expout
+base64 $abs_top_srcdir/libmailutils/tests/Encode
+],
+[0],
+[expout])
+
+AT_CLEANUP

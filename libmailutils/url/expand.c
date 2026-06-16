@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 2010-2025 Free Software Foundation, Inc.
+   Copyright (C) 2010-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -134,7 +134,7 @@ _url_path_rev_index (const char *spooldir, const char *iuser, int index_depth)
   if (ulen == 0)
     return NULL;
 
-  mbox = malloc (ulen + strlen (spooldir) + 2*index_depth + 1);
+  mbox = malloc (ulen + strlen (spooldir) + 2*index_depth + 2);
   strcpy (mbox, spooldir);
   p = mbox + strlen (mbox);
   for (i = 0; i < index_depth && i < ulen; i++)

@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -2278,9 +2278,11 @@ amd_remove_dir (const char *name)
 	  p = realloc (namebuf, namesize);
 	  if (!p)
 	    {
+	      free (namebuf);
 	      rc = ENOMEM;
 	      break;
 	    }
+	  namebuf = p;
 	}
       strcpy (namebuf + namelen, ent->d_name);
       if (stat (namebuf, &st) == 0 && S_ISDIR (st.st_mode))

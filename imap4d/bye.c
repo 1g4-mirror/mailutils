@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    GNU Mailutils is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -111,6 +111,11 @@ imap4d_bye_command (int reason, struct imap4d_command *command)
 	case ERR_STREAM_CREATE:
 	  status = EX_UNAVAILABLE;
 	  mu_diag_output (MU_DIAG_ERROR, _("cannot create transport stream"));
+	  break;
+
+	case ERR_BAD_LITERAL:
+	  status = EX_UNAVAILABLE;
+	  mu_diag_output (MU_DIAG_ERROR, _("bad literal"));
 	  break;
       
 	case OK:

@@ -36,3 +36,21 @@ fltst base64 decode write < $abs_top_srcdir/libmailutils/tests/Decode],
 [expout])
 
 AT_CLEANUP
+
+AT_SETUP([mu_base64_decode])
+AT_KEYWORDS([base64 base64d base64dw decode mu_base64_decode])
+AT_CHECK([cp $abs_top_srcdir/libmailutils/tests/Encode expout
+base64 -d $abs_top_srcdir/libmailutils/tests/Decode
+],
+[0],
+[expout])
+
+AT_CHECK([base64 -sd ""])
+
+AT_CHECK([base64 -sd A],
+[1],
+[],
+[base64: mu_base64_decode failed: Invalid argument
+])
+
+AT_CLEANUP

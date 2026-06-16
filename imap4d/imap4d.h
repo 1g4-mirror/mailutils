@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    GNU Mailutils is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -161,6 +161,7 @@ struct imap4d_command
 #define ERR_MAILBOX_CORRUPTED 7
 #define ERR_TERMINATE         8
 #define ERR_STREAM_CREATE     9
+#define ERR_BAD_LITERAL      10
 
 /* Namespace numbers */
 #define NS_PERSONAL 0

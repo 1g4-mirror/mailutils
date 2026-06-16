@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 2019-2025 Free Software Foundation, Inc.
+   Copyright (C) 2019-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or modify
    it under the terms of the GNU Lesser General Public License as published by
@@ -342,7 +342,7 @@ mboxrd_message_alloc_uid (struct mu_mboxrd_message *dmsg)
    UINT_STRWIDTH ((d)->uidnext))
 
 /*
- * A modified version of Marc Crispin VALID macro.
+ * A rewrite of Marc Crispin VALID macro.
  *
  * This function handles all existing flavors of the From_ line, most
  * of which are antiquated and fallen out of use:
@@ -374,7 +374,7 @@ parse_from_line (char const *s, char **zp)
 {
   int ti = 0;
   int zn;
-  // Validate if the string begins with 'From '
+  /* Validate if the string begins with 'From ' */
   if ((*s == 'F') && (s[1] == 'r') && (s[2] == 'o') && (s[3] == 'm') && 
       (s[4] == ' '))
     {
@@ -384,11 +384,9 @@ parse_from_line (char const *s, char **zp)
 	  if (x - s >= 41)
 	    {
 	      static char suf[] = " remote from ";
-#             define suflen (sizeof(suf)-1)
-
-	      for (zn = -1; x + zn > s && x[zn] != ' '; (zn)--);
-	      if (memcmp (x + zn - suflen + 1, suf, suflen) == 0)
-		x += zn - suflen + 1;
+	      char *p = strstr (s, suf);
+	      if (p && p < x)
+		x = p;
 	    }
 	  if (x - s >= 27)
 	    {

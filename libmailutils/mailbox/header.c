@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -384,7 +384,7 @@ header_parse (mu_header_t header, const char *blurb, int len)
 	  fn_end = colon;
 	  /* Shrink any LWSP after the field name -- CRITICAL for 
 	     later name comparisons to work correctly! */
-	  while (ISLWSP (fn_end[-1]))
+	  while (fn_end > fn && ISLWSP (fn_end[-1]))
 	    fn_end--;
 
 	  fv = colon + 1;

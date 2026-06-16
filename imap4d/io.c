@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    GNU Mailutils is free software; you can redistribute it and/or modify
    it under the terms of the GNU General Public License as published by
@@ -399,26 +399,30 @@ unquote (char *line, size_t len)
   char *prev = NULL;
   size_t rlen = len;
   char *p;
-  int off = 0;
-  while ((p = memchr (line + off, '\\', len - off)))
+
+  while ((p = memchr (line, '\\', len)) != NULL && p != line + len - 1)
     {
       if (p[1] == '\\' || p[1] == '"')
 	{
 	  if (prev)
 	    {
-	      memmove (prev, line, p - line);
-	      prev += p - line;
+	      memmove (prev, line - 1, p - line + 1);
+	      prev += p - line + 1;
 	    }
 	  else
 	    prev = p;
-	  off = p[1] == '\\';
 	  rlen--;
+	  len -= p - line + 2;
+	  line = p + 2;
+	}
+      else
+	{
 	  len -= p - line + 1;
 	  line = p + 1;
 	}
     }
   if (prev)
-    memmove (prev, line, len);
+    memmove (prev, line - 1, len + 1);
   return rlen;
 }
 
@@ -678,17 +682,22 @@ imap4d_readline (struct imap4d_tokbuf *tok)
       size_t off = imap4d_tokbuf_getline (tok);
       imap4d_tokbuf_tokenize (tok, off);
       if (tok->argc == 0)
-        break;  
+	break;
       last_arg = tok->buffer + tok->argp[tok->argc - 1];
       if (last_arg[0] == '{' && last_arg[strlen(last_arg)-1] == '}')
 	{
 	  int rc;
-	  unsigned long number;
+	  size_t number;
 	  char *sp = NULL;
 	  char *buf;
 	  size_t len;
-	  
+
 	  number = strtoul (last_arg + 1, &sp, 10);
+	  if (SIZE_MAX-1 <= number)
+	    {
+	      imap4d_bye (ERR_BAD_LITERAL);
+	    }
+
 	  /* Client can ask for non-synchronised literal,
 	     if a '+' is appended to the octet count. */
 	  if (*sp == '}')
@@ -699,15 +708,24 @@ imap4d_readline (struct imap4d_tokbuf *tok)
 	  imap4d_tokbuf_expand (tok, number + 1);
 	  off = tok->level;
 	  buf = tok->buffer + off;
-          len = 0;
-          while (len < number)
-            {
-               size_t sz;
+	  len = 0;
+	  while (len < number)
+	    {
+	       size_t sz;
 	       rc = mu_stream_read (iostream, buf + len, number - len, &sz);
-               if (rc || sz == 0)
-                 break;
-               len += sz;
-            }
+	       if (rc)
+		 {
+		   mu_error (_("read error on input stream while reading literal: %s"),
+			     mu_strerror (rc));
+		   imap4d_bye (ERR_BAD_LITERAL);
+		 }
+	       else if (sz == 0)
+		 {
+		   mu_error (_("end of input stream while reading literal"));
+		   imap4d_bye (ERR_BAD_LITERAL);
+		 }
+	       len += sz;
+	    }
 	  check_input_err (rc, len);
 	  imap4d_tokbuf_unquote (tok, &off, &len);
 	  imap4d_tokbuf_decrlf (tok, off, &len);
@@ -718,7 +736,7 @@ imap4d_readline (struct imap4d_tokbuf *tok)
       else
 	break;
     }
-}  
+}
 
 struct imap4d_tokbuf *
 imap4d_tokbuf_from_string (char *str)

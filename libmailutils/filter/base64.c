@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 2002-2025 Free Software Foundation, Inc.
+   Copyright (C) 2002-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -81,25 +81,45 @@ mu_base64_decode (const unsigned char *input, size_t input_len,
   if (!out)
     return ENOMEM;
   *output = out;
-  do
+
+  if (input_len % 4)
+    return EINVAL;
+
+  if (input[input_len-1] == '=')
     {
-      if (input[0] > 127 || b64val[input[0]] == -1
-	  || input[1] > 127 || b64val[input[1]] == -1
-	  || input[2] > 127 || ((input[2] != '=') && (b64val[input[2]] == -1))
-	  || input[3] > 127 || ((input[3] != '=')
-				&& (b64val[input[3]] == -1)))
-	return EINVAL;
-      *out++ = (b64val[input[0]] << 2) | (b64val[input[1]] >> 4);
-      if (input[2] != '=')
-	{
-	  *out++ = ((b64val[input[1]] << 4) & 0xf0) | (b64val[input[2]] >> 2);
-	  if (input[3] != '=')
-	    *out++ = ((b64val[input[2]] << 6) & 0xc0) | b64val[input[3]];
-	}
-      input += 4;
-      input_len -= 4;
+      input_len--;
+      if (input[input_len-1] == '=')
+	input_len--;
     }
-  while (input_len > 0);
+
+  while (input_len > 0)
+    {
+      int c1, c2;
+
+      if (input_len == 1)
+	return EINVAL;
+      if ((c1 = b64val[input[0]]) == -1 || (c2 = b64val[input[1]]) == -1)
+	return EINVAL;
+      *out++ = (c1 << 2) | (c2 >> 4);
+      input += 2;
+      input_len -= 2;
+      if (input_len == 0)
+	break;
+
+      if ((c1 = b64val[input[0]]) == -1)
+	return EINVAL;
+      *out++ = ((c2 << 4) & 0xf0) | (c1 >> 2);
+      input++;
+      input_len--;
+      if (input_len == 0)
+	break;
+
+      if ((c2 = b64val[input[0]]) == -1)
+	return EINVAL;
+      *out++ = ((c1 << 6) & 0xc0) | c2;
+      input++;
+      input_len--;
+    }
   *output_len = out - *output;
   return 0;
 }
@@ -142,13 +162,17 @@ _base64_decoder (void *xd MU_ARG_UNUSED,
  
   while (consumed < isize && nbytes + 3 < osize)
     {
-      while (i < 4 && consumed < isize)
+      size_t n;
+      for (n = 0; i < 4 && consumed + n < isize;)
 	{
-	  tmp = b64val[*(const unsigned char*)iptr++];
-	  consumed++;
-	  if (tmp != -1)
-	    data[i++] = tmp;
-	  else if (*(iptr-1) == '=')
+	  unsigned c = *(const unsigned char*)iptr++;
+
+	  if (c == '\n')
+	    {
+	      consumed++;
+	      continue;
+	    }
+	  else if (c == '=')
 	    {
 	      if (pad == 3)
 		{
@@ -157,6 +181,22 @@ _base64_decoder (void *xd MU_ARG_UNUSED,
 		}
 	      data[i++] = 0;
 	      pad++;
+	      n++;
+	    }
+	  else if (c > sizeof (b64val) - 1)
+	    {
+	      iobuf->errcode = MU_ERR_BASE64;
+	      return mu_filter_failure;
+	    }
+	  else
+	    {
+	      if ((c = b64val[c]) == -1)
+		{
+		  iobuf->errcode = MU_ERR_BASE64;
+		  return mu_filter_failure;
+		}
+	      n++;
+	      data[i++] = c;
 	    }
 	}
 
@@ -167,15 +207,15 @@ _base64_decoder (void *xd MU_ARG_UNUSED,
 	  *optr++ = ((data[1] & 0xf) << 4) | ((data[2] & 0x3c) >> 2);
 	  *optr++ = ((data[2] & 0x3) << 6) | data[3];
 	  nbytes += 3 - pad;
+	  consumed += n;
 	}
       else
 	{
 	  /* I did not get all the data.  */
 	  if (cmd != mu_filter_lastbuf)
-	    {
-	      consumed -= i;
-	      result = mu_filter_again;
-	    }
+	    result = mu_filter_again;
+	  else
+	    consumed += n;
 	  break;
 	}
       i = 0;

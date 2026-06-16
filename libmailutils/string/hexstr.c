@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -29,10 +29,10 @@ mu_hex2ul (char hex)
   if (hex >= '0' && hex <= '9')
    return hex - '0';
 
-  if (hex >= 'a' && hex <= 'z')
+  if (hex >= 'a' && hex <= 'f')
     return hex - 'a' + 10;
 
-  if (hex >= 'A' && hex <= 'Z')
+  if (hex >= 'A' && hex <= 'F')
     return hex - 'A' + 10;
 
   return -1;

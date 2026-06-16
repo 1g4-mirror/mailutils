@@ -28,6 +28,7 @@ libmu_tesh_la_SOURCES = tesh.c tesh.h
 
 noinst_PROGRAMS = \
  addr\
+ base64\
  cidr\
  conttype\
  ctm\

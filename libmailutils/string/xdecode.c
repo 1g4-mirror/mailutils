@@ -1,5 +1,5 @@
 /* GNU Mailutils -- a suite of utilities for electronic mail
-   Copyright (C) 1999-2025 Free Software Foundation, Inc.
+   Copyright (C) 1999-2026 Free Software Foundation, Inc.
 
    This library is free software; you can redistribute it and/or
    modify it under the terms of the GNU Lesser General Public
@@ -42,18 +42,13 @@ mu_str_url_decode_inline (char *s)
       else
 	{
 	  unsigned long ul = 0;
-
-	  s++;
-
-	  /* don't check return value, it's correctly coded, or it's not,
-	     in which case we just skip the garbage, this is a decoder,
-	     not an AI project */
-
-	  mu_hexstr2ul (&ul, s, 2);
-
-	  s += 2;
-
-	  *d++ = (char) ul;
+	  if (s[1] && s[2] && mu_hexstr2ul (&ul, s + 1, 2) == 2)
+	    {
+	      s += 3;
+	      *d++ = (char) ul;
+	    }
+	  else
+	    *d++ = *s++;
 	}
     }
 
