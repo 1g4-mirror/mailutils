@@ -35,6 +35,7 @@ static struct mu_sieve_node *node_alloc (enum mu_sieve_node_type,
 static void node_list_add (struct mu_sieve_node_list *list,
 			   struct mu_sieve_node *node);
 
+static void tree_free (struct mu_sieve_node **tree);
 %}
 
 %define api.prefix {mu_sieve_yy}
@@ -73,6 +74,11 @@ static void node_list_add (struct mu_sieve_node_list *list,
 %type <node> action test statement block cond
 %type <node> else_part
 %type <node_list> list testlist elsif_branch maybe_elsif
+
+%destructor { free ($$); } IDENT
+%destructor { free ($$.ident); } <command>
+%destructor { tree_free (&$$); } <node>
+%destructor { tree_free (&$$.head); } <node_list>
 
 %%
 
@@ -411,7 +417,6 @@ static void node_code (struct mu_sieve_machine *mach,
 static void node_dump (mu_stream_t str, struct mu_sieve_node *node,
 		       unsigned level, struct mu_sieve_machine *mach);
 
-static void tree_free (struct mu_sieve_node **tree);
 static void tree_optimize (struct mu_sieve_node *tree);
 static void tree_code (struct mu_sieve_machine *mach,
 		       struct mu_sieve_node *tree);
