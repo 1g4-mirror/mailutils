@@ -69,7 +69,7 @@ mu_sieve_register_memory (mu_sieve_machine_t mach, void *ptr,
     mu_sieve_abort (mach);
   mcp->ptr = ptr;
   mcp->reclaim = reclaim;
-  if (mu_list_append (mach->memory_pool, mcp))
+  if (mu_list_prepend (mach->memory_pool, mcp))
     {
       memory_cell_destroy (mcp);
       mu_sieve_abort (mach);

@@ -362,6 +362,20 @@ mu_sieve_vlist_do (mu_sieve_machine_t mach, mu_sieve_value_t *val,
     }
 }
 
+static void
+list_reclaim (void *ptr)
+{
+  mu_list_t list = ptr;
+  mu_list_destroy (&list);
+}
+
+static void
+itr_reclaim (void *ptr)
+{
+  mu_iterator_t itr = ptr;
+  mu_iterator_destroy (&itr);
+}
+
 int
 mu_sieve_vlist_compare (mu_sieve_machine_t mach,
 			mu_sieve_value_t *a, mu_sieve_value_t *b,
@@ -385,6 +399,8 @@ mu_sieve_vlist_compare (mu_sieve_machine_t mach,
       mu_sieve_abort (mach);
     }
   mu_list_set_destroy_item (tmp, mu_list_free_item);
+  mu_sieve_register_memory (mach, tmp, list_reclaim);
+
   for (i = 0; i < a->v.list.count; i++)
     {
       char *item = mu_sieve_string (mach, &a->v.list, i);
@@ -399,7 +415,6 @@ mu_sieve_vlist_compare (mu_sieve_machine_t mach,
 	  if (rc)
 	    {
 	      free (sample);
-	      mu_list_destroy (&tmp);
 	      mu_sieve_error (mach, "mu_list_append: %s", mu_strerror (rc));
 	      mu_sieve_abort (mach);
 	    }
@@ -407,7 +422,6 @@ mu_sieve_vlist_compare (mu_sieve_machine_t mach,
 
       if (rc != MU_ERR_NOENT)
 	{
-	  mu_list_destroy (&tmp);
 	  mu_sieve_error (mach, "retriever failure: %s", mu_strerror (rc));
 	  mu_sieve_abort (mach);
 	}
@@ -451,6 +465,7 @@ mu_sieve_vlist_compare (mu_sieve_machine_t mach,
       mu_iterator_t itr;
       
       mu_list_get_iterator (tmp, &itr);
+      mu_sieve_register_memory (mach, itr, itr_reclaim);
       rc = 0;
       for (mu_iterator_first (itr); rc == 0 && !mu_iterator_is_done (itr);
 	   mu_iterator_next (itr))
@@ -466,9 +481,9 @@ mu_sieve_vlist_compare (mu_sieve_machine_t mach,
 		break;
 	    }
 	}
-      mu_iterator_destroy (&itr);
+      mu_sieve_free (mach, itr);
     }
-  mu_list_destroy (&tmp);
+  mu_sieve_free (mach, tmp);
   return rc;
 }
 

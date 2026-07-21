@@ -315,6 +315,7 @@ mu_i_sv_lint_command (struct mu_sieve_machine *mach,
       chk_arg.mach = mach;
       chk_arg.node = node;
       err = mu_list_foreach (chk_list, _run_checker, &chk_arg);
+      mu_list_destroy (&chk_list);
     }
 }  
 
