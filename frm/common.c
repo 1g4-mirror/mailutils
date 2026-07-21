@@ -485,6 +485,8 @@ action (mu_observer_t o, size_t type, void *data, void *action_data)
 		free (s);
 		free (tmp);
 	      }
+	    else
+	      format_field ("");
 	  }
 	print_line ();
 	break;
