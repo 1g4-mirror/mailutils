@@ -173,7 +173,7 @@ print_header (mu_mailbox_t mbox)
 #ifdef HAVE_TERMCAP_H
 /* A subroutine for tputs */
 int
-putstdout(char c)
+putstdout(int c)
 {
   return putc(c, stdout);
 }
@@ -200,7 +200,7 @@ clear_screen (void)
 	      char *clr = tgetstr ("cl", &buffer);
 	      if (clr)
 		{
-		  tputs(clr, 1, (int (*)())putstdout);
+		  tputs(clr, 1, putstdout);
 		  return;
 		}
 	    }
