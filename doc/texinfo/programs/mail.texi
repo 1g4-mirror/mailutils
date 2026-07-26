@@ -1013,6 +1013,11 @@ alternate names is displayed.
 @node Replying
 @subsubsection Replying
 
+All commands discussed in this section switch to @dfn{compose mode},
+which allows you to create new message or edit an existing one.
+@xref{Quitting Compose Mode}, for a detailed discussion of the compose
+mode and ways of quitting it.
+
 @deffn {Mail command} mail [@var{address}...]
 @deffnx {Mail command} m [@var{address}...]
 Switches to compose mode.  After composing the message, sends it to
@@ -1383,6 +1388,9 @@ To change the @code{Subject} header, use @samp{~s} escape, e.g.:
 @example
 ~s "Re: your message"
 @end example
+
+Notice that you need to quote the subject if it consists more than one
+word or contains special characters.
 
 @cindex ~h, mail escape
 Finally, to edit all headers, type @samp{~h} escape.  This will present
@@ -2793,8 +2801,9 @@ disabled.  These commands include, but are not limited to:
 @deftypevr {mail} string record
 @*Default: Unset
 
-When set, outgoing messages produced by the following commmands will
-be saved to the named file: @code{mail}, @code{reply}, @code{Reply}.
+When set, copies of outgoing messages produced by the following
+commmands will be saved to the named file: @code{mail}, @code{reply},
+@code{Reply}.
 
 See also @ref{outfolder} and @ref{outfilename}.
 @end deftypevr
