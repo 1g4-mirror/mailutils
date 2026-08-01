@@ -25,6 +25,7 @@ lib_LTLIBRARIES = libmu_sieve.la
 
 libmu_sieve_la_SOURCES = \
  actions.c\
+ body.c\
  conf.c\
  comparator.c\
  encoded.c\

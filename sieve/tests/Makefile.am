@@ -22,6 +22,7 @@ TESTSUITE_AT += \
   address.at\
   allof.at\
   anyof.at\
+  body.at\
   delheader.at\
   compile.at\
   enc-char.at\

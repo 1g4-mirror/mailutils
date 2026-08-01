@@ -382,6 +382,11 @@ mu_sieve_tag_group_t header_tag_groups[] = {
   { NULL }
 };
 
+/* RFC 5173 "body" test, implemented in body.c. */
+extern int sieve_test_body (mu_sieve_machine_t mach);
+extern mu_sieve_data_type mu_i_sv_body_req_args[];
+extern mu_sieve_tag_group_t mu_i_sv_body_tag_groups[];
+
 void
 mu_i_sv_register_standard_tests (mu_sieve_machine_t mach)
 {
@@ -396,4 +401,6 @@ mu_i_sv_register_standard_tests (mu_sieve_machine_t mach)
 			  exists_req_args, NULL, 1);
   mu_sieve_register_test (mach, "header", sieve_test_header,
 			  address_req_args, header_tag_groups, 1);
+  mu_sieve_register_test (mach, "body", sieve_test_body,
+			  mu_i_sv_body_req_args, mu_i_sv_body_tag_groups, 0);
 }
