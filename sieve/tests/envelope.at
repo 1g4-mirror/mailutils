@@ -16,6 +16,7 @@
 
 MUT_TESTCASE([envelope],[test envelope],
 [
+require "envelope";
 if envelope "from" "coyote@desert.example.org" {
       discard;
 }

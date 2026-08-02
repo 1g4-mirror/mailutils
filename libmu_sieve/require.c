@@ -29,13 +29,13 @@ void
 mu_sieve_require (mu_sieve_machine_t mach, mu_sieve_slice_t list)
 {
   size_t i;
-  
+
   for (i = 0; i < list->count; i++)
     {
       struct mu_sieve_string *str = mu_sieve_string_raw (mach, list, i);
       char *name = str->orig;
       int rc;
-      
+
       if (strcmp (name, "variables") == 0) /* RFC 5229 */
 	rc = mu_sieve_require_variables (mach);
       else if (strcmp (name, "relational") == 0) /* RFC 3431 */
@@ -51,7 +51,25 @@ mu_sieve_require (mu_sieve_machine_t mach, mu_sieve_slice_t list)
 	rc = mu_sieve_registry_require (mach, name + 5,
 					mu_sieve_record_test);
       else
-	rc = mu_sieve_registry_require (mach, name, mu_sieve_record_action);
+	{
+	  mu_sieve_registry_t *reg =
+	    mu_sieve_registry_lookup (mach, name, mu_sieve_record_test);
+	  if (reg)
+	    {
+	      if (reg->required)
+		{
+		  mu_diag_at_locus_range (MU_LOG_WARNING, &mach->locus,
+					  _("%s need not be required"), name);
+		  rc = 0;
+		}
+	      else
+		rc = mu_sieve_registry_require (mach, name,
+						mu_sieve_record_test);
+	    }
+	  else
+	    rc = mu_sieve_registry_require (mach, name,
+					    mu_sieve_record_action);
+	}
 
       if (rc)
 	{
@@ -62,4 +80,4 @@ mu_sieve_require (mu_sieve_machine_t mach, mu_sieve_slice_t list)
 	}
     }
 }
-     
+
