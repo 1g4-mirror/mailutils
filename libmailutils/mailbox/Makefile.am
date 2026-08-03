@@ -46,6 +46,7 @@ libmailbox_la_SOURCES =  \
  msgnumparts.c\
  msgobs.c\
  msgpart.c\
+ msgpreamble.c\
  msgqid.c\
  msgqlines.c\
  msgref.c\

@@ -75,6 +75,8 @@ struct _mu_mime
   size_t          body_offset;
   size_t          body_length;
   size_t          body_lines;
+  size_t          preamble_end;
+  size_t          postamble_start;
   int             parser_state;
 };
 

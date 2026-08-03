@@ -273,6 +273,9 @@ extern int mu_stream_to_message (mu_stream_t instream, mu_message_t *pmsg);
 
 extern int mu_message_get_iterator (mu_message_t msg, mu_iterator_t *pitr);
 
+int mu_message_get_mime_preamble (mu_message_t msg, mu_stream_t *str);
+int mu_message_get_mime_postamble (mu_message_t msg, mu_stream_t *str);
+
 /*
  * Message part coordinates
  */

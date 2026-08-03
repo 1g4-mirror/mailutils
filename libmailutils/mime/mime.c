@@ -310,6 +310,8 @@ _mime_parse_mpart_message (mu_mime_t mime)
 				       mime->boundary, blength))
 	      != BOUNDARY_NO_MATCH)
 	    {
+	      if (mime->preamble_end == 0)
+		mime->preamble_end = mime->cur_offset - 1;
 	      mime->parser_state = MIME_STATE_HEADERS;
 	      if (mime->cur_offset == mb_offset)
 		mb_length = 0;
@@ -343,6 +345,7 @@ _mime_parse_mpart_message (mu_mime_t mime)
 		{	/* last boundary */
 		  mime->parser_state = MIME_STATE_END;
 		  mime->header_length = 0;
+		  mime->postamble_start = mime->cur_offset + mime->line_length;
 		}
 	    }
 	  else
@@ -1303,4 +1306,41 @@ mu_mime_is_multipart (mu_mime_t mime)
 {
   return (mime->content_type
 	  && mu_c_strcasecmp (mime->content_type->type, MU_MIME_CONTENT_TYPE_MULTIPART) == 0);
+}
+
+int
+mu_mime_get_preamble (mu_mime_t mime, mu_stream_t *str)
+{
+  size_t n;
+  int rc = mu_mime_get_num_parts (mime, &n);
+
+  if (rc)
+    return rc;
+  if (mime->preamble_end == 0)
+    return ENOENT;
+
+  return mu_streamref_create_abridged (str, mime->stream,
+				       0,
+				       mime->preamble_end);
+}
+
+int
+mu_mime_get_postamble (mu_mime_t mime, mu_stream_t *str)
+{
+  size_t n;
+  mu_off_t size;
+  int rc = mu_mime_get_num_parts (mime, &n);
+
+  if (rc)
+    return rc;
+  if (mime->postamble_start == 0)
+    return ENOENT;
+
+  rc = mu_stream_size (mime->stream, &size);
+  if (rc)
+    return rc;
+
+  return mu_streamref_create_abridged (str, mime->stream,
+				       mime->postamble_start,
+				       size);
 }

@@ -98,6 +98,9 @@ int mu_mime_header_set_w (mu_header_t hdr, const char *name,
 int mu_mime_header_set (mu_header_t hdr, const char *name,
 			const char *value, mu_assoc_t params);
 
+int mu_mime_get_preamble (mu_mime_t mime, mu_stream_t *str);
+int mu_mime_get_postamble (mu_mime_t mime, mu_stream_t *str);
+
 #ifdef __cplusplus
 }
 #endif

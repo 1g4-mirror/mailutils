@@ -54,9 +54,10 @@ noinst_PROGRAMS = \
  mcf\
  mimehdr\
  mimeitr\
- modtofsaf\
- msgset\
  modmesg\
+ modtofsaf\
+ mpreamble\
+ msgset\
  parseopt\
  prop\
  readmesg\
@@ -131,6 +132,8 @@ TESTSUITE_AT += \
  mimehdr.at\
  modmesg.at\
  modtofsaf.at\
+ mpostamble.at\
+ mpreamble.at\
  msgset.at\
  parseopt00.at\
  parseopt01.at\
