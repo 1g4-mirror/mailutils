@@ -46,14 +46,9 @@
 
 static char default_content_type[] = "text/plain; charset=us-ascii";
 
-/* TODO:
- *  Need to prevent re-entry into mime lib, but allow non-blocking re-entry
- *  into lib.
- */
-
 static int
 _mime_append_part (mu_mime_t mime, mu_message_t msg,
-		   size_t offset, size_t len, size_t lines)
+		   size_t start, size_t offset, size_t len, size_t lines)
 {
   struct _mime_part *mime_part, **part_arr;
   int ret;
@@ -78,38 +73,59 @@ _mime_append_part (mu_mime_t mime, mu_message_t msg,
   mime->mtp_parts[mime->nmtp_parts++] = mime_part;
   if (msg == NULL)
     {
-      if ((ret = mu_message_create (&mime_part->msg, mime_part)) == 0)
+      ret = mu_header_create (&hdr, mime->header_buf, mime->header_length);
+      if (ret == 0)
 	{
-	  if ((ret =
-	       mu_header_create (&hdr, mime->header_buf,
-				 mime->header_length)) != 0)
+	  char const *deftype;
+	  if (mu_c_strcasecmp (mime->content_type->subtype, "digest") == 0)
+	    {
+	      /*
+	       * Reportedly, there exist multipart/digest messages where
+	       * messages are stored without MIME (re. email conversation
+	       * with Karl on 2020-08-07,
+	       * <202008070138.0771cfHn003390@freefriends.org>). Although
+	       * that violates RFC 1341, try to account for this.
+	       */
+	      static char *names[] = {
+		MU_HEADER_FROM,
+		MU_HEADER_TO,
+		MU_HEADER_SUBJECT
+	      };
+	      if (mu_header_sget_firstof (hdr, names, NULL, NULL) == 0)
+		{
+		  len += mime->header_length;
+		  lines += mu_mem_c_count (mime->header_buf, '\n',
+					   mime->header_length);
+		  offset = start;
+		  mu_header_clear (hdr);
+		}
+	      deftype = "message/rfc822";
+	    }
+	  else
+	    deftype = default_content_type;
+
+	  mu_header_set_value (hdr, MU_HEADER_CONTENT_TYPE, deftype, 0);
+	  if ((ret = mu_message_create (&mime_part->msg, mime_part)) == 0)
+	    {
+	      mu_message_set_header (mime_part->msg, hdr, mime_part);
+	      
+	      mime->header_length = 0;
+	      mime_part->len = len;
+	      mime_part->lines = lines;
+	      mime_part->offset = offset;
+	    }
+	  else
 	    {
 	      mu_message_destroy (&mime_part->msg, mime_part);
 	      free (mime_part);
 	      return ret;
 	    }
-	  mu_message_set_header (mime_part->msg, hdr, mime_part);
 	}
       else
 	{
 	  free (mime_part);
 	  return ret;
 	}
-      mime->header_length = 0;
-      if ((ret =
-	   mu_header_get_value (hdr, MU_HEADER_CONTENT_TYPE, NULL,
-				0, &size)) != 0 || size == 0)
-	{
-	  if (mu_c_strcasecmp (mime->content_type->subtype, "digest") == 0)
-	    mu_header_set_value (hdr,
-				 MU_HEADER_CONTENT_TYPE, "message/rfc822", 0);
-	  else
-	    mu_header_set_value (hdr, MU_HEADER_CONTENT_TYPE, "text/plain",
-				 0);
-	}
-      mime_part->len = len;
-      mime_part->lines = lines;
-      mime_part->offset = offset;
     }
   else
     {
@@ -278,7 +294,7 @@ match_boundary (char const *line, size_t llen,
 static int
 _mime_parse_mpart_message (mu_mime_t mime)
 {
-  size_t blength, mb_length, mb_offset, mb_lines;
+  size_t blength, mb_length, mb_offset, mb_lines, mb_start_offset;
   int ret;
   int match;
   
@@ -293,6 +309,7 @@ _mime_parse_mpart_message (mu_mime_t mime)
       mime->flags |= MIME_PARSER_ACTIVE;
     }
   mb_length = mime->body_length;
+  mb_start_offset = mime->body_offset;
   mb_offset = mime->body_offset;
   mb_lines = mime->body_lines;
   blength = strlen (mime->boundary);
@@ -338,7 +355,8 @@ _mime_parse_mpart_message (mu_mime_t mime)
 		    mb_lines--;
 		  
 		  _mime_append_part (mime, NULL,
-				     mb_offset, mb_length, mb_lines);
+				     mb_start_offset, mb_offset,
+				     mb_length, mb_lines);
 		}
 
 	      if (match == BOUNDARY_CLOSE)
@@ -347,6 +365,8 @@ _mime_parse_mpart_message (mu_mime_t mime)
 		  mime->header_length = 0;
 		  mime->postamble_start = mime->cur_offset + mime->line_length;
 		}
+	      else
+		mb_start_offset = mime->cur_offset + mime->line_length;
 	    }
 	  else
 	    mb_lines++;
@@ -369,7 +389,8 @@ _mime_parse_mpart_message (mu_mime_t mime)
   if (ret != EAGAIN)
     {				/* finished cleanup */
       if (mime->header_length)	/* this skips the preamble */
-	_mime_append_part (mime, NULL, mb_offset, mb_length, mb_lines);
+	_mime_append_part (mime, NULL, mb_start_offset, mb_offset,
+			   mb_length, mb_lines);
       mime->flags &= ~MIME_PARSER_ACTIVE;
       mime->body_offset = mime->body_length =
 	mime->header_length = mime->body_lines = 0;
@@ -1229,7 +1250,7 @@ mu_mime_add_part (mu_mime_t mime, mu_message_t msg)
   
   if (mime == NULL || msg == NULL || (mime->flags & MIME_NEW_MESSAGE) == 0)
     return EINVAL;
-  if ((ret = _mime_append_part (mime, msg, 0, 0, 0)) == 0)
+  if ((ret = _mime_append_part (mime, msg, 0, 0, 0, 0)) == 0)
     ret = _mime_set_content_type (mime);
   return ret;
 }

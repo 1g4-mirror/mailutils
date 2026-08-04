@@ -28,11 +28,17 @@ struct decode_closure
   int select_hdr;
 };
 
+struct descend_closure
+{
+  int select_hdr;
+  const msgset_t *msgset;
+};
+
 static int print_stream (mu_stream_t, mu_stream_t);
 static int display_message (mu_message_t, msgset_t *msgset, void *closure);
-static int display_submessage (struct mime_descend_closure *closure,
-			       void *data);
-static void get_content_encoding (mu_header_t hdr, char **value);
+static int display_submessage (mu_message_t,
+			       struct mu_mime_descend const *, void *);
+static char *get_content_encoding (mu_message_t msg);
 static void run_metamail (const char *mailcap, mu_message_t mesg);
 
 int
@@ -58,20 +64,16 @@ display_message (mu_message_t mesg, msgset_t *msgset, void *arg)
 {
   struct decode_closure *closure = arg;
   mu_attribute_t attr = NULL;
-  struct mime_descend_closure mclos;
+  struct descend_closure mclos;
   
   mu_message_get_attribute (mesg, &attr);
   if (mu_attribute_is_deleted (attr))
     return 1;
 
-  mclos.hints = closure->select_hdr ? MDHINT_SELECTED_HEADERS : 0;
+  mclos.select_hdr = closure->select_hdr;
   mclos.msgset = msgset;
-  mclos.message = mesg;
-  mclos.type = NULL;
-  mclos.encoding = NULL;
-  mclos.parent = NULL;
 
-  mime_descend (&mclos, display_submessage, NULL);
+  mu_message_mime_descend (mesg, NULL, display_submessage, NULL, &mclos);
 
   /* Mark enclosing message as read */
   if (mu_mailbox_get_message (mbox, msgset_msgno (msgset), &mesg) == 0)
@@ -123,24 +125,28 @@ display_headers (mu_stream_t out, mu_message_t mesg,
 }
 
 static void
-display_part_header (mu_stream_t str, const msgset_t *msgset,
-		     const char *type, const char *encoding)
+display_part_header (mu_stream_t str, msgset_t *msgset,
+		     mu_content_type_t ct, const char *encoding)
 {
   int size = util_screen_columns () - 3;
-  unsigned int i;
+  int i;
   char *msp;
   
   mu_stream_printf (str, "+");
-  for (i = 0; (int)i <= size; i++)
+  for (i = 0; i <= size; i++)
     mu_stream_printf (str, "-");
   mu_stream_printf (str, "+");
   mu_stream_printf (str, "\n");
+
   msp = msgset_str (msgset);
   mu_stream_printf (str, _("| Message=%s"), msp);
   free (msp);
   mu_stream_printf (str, "\n");
+  
+  mu_stream_printf (str, _("| Type="));
+  format_content_type (ct, mu_strout);
+  mu_stream_printf (str, "\n");
 
-  mu_stream_printf (str, _("| Type=%s\n"), type);
   mu_stream_printf (str, _("| Encoding=%s\n"), encoding);
   mu_stream_printf (str, "+");
   for (i = 0; i <= size; i++)
@@ -149,152 +155,18 @@ display_part_header (mu_stream_t str, const msgset_t *msgset,
   mu_stream_printf (str, "\n");
 }
 
-int
-mime_descend (struct mime_descend_closure *closure,
-	      mime_descend_fn fun, void *data)
-{
-  int status = 0;
-  mu_header_t hdr = NULL;
-  char *type;
-  char *encoding;
-  int ismime = 0;
-  struct mime_descend_closure subclosure;
-
-  mu_message_get_header (closure->message, &hdr);
-  util_get_hdr_value (hdr, MU_HEADER_CONTENT_TYPE, &type);
-  if (!type)
-    type = mu_strdup ("text/plain");
-  get_content_encoding (hdr, &encoding);
-
-  closure->type = type;
-  closure->encoding = encoding;
-  
-  subclosure.hints = 0;
-  subclosure.parent = closure;
-  
-  mu_message_is_multipart (closure->message, &ismime);
-  if (ismime)
-    {
-      unsigned int j;
-      size_t nparts;
-      
-      status = mu_message_get_num_parts (closure->message, &nparts);
-      if (status)
-	{
-	  mu_diag_funcall (MU_DIAG_ERR, "mu_message_get_num_parts", NULL,
-			   status);
-	}
-      else
-	{
-	  for (j = 1; j <= nparts; j++)
-	    {
-	      mu_message_t message = NULL;
-
-	      if (mu_message_get_part (closure->message, j, &message) == 0)
-		{
-		  msgset_t *set = msgset_expand (msgset_dup (closure->msgset),
-						 msgset_make_1 (j));
-		  subclosure.msgset = set;
-		  subclosure.message = message;
-		  status = mime_descend (&subclosure, fun, data);
-		  msgset_free (set);
-		  if (status)
-		    break;
-		}
-	    }
-	}
-    }
-  else if (mu_c_strncasecmp (type, "message/rfc822", 14) == 0)
-    {
-      mu_message_t submsg = NULL;
-
-      switch (mu_message_unencapsulate (closure->message, &submsg, NULL))
-	{
-	case 0:
-	  subclosure.hints = MDHINT_SELECTED_HEADERS;
-	  subclosure.msgset = closure->msgset;
-	  subclosure.message = submsg;
-	  status = mime_descend (&subclosure, fun, data);
-	  break;
-
-	case MU_ERR_INVALID_EMAIL:
-	  /*
-	   * The mu_message_unencapsulate function returns this code
-	   * if it was unable to parse the message body as a RFC822
-	   * message (this code is propagated from mu_stream_to_message,
-	   * which does the actual work).
-	   *
-	   * If the enclosing message(part) is of message/digest type, it
-	   * is possible that messages are packed into it without MIME
-	   * headers.  That violates RFC 1341, but such digests are
-	   * reported to exist (re. email conversation with Karl on
-	   * 2020-08-07, <202008070138.0771cfHn003390@freefriends.org>).
-	   *
-	   * Try to see whether the part has one of the normal RFC822 headers
-	   * and if so treat it as the message.  Otherwise, treat it as
-	   * text/plain.
-	   * 
-	   * FIXME: Do all this only if the upper-level message is of
-	   * message/digest type.
-	   */
-	  {
-	    char *names[] = { "From", "To", "Subject" };
-	    mu_header_t hdr;
-
-	    if (mu_message_get_header (closure->message, &hdr) == 0 &&
-		mu_header_sget_firstof (hdr, names, NULL, NULL) == 0)
-	      {
-		mu_stream_t str;
-		if (mu_message_get_streamref (closure->message, &str) == 0)
-		  {
-		    status = mu_stream_to_message (str, &submsg);
-		    mu_stream_unref (str);
-		    if (status == 0)
-		      {
-			mu_header_t subhdr;
-			if (mu_message_get_header (submsg, &subhdr) == 0)
-			  {
-			    mu_header_remove (subhdr,
-					      MU_HEADER_CONTENT_TYPE, 1);
-			    subclosure.hints = MDHINT_SELECTED_HEADERS;
-			    subclosure.msgset = closure->msgset;
-			    subclosure.message = submsg;
-			    status = mime_descend (&subclosure, fun, data);
-			    break;
-			  }
-		      }
-		  }
-	      }
-	  }
-	  /* FALLTHROUGH */
-	  
-	default:
-	  /* Treat as text/plain */
-	  status = fun (closure, data);
-	}
-    }
-  else
-    status = fun (closure, data);
-
-  closure->type = NULL;
-  closure->encoding = NULL;
-  
-  free (type);
-  free (encoding);
-
-  return status;
-}
-
 static int
-display_submessage (struct mime_descend_closure *closure, void *data)
+display_submessage (mu_message_t msg, struct mu_mime_descend const *desc,
+		    void *data)
 {
   char *tmp;
+  struct descend_closure *closure = data;
   
   if (mailvar_get (&tmp, mailvar_name_metamail, mailvar_type_string, 0) == 0)
     {
       /* If `metamail' is set to a string, treat it as command line
 	 of external metamail program. */
-      run_metamail (tmp, closure->message);
+      run_metamail (tmp, msg);
     }
   else
     {
@@ -304,13 +176,16 @@ display_submessage (struct mime_descend_closure *closure, void *data)
       mu_stream_t d_stream = NULL;
       mu_stream_t stream = NULL;
       mu_header_t hdr = NULL;
+      mu_coord_t crd;
+      msgset_t *msgset;
+      char *encoding = get_content_encoding (msg);
       
-      mu_message_get_body (closure->message, &body);
-      mu_message_get_header (closure->message, &hdr);
+      mu_message_get_body (msg, &body);
+      mu_message_get_header (msg, &hdr);
       mu_body_get_streamref (body, &b_stream);
 
       /* Can we decode.  */
-      if (mu_filter_create (&d_stream, b_stream, closure->encoding,
+      if (mu_filter_create (&d_stream, b_stream, encoding,
 			    MU_FILTER_DECODE, 
 			    MU_STREAM_READ) == 0)
         {
@@ -319,10 +194,18 @@ display_submessage (struct mime_descend_closure *closure, void *data)
         }
       else
 	stream = b_stream;
+
+      if (mu_mime_descend_coord (desc, &crd))
+	mu_alloc_die ();
+      msgset = msgset_compose (closure->msgset, crd, 1);
+      free (crd);
       
       display_part_header (mu_strout,
-			   closure->msgset,
-			   closure->type, closure->encoding);
+			   msgset,
+			   desc->content_type,
+			   encoding);
+      msgset_free (msgset);
+      free (encoding);
       
       /* If `metamail' is set to true, enable internal mailcap
 	 support */
@@ -341,11 +224,10 @@ display_submessage (struct mime_descend_closure *closure, void *data)
 	  size_t lines = 0;
 	  mu_stream_t str;
 	  
-	  mu_message_lines (closure->message, &lines);
+	  mu_message_lines (msg, &lines);
 	  str = open_pager (lines);
 	  
-	  display_headers (str, closure->message, closure->msgset,
-			   closure->hints & MDHINT_SELECTED_HEADERS);
+	  display_headers (str, msg, closure->msgset, closure->select_hdr);
 	  
 	  print_stream (stream, str);
 
@@ -378,18 +260,20 @@ print_stream (mu_stream_t stream, mu_stream_t out)
   return 0;
 }
 
-static void
-get_content_encoding (mu_header_t hdr, char **value)
+static char *
+get_content_encoding (mu_message_t msg)
 {
-  char *encoding;
-  util_get_hdr_value (hdr, MU_HEADER_CONTENT_TRANSFER_ENCODING, &encoding);
+  mu_header_t hdr;
+  char *encoding = NULL;
+  if (mu_message_get_header (msg, &hdr) == 0)
+    util_get_hdr_value (hdr, MU_HEADER_CONTENT_TRANSFER_ENCODING, &encoding);
   if (encoding == NULL || *encoding == '\0')
     {
       if (encoding)
 	free (encoding);
       encoding = mu_strdup ("7bit"); /* Default.  */
     }
-  *value = encoding;
+  return encoding;
 }
 
 /* Run `metamail' program MAILCAP_CMD on the message MESG */

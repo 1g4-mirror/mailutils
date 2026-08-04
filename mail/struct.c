@@ -17,16 +17,49 @@
 #include "mail.h"
 
 static int
-show_part (struct mime_descend_closure *closure, void *data)
+format_param (char const *name, void *item, void *data)
 {
+  mu_stream_t str = data;
+  struct mu_mime_param *p = item;
+  mu_stream_printf (str, "; %s=\"%s\"", name, p->value);
+  return 0;
+}
+
+int
+format_content_type (mu_content_type_t ct, mu_stream_t str)
+{
+  if (!ct)
+    return mu_stream_printf (str, "%s/%s", "text", "plain");
+
+  mu_stream_printf (str, "%s/%s", ct->type, ct->subtype);
+  if (ct->param)
+    mu_assoc_foreach (ct->param, format_param, str);
+  return 0;
+}
+
+static int
+show_part (mu_message_t msg, struct mu_mime_descend const *desc,
+	   void *data)
+{
+  msgset_t *msgset = data;
+  msgset_t *partset;
+  mu_coord_t crd;
   char *msp;
   size_t size;
-  
-  msp = msgset_str (closure->msgset);
-  mu_printf ("%-16s %-25s", msp, closure->type);
+  enum { TYPE_WIDTH = 25 };
+
+  if (mu_mime_descend_coord (desc, &crd))
+    mu_alloc_die ();
+  partset = msgset_compose (msgset, crd, 1);
+  free (crd);
+  msp = msgset_str (partset);
+  msgset_free (partset);
+  mu_printf ("%-16s ", msp);
   free (msp);
+
+  format_content_type (desc->content_type, mu_strout);
   
-  mu_message_size (closure->message, &size);
+  mu_message_size (msg, &size);
   if (size < 1024)
     mu_printf (" %4lu", (unsigned long) size);
   else if (size < 1024*1024)
@@ -40,16 +73,7 @@ show_part (struct mime_descend_closure *closure, void *data)
 static int
 show_struct (msgset_t *msgset, mu_message_t msg, void *data)
 {
-  struct mime_descend_closure mclos;
-  
-  mclos.hints = 0;
-  mclos.msgset = msgset;
-  mclos.message = msg;
-  mclos.type = NULL;
-  mclos.encoding = NULL;
-  mclos.parent = NULL;
-  
-  mime_descend (&mclos, show_part, NULL);
+  mu_message_mime_descend (msg, NULL, show_part, NULL, msgset);
 
     /* Mark enclosing message as read */
   if (mu_mailbox_get_message (mbox, msgset_msgno (msgset), &msg) == 0)

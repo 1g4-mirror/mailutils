@@ -1,0 +1,107 @@
+# This file is part of GNU Mailutils. -*- Autotest -*-
+# Copyright (C) 2026 Free Software Foundation, Inc.
+#
+# GNU Mailutils is free software; you can redistribute it and/or
+# modify it under the terms of the GNU General Public License as
+# published by the Free Software Foundation; either version 3, or (at
+# your option) any later version.
+#
+# GNU Mailutils is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with GNU Mailutils.  If not, see <http://www.gnu.org/licenses/>.
+
+AT_SETUP([Scanning MIME structure])
+AT_KEYWORDS([mime mimescan])
+
+AT_CHECK([mimescan $abs_top_srcdir/testsuite/spool/mime.msg],
+[0],
+[ 0 1 multipart/mixed 3400 85 "Nested MIME"
+ 1 1.1 text/plain 489 14 N/A
+ 1 1.2 multipart/mixed 2343 52 N/A
+ 2 1.2.1 application/octet-stream 656 12 N/A
+ 2 1.2.2 multipart/mixed 1510 32 N/A
+ 3 1.2.2.1 application/octet-stream 661 12 N/A
+ 3 1.2.2.2 application/octet-stream 672 12 N/A
+])
+
+AT_CHECK([
+AT_DATA([digest1.msg],
+[From: foo
+To: qux
+MIME-Version: 1.0
+Content-Type: multipart/digest; boundary="DigestBoundary123"
+Subject: Daily Discussion Forum Digest
+
+--DigestBoundary123
+
+From: alice@example.com
+To: forum@example.com
+Subject: Update on Project Alpha
+Content-Type: text/plain
+
+Here is the update regarding project milestones...
+
+--DigestBoundary123
+
+From: bob@example.com
+To: forum@example.com
+Subject: Question about API endpoints
+Content-Type: text/plain
+
+Does anyone know why the authentication endpoint is failing?
+
+--DigestBoundary123--
+])
+mimescan digest1.msg
+],
+[0],
+[ 0 1 multipart/digest 528 25 "Daily Discussion Forum Digest"
+ 1 1.1 message/rfc822 186 8 N/A
+ 2 1.1.0 text/plain 156 6 "Update on Project Alpha"
+ 1 1.2 message/rfc822 199 8 N/A
+ 2 1.2.0 text/plain 169 6 "Question about API endpoints"
+])
+
+AT_CHECK([
+AT_DATA([digest2.msg],
+[From: foo
+To: qux
+MIME-Version: 1.0
+Content-Type: multipart/digest; boundary="DigestBoundary123"
+Subject: Daily Discussion Forum Digest
+
+--DigestBoundary123
+From: alice@example.com
+To: forum@example.com
+Subject: Update on Project Alpha
+Content-Type: text/plain
+
+Here is the update regarding project milestones...
+
+--DigestBoundary123
+From: bob@example.com
+To: forum@example.com
+Subject: Question about API endpoints
+Content-Type: text/plain
+
+Does anyone know why the authentication endpoint is failing?
+
+--DigestBoundary123--
+])
+mimescan digest2.msg
+],
+[0],
+[ 0 1 multipart/digest 526 23 "Daily Discussion Forum Digest"
+ 1 1.1 message/rfc822 186 8 N/A
+ 2 1.1.0 text/plain 156 6 "Update on Project Alpha"
+ 1 1.2 message/rfc822 199 8 N/A
+ 2 1.2.0 text/plain 169 6 "Question about API endpoints"
+])
+
+AT_CLEANUP
+
+     

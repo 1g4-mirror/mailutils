@@ -263,6 +263,7 @@ m4_include([linetrack.at])
 m4_include([lock.at])
 
 AT_BANNER([MIME])
+m4_include([mimescan.at])
 m4_include([mpreamble.at])
 m4_include([mpostamble.at])
 

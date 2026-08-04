@@ -79,6 +79,7 @@
 #include <mailutils/io.h>
 #include <mailutils/stdstream.h>
 #include <mailutils/prog.h>
+#include <mailutils/mime.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -319,6 +320,7 @@ int mail_envelope (int argc, char **argv);
 int print_stream_envelope (mu_stream_t str, msgset_t *mspec, mu_message_t msg,
 			   char const *pfx);
 int mail_struct (int argc, char **argv);
+int format_content_type (mu_content_type_t ct, mu_stream_t str);
 
 int if_cond (void);
 
@@ -393,6 +395,8 @@ int is_current_message (size_t n);
 
 /* msgsets */
 void msgset_free (msgset_t *msg_set);
+msgset_t *msgset_create (mu_coord_t crd);
+msgset_t *msgset_compose (msgset_t const *base, mu_coord_t const crd, int off);
 msgset_t *msgset_make_1 (size_t number);
 msgset_t *msgset_append (msgset_t *one, msgset_t *two);
 void msgset_remove (msgset_t **pset, size_t n);
@@ -402,14 +406,14 @@ msgset_t *msgset_dup (const msgset_t *set);
 int msgset_parse (const int argc, char **argv, int flags, msgset_t **mset);
 int msgset_member (msgset_t *set, size_t n);
 msgset_t *msgset_negate (msgset_t *set);
-size_t msgset_count (msgset_t *set);
+size_t msgset_count (msgset_t const *set);
 static inline size_t
-msgset_length (msgset_t *set)
+msgset_length (msgset_t const *set)
 {
   return mu_coord_length (set->crd);
 }
 static inline size_t
-msgset_msgno (msgset_t *set)
+msgset_msgno (msgset_t const *set)
 {
   return set->crd[1];
 }
@@ -432,26 +436,6 @@ enum
     outfilename_domain /* File is named by domain part. */
   };
 extern int outfilename_mode;
-
-#define MDHINT_SELECTED_HEADERS 0x1
-
-struct mime_descend_closure
-{
-  int hints;
-  const msgset_t *msgset;
-  mu_message_t message;
-  const char *type;
-  const char *encoding;
-  const struct mime_descend_closure *parent;
-};
-
-typedef int (*mime_descend_fn) (struct mime_descend_closure *closure,
-				void *data);
-
-int mime_descend (struct mime_descend_closure *closure,
-		  mime_descend_fn fun, void *data);
-
-
 
 int util_do_command (const char *cmd, ...) MU_PRINTFLIKE(1,2);
 

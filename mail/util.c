@@ -839,7 +839,8 @@ util_descend_subparts (mu_message_t mesg, msgset_t *msgset, mu_message_t *part)
 	    }
 	  mesg = submsg;
 	}
-
+      free (type);
+      
       mu_message_get_num_parts (mesg, &nparts);
       if (nparts < msgset->crd[i])
 	{
@@ -886,8 +887,7 @@ util_get_content_type (mu_header_t hdr, char **value, char **args)
   util_get_hdr_value (hdr, MU_HEADER_CONTENT_TYPE, &type);
   if (type == NULL || *type == '\0')
     {
-      if (type)
-	free (type);
+      free (type);
       type = mu_strdup ("text/plain"); /* Default.  */
     }
   else

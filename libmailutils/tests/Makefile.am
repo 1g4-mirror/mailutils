@@ -54,6 +54,7 @@ noinst_PROGRAMS = \
  mcf\
  mimehdr\
  mimeitr\
+ mimescan\
  modmesg\
  modtofsaf\
  mpreamble\
@@ -129,6 +130,7 @@ TESTSUITE_AT += \
  lock.at\
  logstr.at\
  mailcap.at\
+ mimescan.at\
  mimehdr.at\
  modmesg.at\
  modtofsaf.at\

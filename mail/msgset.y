@@ -491,7 +491,7 @@ msgset_free (msgset_t *msg_set)
 }
 
 size_t
-msgset_count (msgset_t *set)
+msgset_count (msgset_t const *set)
 {
   size_t count = 0;
   for (; set; set = set->next)
@@ -512,6 +512,40 @@ msgset_make_1 (size_t number)
   if (mu_coord_alloc (&mp->crd, 1))
     mu_alloc_die ();
   mp->crd[1] = number;
+  return mp;
+}
+
+msgset_t *
+msgset_create (mu_coord_t crd)
+{
+  msgset_t *mp;
+
+  if (!crd)
+    return NULL;
+  mp = mu_alloc (sizeof (*mp));
+  mp->next = NULL;
+  if (mu_coord_dup (crd, &mp->crd))
+    mu_alloc_die ();
+  return mp;
+}
+
+msgset_t *
+msgset_compose (msgset_t const *base, mu_coord_t const crd, int off)
+{
+  msgset_t *mp;
+  size_t blen = msgset_length (base);
+  size_t clen = mu_coord_length (crd);
+  size_t n;
+  
+  if (off >= clen)
+    return msgset_dup (base);
+  n = blen + clen - off;
+  mp = mu_alloc (sizeof (*mp));
+  mp->next = NULL;
+  if (mu_coord_alloc (&mp->crd, n))
+    mu_alloc_die ();
+  memcpy (mp->crd + 1, base->crd + 1, blen * sizeof (base->crd[0]));
+  memcpy (mp->crd + 1 + blen, crd + 1 + off, (clen - off) * sizeof (crd[0]));
   return mp;
 }
 

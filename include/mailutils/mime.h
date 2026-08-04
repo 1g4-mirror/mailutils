@@ -19,6 +19,8 @@
 #define _MAILUTILS_MIME_H
 
 #include <mailutils/types.h>
+#include <mailutils/util.h>
+#include <mailutils/message.h>
 
 /* mime flags */
 #define MU_MIME_MULTIPART_MIXED	    0x1
@@ -100,6 +102,28 @@ int mu_mime_header_set (mu_header_t hdr, const char *name,
 
 int mu_mime_get_preamble (mu_mime_t mime, mu_stream_t *str);
 int mu_mime_get_postamble (mu_mime_t mime, mu_stream_t *str);
+
+struct mu_mime_descend;
+typedef int (*mu_mime_descend_fn) (mu_message_t,
+				   struct mu_mime_descend const *,
+				   void *);
+
+struct mu_mime_descend
+{
+  struct mu_mime_descend *up; /* Pointer to the parent structure */
+  size_t depth;               /* Nesting depth (length of the up chain). */
+  size_t part_no;             /* Number of this part in parent. */
+  mu_content_type_t content_type; /* Content type */
+  int ismime;                 /* Is this a MIME message? */
+  size_t num_parts;           /* Number of parts, if it is. */
+  int reconstr;               /* Message is reconstructed. */
+};
+
+int mu_message_mime_descend (mu_message_t msg, mu_mime_descend_fn cond,
+			     mu_mime_descend_fn act,
+			     char const *charset,
+			     void *data);
+int mu_mime_descend_coord (struct mu_mime_descend const *desc, mu_coord_t *crd);
 
 #ifdef __cplusplus
 }

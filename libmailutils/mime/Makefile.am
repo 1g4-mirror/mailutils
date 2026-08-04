@@ -19,6 +19,7 @@ noinst_LTLIBRARIES = libmime.la
 
 libmime_la_SOURCES = \
  attachment.c\
+ descend.c\
  mime.c\
  mimehdr.c\
  mimehdrset.c\
