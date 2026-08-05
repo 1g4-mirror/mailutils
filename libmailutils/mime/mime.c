@@ -52,7 +52,6 @@ _mime_append_part (mu_mime_t mime, mu_message_t msg,
 {
   struct _mime_part *mime_part, **part_arr;
   int ret;
-  size_t size;
   mu_header_t hdr;
 
   if ((mime_part = calloc (1, sizeof (*mime_part))) == NULL)

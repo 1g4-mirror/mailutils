@@ -58,7 +58,7 @@ main (int argc, char **argv)
   if (string)
     {
       input = (unsigned char *) argv[0];
-      inlen = strlen (input);
+      inlen = strlen ((char*) input);
     }
   else
     {
@@ -81,7 +81,7 @@ main (int argc, char **argv)
 	memcpy (input, (char*)trans[0], size);
       else
 	{
-	  char *p = input;
+	  char *p = (char*) input;
 	  char const *q = (char const *)trans[0];
 	  size_t nleft = inlen;
 	  while (nleft)

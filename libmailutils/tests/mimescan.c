@@ -31,7 +31,7 @@ print_part (mu_message_t msg, struct mu_mime_descend const *desc, void *data)
   
   MU_ASSERT (mu_mime_descend_coord (desc, &crd));
   str = mu_coord_string (crd);
-  printf ("% 2d %s", desc->depth, str);
+  printf ("% 2zd %s", desc->depth, str);
   if (desc->content_type)
     printf (" %s/%s", desc->content_type->type, desc->content_type->subtype);
   else
@@ -66,7 +66,7 @@ print_part (mu_message_t msg, struct mu_mime_descend const *desc, void *data)
 int
 main (int argc, char **argv)
 {
-  mu_stream_t instr, str;
+  mu_stream_t instr;
   mu_message_t msg;
 
   mu_set_program_name (argv[0]);

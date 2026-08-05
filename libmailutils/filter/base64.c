@@ -131,7 +131,7 @@ _base64_decoder (void *xd MU_ARG_UNUSED,
 		 struct mu_filter_io *iobuf)
 {
   enum mu_filter_result result = mu_filter_ok;
-  int i = 0, tmp = 0, pad = 0;
+  int i = 0, pad = 0;
   size_t consumed = 0;
   unsigned char data[4];
   size_t nbytes = 0;

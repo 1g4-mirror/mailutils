@@ -11,7 +11,7 @@
 #include <mailutils/mime.h>
 #include <mailutils/cstr.h>
 
-static int
+static void
 mu_mime_descend_free (struct mu_mime_descend *desc)
 {
   mu_content_type_destroy (&desc->content_type);
@@ -64,7 +64,6 @@ mu_mime_descend_coord (struct mu_mime_descend const *desc, mu_coord_t *retcrd)
 {
   mu_coord_t crd;
   int i;
-  struct mu_mime_descend *up;
   int rc;
 
   if (!desc || !retcrd)
@@ -114,7 +113,6 @@ do_mime_descend (mu_message_t msg,
   if (desc->ismime)
     {
       size_t i;
-      struct mu_mime_descend sub;
       
       if (cond && cond (msg, desc, data))
 	return 0;
