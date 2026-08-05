@@ -17,7 +17,10 @@
 AT_SETUP([Scanning MIME structure])
 AT_KEYWORDS([mime mimescan])
 
-AT_CHECK([mimescan $abs_top_srcdir/testsuite/spool/mime.msg],
+AT_CHECK([
+# Test nested MIME message parts.
+mimescan $abs_top_srcdir/testsuite/spool/mime.msg
+],
 [0],
 [ 0 1 multipart/mixed 3400 85 "Nested MIME"
  1 1.1 text/plain 489 14 N/A
@@ -29,6 +32,7 @@ AT_CHECK([mimescan $abs_top_srcdir/testsuite/spool/mime.msg],
 ])
 
 AT_CHECK([
+# Test a properly formatted multipart/digest part.
 AT_DATA([digest1.msg],
 [From: foo
 To: qux
@@ -67,6 +71,9 @@ mimescan digest1.msg
 ])
 
 AT_CHECK([
+# This message contains a malfromed multipart/digest: its subparts lack
+# MIME headers. Mailutils implements heuristics that enables it to handle
+# such messages (see _mime_append_part in libmailutils/mime/mime.c).
 AT_DATA([digest2.msg],
 [From: foo
 To: qux
