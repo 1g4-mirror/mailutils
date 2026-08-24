@@ -211,7 +211,9 @@ list_ref (char const *ref, char const *wcard, char const *cwd,
 
   /* Insert delimiter after the reference prefix, unless the latter already
      ends with a delimiter or is the same as the namespace prefix. */
-  if (ref[refinfo.reflen-1] != pfx->delim && strcmp (ref, pfx->prefix))
+  if (refinfo.reflen > 0
+      && ref[refinfo.reflen-1] != pfx->delim
+      && strcmp (ref, pfx->prefix))
     refinfo.delim = pfx->delim;
   
   /* The special name INBOX is included in the output from LIST, if
