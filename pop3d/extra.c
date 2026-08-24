@@ -27,7 +27,8 @@ pop3d_parse_command (char *cmd, char **pcmd, char **parg)
   cmd = mu_str_skip_class (cmd, MU_CTYPE_BLANK);
   *pcmd = cmd;
   p = mu_str_skip_class_comp (cmd, MU_CTYPE_SPACE);
-  *p++ = 0;
+  if (*p)
+    *p++ = 0;
   if (*p)
     {
       *parg = p;
