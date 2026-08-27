@@ -28,6 +28,7 @@
 
 #include <sieve-priv.h>
 #include <mailutils/message.h>
+#include <mailutils/mime.h>
 #include <mailutils/header.h>
 #include <mailutils/body.h>
 #include <mailutils/stream.h>
@@ -44,99 +45,46 @@ enum body_mode { BODY_RAW, BODY_TEXT, BODY_CONTENT };
 
 struct body_texts
 {
-  char **item;
+  mu_stream_t *item;
   size_t count;
   size_t cap;
 };
 
 static int
-body_texts_add (struct body_texts *texts, char *text)
+body_texts_add (struct body_texts *texts, mu_stream_t str)
 {
-  if (!text)
-    return 0;
-  if (texts->count == texts->cap)
+  if (str)
     {
-      size_t newcap = texts->cap ? texts->cap * 2 : 4;
-      char **resized = realloc (texts->item, newcap * sizeof (*resized));
-      if (!resized)
-	{
-	  free (text);
-	  return ENOMEM;
-	}
-      texts->item = resized;
-      texts->cap = newcap;
+      if (texts->count == texts->cap)
+	texts->item = mu_2nrealloc (texts->item, &texts->cap, 1);
+      texts->item[texts->count++] = str;
     }
-  texts->item[texts->count++] = text;
   return 0;
 }
 
-static char *
-stream_slurp (mu_stream_t stream)
+static void
+body_texts_free (struct body_texts *texts)
 {
-  size_t cap = 8192, total = 0;
-  char *buf = malloc (cap);
-  if (!buf)
-    return NULL;
-  for (;;)
-    {
-      size_t n = 0;
-      if (total == cap)
-	{
-	  size_t newcap;
-	  char *resized;
-	  if (cap >= MU_SIEVE_BODY_TEST_MAX)
-	    break;
-	  newcap = cap * 2;
-	  if (newcap > MU_SIEVE_BODY_TEST_MAX)
-	    newcap = MU_SIEVE_BODY_TEST_MAX;
-	  resized = realloc (buf, newcap + 1);
-	  if (!resized)
-	    break;
-	  buf = resized;
-	  cap = newcap;
-	}
-      if (mu_stream_read (stream, buf + total, cap - total, &n) || n == 0)
-	break;
-      total += n;
-    }
-  buf[total] = 0;
-  return buf;
+  size_t i;
+
+  for (i = 0; i < texts->count; i++)
+    mu_stream_unref (texts->item[i]);
 }
 
-/* Get the parsed Content-Type of 'part'; defaults to text/plain per
-   RFC 2045 5.2 when the header is absent or unparsable. Returns true
-   and sets both output strings (caller frees) on success. */
-static int
-part_content_type (mu_message_t part, char **type, char **subtype)
+static mu_stream_t
+stream_slurp (mu_stream_t stream)
 {
-  mu_header_t header;
-  char *value = NULL;
-  mu_content_type_t ct = NULL;
-  int rc;
-
-  *type = *subtype = NULL;
-  if (mu_message_get_header (part, &header))
-    return 0;
-  if (mu_header_aget_value_unfold (header, MU_HEADER_CONTENT_TYPE, &value)
-      || !value || !*value)
+  mu_stream_t tmp;
+  int rc = mu_memory_stream_create (&tmp, MU_STREAM_RDWR);
+  if (rc)
+    return NULL;
+  rc = mu_stream_copy (tmp, stream, 0, NULL);
+  if (rc)
     {
-      free (value);
-      *type = strdup ("text");
-      *subtype = strdup ("plain");
-      return *type && *subtype;
+      mu_stream_destroy (&tmp);
+      return NULL;
     }
-  rc = mu_content_type_parse (value, NULL, &ct);
-  free (value);
-  if (rc || !ct)
-    {
-      *type = strdup ("text");
-      *subtype = strdup ("plain");
-      return *type && *subtype;
-    }
-  *type = strdup (ct->type ? ct->type : "text");
-  *subtype = strdup (ct->subtype ? ct->subtype : "plain");
-  mu_content_type_destroy (&ct);
-  return *type && *subtype;
+  return tmp;
 }
 
 /* RFC 5173 5.2: a content-types list entry is either "type/subtype" (an
@@ -144,42 +92,47 @@ part_content_type (mu_message_t part, char **type, char **subtype)
    entry, or an empty list, matches any part. */
 static int
 content_type_matches (const char *type, const char *subtype,
-		      mu_sieve_value_t *content_types, mu_sieve_machine_t mach)
+		      char *content_type, mu_sieve_machine_t mach)
 {
-  size_t i;
-  if (!content_types || content_types->v.list.count == 0)
+  char *slash;
+
+  if (!content_type)
     return 1;
-  for (i = 0; i < content_types->v.list.count; i++)
+  slash = strchr (content_type, '/');
+  if (slash)
     {
-      char *want = mu_sieve_string (mach, &content_types->v.list, i);
-      char *slash;
-      if (!*want)
+      size_t typelen;
+
+      /*
+       * RFC 5173, 5.2:
+       * If an individual content type begins or ends with a '/' (slash) or
+       * contains multiple slashes, then it matches no content types.
+       */
+      if (slash == content_type || slash[1] == 0 || strchr (slash + 1, '/'))
 	return 1;
-      slash = strchr (want, '/');
-      if (slash)
-	{
-	  size_t typelen = (size_t) (slash - want);
-	  if (strlen (type) == typelen && !strncasecmp (type, want, typelen)
-	      && !strcasecmp (subtype, slash + 1))
-	    return 1;
-	}
-      else if (!strcasecmp (type, want))
+
+      typelen = slash - content_type;
+      if (strlen (type) == typelen
+	  && !mu_c_strncasecmp (type, content_type, typelen)
+	  && !mu_c_strcasecmp (subtype, slash + 1))
 	return 1;
     }
+  else if (!mu_c_strcasecmp (type, content_type))
+    return 1;
+
   return 0;
 }
 
 /* Read 'part's body, decoding a base64 or quoted-printable
    Content-Transfer-Encoding.  Other/absent encodings (7bit, 8bit,
    binary) need no decoding. */
-static char *
+static mu_stream_t
 decode_part_body (mu_message_t part)
 {
   mu_body_t body;
-  mu_stream_t stream;
+  mu_stream_t stream, ret;
   mu_header_t header;
   char *encoding = NULL;
-  char *text;
 
   if (mu_message_get_body (part, &body)
       || mu_body_get_streamref (body, &stream))
@@ -190,10 +143,9 @@ decode_part_body (mu_message_t part)
 				 &encoding);
   if (encoding)
     {
-      char *p;
-      for (p = encoding; *p; p++)
-	*p = (char) mu_tolower ((unsigned char) *p);
-      if (!strcmp (encoding, "base64") || !strcmp (encoding, "quoted-printable"))
+      mu_strlower (encoding);
+      if (!strcmp (encoding, "base64")
+	  || !strcmp (encoding, "quoted-printable"))
 	{
 	  mu_stream_t filtered = NULL;
 	  if (mu_filter_create (&filtered, stream, encoding,
@@ -206,98 +158,184 @@ decode_part_body (mu_message_t part)
       free (encoding);
     }
 
-  text = stream_slurp (stream);
+  ret = stream_slurp (stream);
   mu_stream_unref (stream);
-  return text;
+  return ret;
+}
+
+struct collect_part_info
+{
+  mu_sieve_machine_t mach;
+  enum body_mode mode;
+  char *content_type;
+  struct body_texts *texts;
+};
+
+static int
+select_part (struct collect_part_info *info,
+	     struct mu_mime_descend const *desc)
+{
+  char *type, *subtype;
+
+  if (desc->content_type)
+    {
+      type = desc->content_type->type;
+      subtype = desc->content_type->subtype;
+    }
+  else
+    {
+      type = "text";
+      subtype = "plain";
+    }
+  if (info->mode == BODY_TEXT)
+    return type && mu_c_strcasecmp (type, "text") == 0;
+  else if (info->mode == BODY_CONTENT &&
+	   strcmp (info->content_type, "message/rfc822") == 0)
+    return desc->up && desc->up->content_type &&
+      content_type_matches (desc->up->content_type->type,
+			    desc->up->content_type->subtype,
+			    info->content_type, info->mach);
+  else
+    return content_type_matches (type, subtype,
+				 info->content_type, info->mach);
+}
+
+static int
+collect_body_action (mu_message_t msg, struct mu_mime_descend const *desc,
+		     void *data)
+{
+  struct collect_part_info *info = data;
+  if (select_part (info, desc))
+    {
+      switch (info->mode)
+	{
+	case BODY_RAW:
+	  {
+	    mu_body_t body;
+	    mu_stream_t stream, text;
+	    if (mu_message_get_body (msg, &body)
+		|| mu_body_get_streamref (body, &stream))
+	      // FIXME: error message/return?
+	      return 0;
+	    text = stream_slurp (stream);
+	    mu_stream_unref (stream);
+	    body_texts_add (info->texts, text);
+	  }
+	  break;
+
+	case BODY_TEXT:
+	  body_texts_add (info->texts, decode_part_body (msg));
+	  break;
+
+	case BODY_CONTENT:
+	  {
+	    char *type =
+	      desc->content_type ? desc->content_type->type : "text";
+	    if (mu_c_strcasecmp (type, MU_MIME_CONTENT_TYPE_MULTIPART) == 0)
+	      {
+		/*
+		 * If the :content specification matches a multipart
+		 * MIME part, only the prologue and epilogue sections
+		 * of the part will be searched for the key strings,
+		 * treating the entire prologue and the entire epilogue
+		 * as separate strings; the contents of nested parts
+		 * are only searched if their respective types match
+		 * the :content specification.
+		 */
+		mu_stream_t part, text;
+		if (mu_message_get_mime_preamble (msg, &part) == 0)
+		  {
+		    text = stream_slurp (part);
+		    body_texts_add (info->texts, text);
+		    mu_stream_unref (part);
+		  }
+		if (mu_message_get_mime_postamble (msg, &part) == 0)
+		  {
+		    text = stream_slurp (part);
+		    body_texts_add (info->texts, text);
+		    mu_stream_unref (part);
+		  }
+	      }
+	    else if (strcmp (info->content_type, "message/rfc822") == 0 &&
+		     desc->up &&
+		     desc->up->content_type &&
+		     mu_c_strcasecmp (desc->up->content_type->type, "message") == 0 &&
+		     mu_c_strcasecmp (desc->up->content_type->subtype, "rfc822") == 0)
+	      {
+		/*
+		 * If the :content specification matches a
+		 * message/rfc822 MIME part, only the header
+		 * of the nested message will be searched for
+		 * the key strings, treating the header as a
+		 * single string; the contents of the nested
+		 * message body parts are only searched if their
+		 * content type matches the :content specification.
+		 */
+		mu_header_t hdr;
+		mu_stream_t str;
+
+		if (!mu_message_get_header (msg, &hdr) &&
+		    !mu_header_get_streamref (hdr, &str))
+		  {
+		    mu_stream_t text = stream_slurp (str);
+		    body_texts_add (info->texts, text);
+		    mu_stream_unref (str);
+		  }
+	      }
+	    else
+	      body_texts_add (info->texts, decode_part_body (msg));
+	  }
+	}
+    }
+  return 0;
+}
+
+static int
+collect_body_cond (mu_message_t message, struct mu_mime_descend const *desc,
+		    void *data)
+{
+  struct collect_part_info *info = data;
+  return info->mode == BODY_RAW;
 }
 
 static int
 collect_body_parts (mu_message_t message, enum body_mode mode,
-		    mu_sieve_value_t *content_types, mu_sieve_machine_t mach,
+		    char *content_type, mu_sieve_machine_t mach,
 		    struct body_texts *texts)
 {
-  int ismime = 0;
-  size_t nparts, i;
-
-  if (mode == BODY_RAW)
-    {
-      mu_body_t body;
-      mu_stream_t stream;
-      char *text;
-      if (mu_message_get_body (message, &body)
-	  || mu_body_get_streamref (body, &stream))
-	return 0;
-      text = stream_slurp (stream);
-      mu_stream_unref (stream);
-      return body_texts_add (texts, text);
-    }
-
-  if (mu_message_is_multipart (message, &ismime) || !ismime)
-    {
-      char *type = NULL, *subtype = NULL;
-      int use;
-
-      part_content_type (message, &type, &subtype);
-      if (mode == BODY_TEXT)
-	use = type && !strcasecmp (type, "text");
-      else
-	use = content_type_matches (type ? type : "text",
-				    subtype ? subtype : "plain",
-				    content_types, mach);
-      if (use)
-	{
-	  char *text = (mode == BODY_TEXT)
-			 ? decode_part_body (message)
-			 : NULL;
-	  if (mode != BODY_TEXT)
-	    {
-	      mu_body_t body;
-	      mu_stream_t stream;
-	      if (!mu_message_get_body (message, &body)
-		  && !mu_body_get_streamref (body, &stream))
-		{
-		  text = stream_slurp (stream);
-		  mu_stream_unref (stream);
-		}
-	    }
-	  free (type);
-	  free (subtype);
-	  return body_texts_add (texts, text);
-	}
-      free (type);
-      free (subtype);
-      return 0;
-    }
-
-  if (mu_message_get_num_parts (message, &nparts))
-    return 0;
-  for (i = 1; i <= nparts; i++)
-    {
-      mu_message_t part;
-      int rc;
-      if (mu_message_get_part (message, i, &part))
-	continue;
-      rc = collect_body_parts (part, mode, content_types, mach, texts);
-      if (rc)
-	return rc;
-    }
-  return 0;
+  struct collect_part_info info = {
+    .mach = mach,
+    .mode = mode,
+    .content_type = content_type,
+    .texts = texts
+  };
+  return mu_message_mime_descend (message,
+				  collect_body_cond, collect_body_action, 
+				  NULL, &info);
 }
 
 static int
 retrieve_body_part (void *item, void *data, size_t idx, char **pval)
 {
   struct body_texts *texts = data;
-  (void) item;
+  mu_transport_t trans[2];
+  int rc;
+
   if (idx >= texts->count)
     return MU_ERR_NOENT;
-  *pval = strdup (texts->item[idx]);
-  return *pval ? 0 : ENOMEM;
+  rc = mu_stream_ioctl (texts->item[idx], MU_IOCTL_TRANSPORT, MU_IOCTL_OP_GET,
+			&trans);
+  if (rc == 0)
+    {
+      if ((*pval = strndup ((char*)trans[0], MU_SIEVE_BODY_TEST_MAX)) == NULL)
+	rc = ENOMEM;
+    }
+  return rc;
 }
 
 static mu_sieve_tag_def_t body_transform_tags[] = {
   { "raw", SVT_VOID },
-  { "content", SVT_STRING_LIST },
+  { "content", SVT_STRING },
   { "text", SVT_VOID },
   { NULL }
 };
@@ -326,28 +364,24 @@ int
 sieve_test_body (mu_sieve_machine_t mach)
 {
   mu_sieve_value_t *keys = mu_sieve_get_arg_untyped (mach, 0);
-  mu_sieve_value_t *content_types;
+  char *content_type = NULL;
   enum body_mode mode = BODY_TEXT;
   struct body_texts texts;
-  size_t i;
   int rc;
 
   memset (&texts, 0, sizeof (texts));
 
   if (mu_sieve_get_tag (mach, "raw", SVT_VOID, NULL))
     mode = BODY_RAW;
-  content_types = mu_sieve_get_tag_untyped (mach, "content");
-  if (content_types)
+
+  if (mu_sieve_get_tag (mach, "content", SVT_STRING, &content_type))
     mode = BODY_CONTENT;
 
-  collect_body_parts (mach->msg, mode, content_types, mach, &texts);
+  rc = collect_body_parts (mach->msg, mode, content_type, mach, &texts)
+	 || mu_sieve_vlist_compare (mach, keys, keys, retrieve_body_part, NULL,
+				    &texts);
 
-  rc = mu_sieve_vlist_compare (mach, keys, keys, retrieve_body_part, NULL,
-			       &texts);
-
-  for (i = 0; i < texts.count; i++)
-    free (texts.item[i]);
-  free (texts.item);
+  body_texts_free (&texts);
 
   return rc;
 }

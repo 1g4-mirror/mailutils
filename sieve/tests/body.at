@@ -184,7 +184,7 @@ Content-Type: text/html
 --B1--
 ])
 MUT_SIEVE_RUN([require [["body","fileinto"]];
-if body :content [["text/plain"]] :contains "html only needle" {
+if body :content "text/plain" :contains "html only needle" {
       fileinto "wrongly-matched";
 } else {
       discard;
@@ -227,4 +227,97 @@ if body :raw :contains "" {
 [],
 [FILEINTO on msg uid 1: delivering into matched-per-known-gap
 ])
+AT_CLEANUP
+
+AT_SETUP([message/rfc822 matching])
+AT_KEYWORDS([body message/rfc822])
+
+m4_pushdef([MAILBOX],
+[From sender@example.org Sun May  6 22:16:47 2001
+From: Whomever
+To: Someone
+Date: Whenever
+Subject: whatever
+Content-Type: multipart/mixed; boundary=outer
+
+This is a multi-part message in MIME format.
+
+--outer
+Content-Type: multipart/alternative; boundary=inner
+
+This is a nested multi-part message in MIME format.
+
+--inner
+Content-Type: text/plain; charset="us-ascii"
+
+Hello
+
+--inner
+Content-Type: text/html; charset="us-ascii"
+
+<html><body>Hello</body></html>
+
+--inner--
+
+This is the end of the inner MIME multipart.
+
+--outer
+Content-Type: message/rfc822
+
+From: Someone Else
+Subject: hello request
+
+Please say Hello
+
+--outer--
+
+This is the end of the outer MIME multipart.
+
+])
+
+AT_DATA([mbox],MAILBOX)
+MUT_SIEVE_RUN([require [["body","fileinto"]];
+if body :content "message/rfc822" :contains "Hello" {
+  fileinto "hello";
+} else {
+  discard;
+}
+],
+[./mbox],
+[],
+[0],
+[],
+[FILEINTO on msg uid 1: delivering into hello
+])
+
+AT_DATA([mbox],MAILBOX)
+MUT_SIEVE_RUN([require [["body","fileinto"]];
+if body :content "message/rfc822" :contains "request" {
+  fileinto "hello";
+} else {
+  discard;
+}
+],
+[./mbox],
+[],
+[0],
+[],
+[FILEINTO on msg uid 1: delivering into hello
+])
+
+AT_DATA([mbox],MAILBOX)
+MUT_SIEVE_RUN([require [["body","fileinto"]];
+if body :content "message/rfc822" :contains "Please" {
+  fileinto "hello";
+} else {
+  discard;
+}
+],
+[./mbox],
+[],
+[0],
+[],
+[DISCARD on msg uid 1: marking as deleted
+])
+
 AT_CLEANUP
